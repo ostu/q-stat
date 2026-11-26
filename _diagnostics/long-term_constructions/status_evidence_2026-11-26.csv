@@ -1,0 +1,32 @@
+row,name_2019,address_2019,status_2026,event_date,confirmed_on,evidence,source_url,verified_by,match_note
+1,"Снеговая падь (д.1)","Снеговая падь, д.1",commissioned,2022-06..2022-12,2026-11-26,"fppk: «Введен в эксплуатацию июне-декабре 2022 года»",https://fppk.info/objects/?page=2,direct,"fppk: «Жилой район Снеговая падь Комплекс Д (Дом №1)»"
+2,"Варяг-центр, д.1","ул. Русская, 89 стр. 1",unknown,,,"vl.ru card 404; not found in fppk/ФРТ",,,
+3,"Сафонов","ул. Сафонова, 7",problem_object_planned,2023-12 (planned),2023-06-20,"fppk: recognised problem object, «Сдача декабрь, 2023 год» (post dated 20.06.2023); actual commissioning not verified",https://fppk.info/objects/,direct,
+4,"Фрегат-2, д.2","ул. Нейбута, 17 кор. 2",unknown,,2022-07-13,"VL.ru card (Wayback) still listed deadlines 2018–2020 for houses 1–4; commissioning not confirmed",https://web.archive.org/web/20220713194328/https://www.vl.ru/fregat2,subagent,
+5,"Вертикаль","ул. Леонова, 70",unknown,,,"not checked successfully",,,
+6,"Аркада Арт","ул. Фастовская, 33 стр. 1",not_commissioned,,2026-08-07,"newsvl: not commissioned; new deadline 30.12.2026",https://www.newsvl.ru/vlad/2026/08/07/239751/,subagent,
+7,"Лайф, д.3","ул. Русская, 61Д стр. 1",ambiguous,2021-03-17?,2021-03-17,"fppk: «Жилой квартал Life» Дом №1 и Дом №2 введены 17.03.2021; mapping of fppk house numbers to 2019 rows д.1–д.4 unresolved",https://fppk.info/objects/,direct,"house numbering differs between sources"
+8,"Лайф, д.4","ул. Русская, 61Д стр. 2",ambiguous,2021-03-17?,2021-03-17,"see row 7",https://fppk.info/objects/,direct,"house numbering differs between sources"
+9,"Эко Сити","ул. Поселковая 2-я, 15 стр. 1",unknown,,,"not checked successfully",,,
+10,"Солнечная долина, д.1","ул. 50 лет Октября, 1 стр. 2",unknown,,2021-02-27,"VL.ru card (Wayback): under construction, deadline «1 квартал 2025»; later status not verified",https://web.archive.org/web/20210227163905/https://www.vl.ru/solnechnaya-dolina,subagent,"successor project «Золотая долина» at same address — unverified"
+11,"Солнечная долина, д.2","ул. 50 лет Октября, 1 стр. 3",unknown,,2021-02-27,"see row 10",https://web.archive.org/web/20210227163905/https://www.vl.ru/solnechnaya-dolina,subagent,
+12,"Солнечная долина, д.3","ул. 50 лет Октября, 1 стр. 4",unknown,,2021-02-27,"see row 10",https://web.archive.org/web/20210227163905/https://www.vl.ru/solnechnaya-dolina,subagent,
+13,"Солнечная долина, д.4","ул. 50 лет Октября, 1 стр. 5",unknown,,2021-02-27,"see row 10",https://web.archive.org/web/20210227163905/https://www.vl.ru/solnechnaya-dolina,subagent,
+14,"Лайф, д.2","ул. Русская, 61Г",ambiguous,2021-03-17?,2021-03-17,"see row 7",https://fppk.info/objects/,direct,"house numbering differs between sources"
+15,"Лайф, д.1","ул. Русская, 61Ж",ambiguous,2021-03-17?,2021-03-17,"see row 7",https://fppk.info/objects/,direct,"house numbering differs between sources"
+16,"Снеговая падь (д.25)","Снеговая падь, д.25",commissioned,2020-07-07,2026-11-26,"fppk: «Введен в эксплуатацию 7 июля 2020 года»",https://fppk.info/objects/,direct,
+17,"Снеговая падь (д.26)","Снеговая падь, д.26",commissioned,2020-12-08,2026-11-26,"fppk: «Введен в эксплуатацию 8 декабря 2020 года»",https://fppk.info/objects/,direct,
+18,"Снеговая падь (д.2)","Снеговая падь, д.2",commissioned,2020-10-19,2026-11-26,"fppk: «Введен в эксплуатацию 19 октября 2020 года»",https://fppk.info/objects/,direct,
+19,"Снеговая падь (д.3)","Снеговая падь, д.3",commissioned,2020-10-19,2026-11-26,"fppk: «Введен в эксплуатацию 19 октября 2020 года»",https://fppk.info/objects/,direct,
+20,"Снеговая падь (д.4)","Снеговая падь, д.4",commissioned,2022-08-23,2026-11-26,"fppk: «Введен в эксплуатацию 23 августа 2022 года»",https://fppk.info/objects/?page=2,direct,
+21,"Одиссей","ул. Поселковая 2-я, 3В",commissioned,2020-04-30,2026-11-26,"fppk: «Введен в эксплуатацию 30 апреля 2020 год»",https://fppk.info/objects/?page=2,direct,
+22,"Залесная горка, Адонис","ул. Лесная, 30",unknown,,2020-09-30,"VL.ru card (Wayback): under construction, deadline 24.04.2020; later status not verified",https://web.archive.org/web/20200930032209/https://www.vl.ru/zalesnaya-gorka,subagent,"card lists ул. Голицына 1–8, not Лесная 30"
+23,"Залесная горка, Вереск","ул. Лесная, 30",unknown,,2020-09-30,"see row 22",https://web.archive.org/web/20200930032209/https://www.vl.ru/zalesnaya-gorka,subagent,
+24,"Залесная горка, Ирис","ул. Лесная, 30",unknown,,2020-09-30,"see row 22",https://web.archive.org/web/20200930032209/https://www.vl.ru/zalesnaya-gorka,subagent,
+25,"Залесная горка, Лотос","ул. Лесная, 30",unknown,,2020-09-30,"see row 22",https://web.archive.org/web/20200930032209/https://www.vl.ru/zalesnaya-gorka,subagent,
+26,"Магнум","ул. Володарского, 1",unknown,,,"not checked successfully",,,
+27,"Босфор","пр-т Красного Знамени, 158А",commissioned,2019-12-16,2019-12-18,"newsvl report on commissioning (Wayback copy)",https://web.archive.org/web/20201026101700/https://www.newsvl.ru/vlad/2019/12/18/186308/,subagent,
+28,"Олимп","ул. Грибоедова, 46 стр. 1",commissioned,2022-12-27,2026-11-26,"fppk: «Введен в эксплуатацию 27 декабря 2022 года»",https://fppk.info/objects/?page=2,direct,"address 46 vs 46А in other sources"
+29,"Жилой дом на Партизанском","Партизанский 52в",unknown,,2018-03-21,"only a 2018 VL.ru card (Wayback); no later status",https://web.archive.org/web/20180321070201/https://www.vl.ru/partizanskij-prospekt-52v,subagent,
+30,"Жилой комплекс на Кипарисовой","Кипарисовая 26",not_commissioned,,2025-08-15,"newsvl «Перепись долгостроев»: guarded, no prospects",https://www.newsvl.ru/vlad/2025/08/15/233372/,subagent,
+31,"Жилой комплекс на Пихтовой","Пихтовая 35/1",rights_restored_by_compensation,2023-11-30,2026-11-26,"ФРТ: ПК ЖСК №88, ул. Пихтовая, 35 — 30.11.2023 решение о восстановлении прав граждан путём выплат; house not commissioned; newsvl 2025-08: корп. 2 abandoned",https://xn--p1aee.xn--p1ai/projects/p-116656/,direct,"35 vs 35/1; probable match (same ЖСК)"
