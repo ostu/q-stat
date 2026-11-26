@@ -1,11 +1,12 @@
-"""hs-duels: profile of the local historical data files (duels.xlsx, R02.xls, nosf139.xls), stdlib only.
+"""hs-duels: profile of the local historical data files (duels.xlsx and the two .xls note files), stdlib only.
 
 Usage:
     python -I -X utf8 _diagnostics/hs-duels/profile_local.py <hs-duels dir> > _diagnostics/hs-duels/profile_local.json
 
 Only aggregates are printed. Player nicknames are replaced by ordinal labels R1, R2, ... (ordered by
 number of runs); no hashes or fragments of nicknames are emitted. Document author fields are reported
-as present/absent only.
+as present/absent only. The .xls note files are labelled xls_notes_1 / xls_notes_2 (by size): their file
+names may themselves be player nicknames and are never printed.
 """
 import collections
 import os
@@ -161,11 +162,17 @@ def main(src):
             "dictionaries": {n: profile_dictionary(rows) for n, rows in data.items() if n != "Fights"},
         },
     }
-    for name in ("R02.xls", "nosf139.xls"):
-        sheets, cells = read_xls(os.path.join(src, name))
+    xls_files = sorted((f for f in os.listdir(src) if f.lower().endswith(".xls")),
+                       key=lambda f: os.path.getsize(os.path.join(src, f)))
+    labels = {}
+    for i, fname in enumerate(xls_files, start=1):
+        name = "xls_notes_%d" % i
+        labels[name] = fname
+        sheets, cells = read_xls(os.path.join(src, fname))
         nums = [v for v in cells.values() if isinstance(v, float)]
         texts = [v for v in cells.values() if isinstance(v, str)]
         out[name] = {
+            "bytes": os.path.getsize(os.path.join(src, fname)),
             "sheets": sheets,
             "rows": len({k[1] for k in cells}),
             "columns_used": sorted({k[2] for k in cells}),
@@ -174,9 +181,9 @@ def main(src):
             "fraction_like_texts": sum(bool(re.match(r"^\d+/\d+$", t)) for t in texts),
             "runs_avg_notes": sorted({t for t in texts if re.match(r"^\d+ runs [\d.]+ avg$", t)}),
         }
-    nos = read_xls(os.path.join(src, "nosf139.xls"))[1]
+    nos = read_xls(os.path.join(src, labels["xls_notes_2"]))[1]
     vals = [v for k, v in nos.items() if k[2] == 2]
-    out["nosf139.xls"]["column_C"] = {"n": len(vals), "sum": sum(vals), "mean": round(sum(vals) / len(vals), 1),
+    out["xls_notes_2"]["column_C"] = {"n": len(vals), "sum": sum(vals), "mean": round(sum(vals) / len(vals), 1),
                                       "value_counts": dict(collections.Counter(vals).most_common())}
     import json
     json.dump(out, sys.stdout, ensure_ascii=False, indent=1)

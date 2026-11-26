@@ -241,7 +241,8 @@
    }
   }
  },
- "R02.xls": {
+ "xls_notes_1": {
+  "bytes": 11776,
   "sheets": [
    "Sheet1"
   ],
@@ -266,7 +267,8 @@
    "87 runs 6.26 avg"
   ]
  },
- "nosf139.xls": {
+ "xls_notes_2": {
+  "bytes": 16384,
   "sheets": [
    "Sheet1"
   ],
