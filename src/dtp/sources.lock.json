@@ -1,0 +1,93 @@
+{
+ "mvd31_2014": {
+  "sha256": "146791bd2638b0746840445f95eb1c92ce12c3dd6132050b5a3f796aa4c6e51d",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20150124-structure-20170116.csv",
+  "version": "20150124",
+  "retrieved": "2026-11-26",
+  "bytes": 27753
+ },
+ "mvd31_2015": {
+  "sha256": "f52cf0c316bda740c16ff11961533384dd7cb78f324ef3de7909d05a5d207bf4",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20160127-structure-20170927.csv",
+  "version": "20160127",
+  "retrieved": "2026-11-26",
+  "bytes": 84570
+ },
+ "mvd31_2016": {
+  "sha256": "75d808159485b1996f9eaee50d25c5ecd98de285a5ab78ffd50d6328fea61972",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20170127-structure-20170927.csv",
+  "version": "20170127",
+  "retrieved": "2026-11-26",
+  "bytes": 83940
+ },
+ "mvd31_2017": {
+  "sha256": "c38503021c1e324a5aa084313fda9ce99f858806fe54574d907e04d16424132c",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20180127-structure-20171227.csv",
+  "version": "20180127",
+  "retrieved": "2026-11-26",
+  "bytes": 83813
+ },
+ "mvd31_2018": {
+  "sha256": "929d3df57bd131ffde74dfdddb288fefbbc787845c9cdd7777d73154831e6d8d",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20190128-structure-20181123.csv",
+  "version": "20190128",
+  "retrieved": "2026-11-26",
+  "bytes": 83949
+ },
+ "mvd31_2019": {
+  "sha256": "a3b4931a0f93fd27d84aed4bf018f84af54829ef9d196d8cb34859ec3453def3",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20200127-structure-20190827.csv",
+  "version": "20200127",
+  "retrieved": "2026-11-26",
+  "bytes": 84035
+ },
+ "mvd31_2020": {
+  "sha256": "ea40c0803c1aeb9b6ded06165f29f5737de0b58a78c4f61e6a113c191cac1be3",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20210125-structure-20201026.csv",
+  "version": "20210125",
+  "retrieved": "2026-11-26",
+  "bytes": 80900
+ },
+ "mvd31_2021": {
+  "sha256": "7df968d2eccbbb0ca56598bc58dcca017d734f0c1a0a8b5b49f558146280916a",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20220127-structure-20210728.csv",
+  "version": "20220127",
+  "retrieved": "2026-11-26",
+  "bytes": 84763
+ },
+ "mvd31_2022": {
+  "sha256": "e7367f7dc02050f0f705d1825b388da2c0e8adba2adc4f4b1517036e40e252c7",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20230116-structure-20210728.csv",
+  "version": "20230116",
+  "retrieved": "2026-11-26",
+  "bytes": 84736
+ },
+ "mvd31_2023": {
+  "sha256": "3700a0bd96cef7a6654118f4ff7e40447fea6513dc686508fda513bb3f9e53f7",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20240126-structure-20210728.csv",
+  "version": "20240126",
+  "retrieved": "2026-11-26",
+  "bytes": 82762
+ },
+ "mvd31_2024": {
+  "sha256": "9fececfa84c5e51da1ccc782f230086da6c69d26c594f79b48df4934435916e9",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20250206-structure-20210728.csv",
+  "version": "20250206",
+  "retrieved": "2026-11-26",
+  "bytes": 86868
+ },
+ "mvd31_2025": {
+  "sha256": "adc2314ec0eee539f04f1f2fc10d29ece246142f4ed2dc1275d5d009faa15fa0",
+  "url": "https://xn--b1aew.xn--p1ai/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5/7727739372-MVD_GIAC_3.1/data-20260203-structure-20210728.csv",
+  "version": "20260203",
+  "retrieved": "2026-11-26",
+  "bytes": 83136
+ },
+ "ne_admin1_10m": {
+  "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5",
+  "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
+  "version": "v5.1.2",
+  "retrieved": "2026-11-26",
+  "bytes": 40726851
+ }
+}

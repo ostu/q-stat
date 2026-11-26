@@ -197,3 +197,37 @@ q-stat/                        (локальный Git; исторические
 - `start-report.cmd` → http://127.0.0.1:8848/reports/coronavirus/index.html
 - `.venv\Scripts\python -m src.coronavirus.build` — пересборка данных
 - `.venv\Scripts\python -m pytest` — 51 тест (unit + Playwright), около 40 с
+
+## 12. Решения Stage 4 — dtp (2026-11-26)
+
+> Дополняет §11. Подробности — DTP_IMPLEMENTATION_REPORT.
+
+### 12.1 Новое в структуре
+```
+src/common/reference/          версионные справочники (regions_ru_v2026-11.csv); исторический _common_info не меняется
+src/dtp/                       load_cards (возобновляемый загрузчик API), sources(.lock.json), regions, mvd, cards,
+                               privacy, build, report_stats
+web/components/geo-laea.js     равновеликая проекция LAEA для ECharts (forward / inverse / echartsProjection)
+web/assets/geo/                ru-regions-ne10m.json (85 субъектов, Natural Earth, public domain)
+web/reports/dtp/               index.html, app.js, sections/ (6 разделов + card.js), i18n/, data/
+tests/test_dtp.py, tests/e2e/test_dtp_ui.py, tests/e2e/conftest.py (общие фикстуры Playwright)
+data/raw/dtp/kartdtp/          кэш карточек вне Git: <reg>/<YYYY-MM>.json.gz, state.json, log.jsonl
+```
+
+### 12.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Возобновляемый загрузчик «ячейка × период» со статусами (`ok / empty_confirmed / incomplete / unconfirmed / invalid / access_denied`), лимитом частоты и SHA-256 | `src/dtp/load_cards.py` (шаблон) | любые API с постраничной выгрузкой |
+| Справочник субъектов РФ (коды ГИБДД, ОКАТО, ISO, ФО, сопоставимая единица) | `src/common/reference/regions_ru_v2026-11.csv`, `src/dtp/regions.py` | wasteRussia и другие отчёты по РФ |
+| Геометрия субъектов РФ + LAEA | `web/assets/geo/ru-regions-ne10m.json`, `web/components/geo-laea.js` | карты РФ без искажения площадей |
+| Контроль раскрытия (порог K, вторичное скрытие в таблицах и сетке, верификатор) | `src/dtp/privacy.py` | любые данные о людях или событиях |
+| Генерация числового блока отчёта о проверке | `src/dtp/report_stats.py` (шаблон) | документация следующих отчётов |
+| Общие фикстуры Playwright (сервер, браузер) | `tests/e2e/conftest.py` | UI-тесты всех отчётов |
+
+### 12.3 Данные для браузера (dtp)
+- `meta`, `official` (МВД по единицам, в сопоставимой географии и итоги), `national` (защищённые таблицы по годам), `regional` (защищённые профили за период), `grid` (индексы ячеек 5 км и счётчики ≥ 10), `quality` (полнота, сверка, координаты, аномалии), `manifest` (SHA-256 каждого файла).
+- Объём около 1 МБ JSON + 0,4 МБ геометрия. Сырые карточки в браузер и Git не попадают.
+
+### 12.4 Запуск
+- `start-report.cmd 8848 dtp` → http://127.0.0.1:8848/reports/dtp/index.html (без аргумента — coronavirus; `index` — список отчётов).
+- `python -m src.dtp.load_cards --all` (то же для возобновления) → `python -m src.dtp.build` → `python -m src.dtp.report_stats` → `python -m pytest`.
