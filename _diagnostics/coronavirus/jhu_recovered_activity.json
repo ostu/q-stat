@@ -1,0 +1,45 @@
+{
+ "activity": {
+  "2020-04-24": {
+   "countries_actively_updating": 177,
+   "share_of_global_confirmed": 0.9936,
+   "global_recovered_from_active_countries_share": 1.0
+  },
+  "2020-07-31": {
+   "countries_actively_updating": 172,
+   "share_of_global_confirmed": 0.9759,
+   "global_recovered_from_active_countries_share": 0.983
+  },
+  "2020-12-31": {
+   "countries_actively_updating": 178,
+   "share_of_global_confirmed": 0.7166,
+   "global_recovered_from_active_countries_share": 0.9957
+  },
+  "2021-03-31": {
+   "countries_actively_updating": 168,
+   "share_of_global_confirmed": 0.7046,
+   "global_recovered_from_active_countries_share": 0.9873
+  },
+  "2021-06-30": {
+   "countries_actively_updating": 163,
+   "share_of_global_confirmed": 0.7628,
+   "global_recovered_from_active_countries_share": 0.9913
+  },
+  "2021-08-04": {
+   "countries_actively_updating": 165,
+   "share_of_global_confirmed": 0.7688,
+   "global_recovered_from_active_countries_share": 0.9921
+  }
+ },
+ "max_recovered_mainland_rows": {
+  "Belgium": 31130,
+  "Denmark": 306324,
+  "France": 342647,
+  "Netherlands": 0,
+  "Serbia": 15564,
+  "Spain": 150376,
+  "Sweden": 0,
+  "US": 6298082,
+  "United Kingdom": 344
+ }
+}

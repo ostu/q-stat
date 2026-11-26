@@ -1,0 +1,51 @@
+# Q-Stat Revival — allowlist .gitignore (SECURITY_AUDIT §5).
+# Everything in the root is ignored by default; only the paths re-included below can be tracked.
+/*
+
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/requirements-dev.txt
+!/start-report.cmd
+!/pytest.ini
+!/src/
+!/web/
+!/tests/
+!/tools/
+!/_docs/
+!/_diagnostics/
+
+# Historical source directories (private archive, never tracked). Already covered by "/*";
+# listed explicitly so that an accidental re-include above cannot expose them.
+/_common_info/
+/coronavirus/
+/dtp/
+/hs-duels/
+/long-term_constructions/
+/Panoramas/
+/voting2018/
+/waste/
+/wasteRussia/
+
+# Local environment, caches, raw downloads, test output
+/.venv/
+/data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/test-results/
+/playwright-report/
+
+# Never track original BI artifacts, office files or raw geo/office exports anywhere in the tree
+*.pbix
+*.pbit
+*.xls
+*.xlsx
+*.ods
+*.kml
+*.kmz
+*.rda
+*.pdf
+debug.log
+*.env
+.env*

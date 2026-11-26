@@ -1,0 +1,8 @@
+# Keep byte-exact files byte-exact (SHA-256 manifests, vendored library)
+* text=auto
+*.png binary
+web/reports/coronavirus/data/*.json -text
+web/assets/geo/*.json -text
+web/assets/vendor/** -text
+src/coronavirus/sources.lock.json -text
+*.cmd text eol=crlf

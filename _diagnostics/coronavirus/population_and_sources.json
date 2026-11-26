@@ -1,0 +1,865 @@
+{
+ "population": {
+  "wb_meta": {
+   "source": "2",
+   "lastupdated": "2026-11-11"
+  },
+  "n_countries_compared": 196,
+  "missing_in_wb_2020": [
+   [
+    "France",
+    [
+     "BLM",
+     "GLP",
+     "GUF",
+     "MTQ",
+     "MYT",
+     "REU",
+     "SPM",
+     "WLF"
+    ]
+   ],
+   [
+    "Holy See",
+    [
+     "VAT"
+    ]
+   ],
+   [
+    "Netherlands",
+    [
+     "BES"
+    ]
+   ],
+   [
+    "New Zealand",
+    [
+     "COK",
+     "NIU"
+    ]
+   ],
+   [
+    "Taiwan*",
+    [
+     "TWN"
+    ]
+   ],
+   [
+    "United Kingdom",
+    [
+     "AIA",
+     "FLK",
+     "GGY",
+     "JEY",
+     "MSR",
+     "PCN",
+     "SHN"
+    ]
+   ]
+  ],
+  "missing_in_un_2020": [
+   [
+    "United Kingdom",
+    [
+     "PCN"
+    ]
+   ]
+  ],
+  "wb_vs_un_main": {
+   "n": 194,
+   "median_abs_dev": 0.0,
+   "n_dev_gt_2pct": 15,
+   "n_dev_gt_10pct": 4,
+   "largest": [
+    [
+     "Seychelles",
+     0.819
+    ],
+    [
+     "Moldova",
+     0.859
+    ],
+    [
+     "Albania",
+     0.88
+    ],
+    [
+     "Togo",
+     0.898
+    ],
+    [
+     "Trinidad and Tobago",
+     0.923
+    ],
+    [
+     "Bulgaria",
+     0.945
+    ],
+    [
+     "West Bank and Gaza",
+     0.947
+    ],
+    [
+     "Israel",
+     1.047
+    ],
+    [
+     "Turkey",
+     0.969
+    ],
+    [
+     "Montenegro",
+     1.031
+    ],
+    [
+     "Sri Lanka",
+     0.972
+    ],
+    [
+     "France",
+     1.026
+    ]
+   ]
+  },
+  "jhu_vs_un_main": {
+   "n": 196,
+   "median_abs_dev": 0.0221,
+   "n_dev_gt_2pct": 111,
+   "n_dev_gt_10pct": 18,
+   "largest": [
+    [
+     "Holy See",
+     1.532
+    ],
+    [
+     "Marshall Islands",
+     1.368
+    ],
+    [
+     "Moldova",
+     1.312
+    ],
+    [
+     "Serbia",
+     1.265
+    ],
+    [
+     "Lebanon",
+     1.197
+    ],
+    [
+     "Equatorial Guinea",
+     0.817
+    ],
+    [
+     "Seychelles",
+     0.818
+    ],
+    [
+     "Yemen",
+     0.825
+    ],
+    [
+     "Syria",
+     0.831
+    ],
+    [
+     "Malta",
+     0.852
+    ],
+    [
+     "Bahrain",
+     1.147
+    ],
+    [
+     "Saint Kitts and Nevis",
+     1.135
+    ]
+   ]
+  },
+  "legacy_pop_vs_un_main": {
+   "n": 192,
+   "median_abs_dev": 0.0616,
+   "n_dev_gt_2pct": 145,
+   "n_dev_gt_10pct": 67,
+   "largest": [
+    [
+     "Burundi",
+     1.867
+    ],
+    [
+     "Zambia",
+     1.841
+    ],
+    [
+     "Niger",
+     1.791
+    ],
+    [
+     "Burkina Faso",
+     1.697
+    ],
+    [
+     "Mali",
+     1.683
+    ],
+    [
+     "Mozambique",
+     1.646
+    ],
+    [
+     "Zimbabwe",
+     1.644
+    ],
+    [
+     "Guinea",
+     1.641
+    ],
+    [
+     "Eritrea",
+     1.626
+    ],
+    [
+     "Iraq",
+     1.621
+    ],
+    [
+     "Malawi",
+     1.603
+    ],
+    [
+     "Afghanistan",
+     1.601
+    ]
+   ]
+  },
+  "legacy_pop2_vs_un_main": {
+   "n": 191,
+   "median_abs_dev": 0.0368,
+   "n_dev_gt_2pct": 134,
+   "n_dev_gt_10pct": 29,
+   "largest": [
+    [
+     "Sao Tome and Principe",
+     0.009
+    ],
+    [
+     "Djibouti",
+     0.087
+    ],
+    [
+     "Samoa",
+     0.093
+    ],
+    [
+     "Malta",
+     0.093
+    ],
+    [
+     "Bahamas",
+     0.097
+    ],
+    [
+     "Liechtenstein",
+     0.098
+    ],
+    [
+     "Vanuatu",
+     0.098
+    ],
+    [
+     "Micronesia",
+     0.102
+    ],
+    [
+     "Holy See",
+     1.744
+    ],
+    [
+     "Marshall Islands",
+     1.368
+    ],
+    [
+     "Equatorial Guinea",
+     0.763
+    ],
+    [
+     "Yemen",
+     0.789
+    ]
+   ]
+  },
+  "un_all_vs_un_main_gt1pct": [
+   [
+    "Denmark",
+    1.0186
+   ],
+   [
+    "France",
+    1.0428
+   ],
+   [
+    "Netherlands",
+    1.0204
+   ]
+  ],
+  "world_un2020": null,
+  "sum_un2020_main_over_jhu_countries": 7863866252,
+  "kosovo": {
+   "un": true,
+   "wb_has_XKX": true
+  },
+  "taiwan_un": 23663459.0,
+  "taiwan_wb": null,
+  "russia": {
+   "un2020": 146371298.0,
+   "un_jan2020": 146554625.0,
+   "wb2020": 145245148,
+   "jhu": 145934460,
+   "legacy": [
+    146880432,
+    144478050
+   ]
+  },
+  "china_jhu_isos": [
+   "CHN",
+   "HKG",
+   "MAC"
+  ]
+ },
+ "who": {
+  "rows": 85680,
+  "first_date": "2020-01-05",
+  "last_date": "2026-11-01",
+  "n_dates": 357,
+  "weekday": "Sunday",
+  "step_days": [
+   [
+    7,
+    356
+   ]
+  ],
+  "n_codes": 240,
+  "global_new_deaths_by_year": {
+   "2020": 1897533,
+   "2021": 3549358,
+   "2022": 1248805,
+   "2023": 318570,
+   "2024": 67981,
+   "2025": 27212,
+   "2026": 9362
+  },
+  "global_new_cases_by_year": {
+   "2020": 80316790,
+   "2021": 200297624,
+   "2022": 424017189,
+   "2023": 69181517,
+   "2024": 3536399,
+   "2025": 1736779,
+   "2026": 483044
+  },
+  "reporting_countries_with_nonempty_new_cases_2025plus": 117,
+  "comparison": {
+   "2020-04-26": {
+    "global_cases_who": 2728559,
+    "global_cases_jhu": 2974291,
+    "global_deaths_who": 217169,
+    "global_deaths_jhu": 228179,
+    "deaths_ratio_who_over_jhu_lowest": [
+     [
+      0.622,
+      "France",
+      22830,
+      14192
+     ],
+     [
+      0.708,
+      "Canada",
+      3249,
+      2299
+     ],
+     [
+      0.834,
+      "Peru",
+      3488,
+      2910
+     ],
+     [
+      0.856,
+      "Brazil",
+      4286,
+      3670
+     ],
+     [
+      0.916,
+      "US",
+      58354,
+      53434
+     ],
+     [
+      0.948,
+      "United Kingdom",
+      35793,
+      33927
+     ],
+     [
+      0.96,
+      "Switzerland",
+      1594,
+      1531
+     ],
+     [
+      0.965,
+      "Turkey",
+      2805,
+      2706
+     ]
+    ],
+    "deaths_ratio_highest": [
+     [
+      0.99,
+      "Italy",
+      26644,
+      26384
+     ],
+     [
+      0.999,
+      "Ireland",
+      1087,
+      1086
+     ],
+     [
+      1.008,
+      "Belgium",
+      7094,
+      7151
+     ],
+     [
+      1.084,
+      "Spain",
+      23190,
+      25146
+     ],
+     [
+      1.105,
+      "Netherlands",
+      4491,
+      4963
+     ],
+     [
+      1.132,
+      "Sweden",
+      2194,
+      2483
+     ],
+     [
+      1.445,
+      "Germany",
+      5640,
+      8149
+     ],
+     [
+      2.041,
+      "Mexico",
+      1351,
+      2758
+     ]
+    ],
+    "n_countries_deaths_ratio_outside_5pct": 11,
+    "n_compared": 18
+   },
+   "2021-08-01": {
+    "global_cases_who": 197984591,
+    "global_cases_jhu": 198872752,
+    "global_deaths_who": 4269911,
+    "global_deaths_jhu": 4254020,
+    "deaths_ratio_who_over_jhu_lowest": [
+     [
+      0.174,
+      "Kyrgyzstan",
+      2335,
+      407
+     ],
+     [
+      0.907,
+      "Ukraine",
+      55577,
+      50395
+     ],
+     [
+      0.944,
+      "Montenegro",
+      1630,
+      1539
+     ],
+     [
+      0.964,
+      "Switzerland",
+      10794,
+      10404
+     ],
+     [
+      0.969,
+      "Cuba",
+      2845,
+      2758
+     ],
+     [
+      0.981,
+      "Mozambique",
+      1462,
+      1434
+     ],
+     [
+      0.984,
+      "Malawi",
+      1661,
+      1635
+     ],
+     [
+      0.986,
+      "Zimbabwe",
+      3583,
+      3532
+     ]
+    ],
+    "deaths_ratio_highest": [
+     [
+      1.06,
+      "Argentina",
+      105772,
+      112110
+     ],
+     [
+      1.063,
+      "Latvia",
+      2556,
+      2716
+     ],
+     [
+      1.074,
+      "West Bank and Gaza",
+      3604,
+      3872
+     ],
+     [
+      1.078,
+      "North Macedonia",
+      5493,
+      5922
+     ],
+     [
+      1.078,
+      "Slovenia",
+      4429,
+      4776
+     ],
+     [
+      1.089,
+      "Moldova",
+      6255,
+      6810
+     ],
+     [
+      1.092,
+      "Oman",
+      3850,
+      4203
+     ],
+     [
+      1.117,
+      "China",
+      5047,
+      5637
+     ]
+    ],
+    "n_countries_deaths_ratio_outside_5pct": 12,
+    "n_compared": 114
+   },
+   "2022-12-25": {
+    "global_cases_who": 704631603,
+    "global_cases_jhu": 657135648,
+    "global_deaths_who": 6695696,
+    "global_deaths_jhu": 6681140,
+    "deaths_ratio_who_over_jhu_lowest": [
+     [
+      0.0,
+      "Taiwan*",
+      15099,
+      0
+     ],
+     [
+      0.342,
+      "Kyrgyzstan",
+      2991,
+      1024
+     ],
+     [
+      0.621,
+      "Uzbekistan",
+      1637,
+      1016
+     ],
+     [
+      0.811,
+      "Luxembourg",
+      1178,
+      955
+     ],
+     [
+      0.912,
+      "Ukraine",
+      118686,
+      108249
+     ],
+     [
+      0.937,
+      "Montenegro",
+      2791,
+      2616
+     ],
+     [
+      0.961,
+      "Estonia",
+      2837,
+      2727
+     ],
+     [
+      0.979,
+      "Switzerland",
+      14166,
+      13865
+     ]
+    ],
+    "deaths_ratio_highest": [
+     [
+      1.025,
+      "France",
+      162193,
+      166274
+     ],
+     [
+      1.028,
+      "North Macedonia",
+      9608,
+      9876
+     ],
+     [
+      1.032,
+      "Germany",
+      160611,
+      165738
+     ],
+     [
+      1.052,
+      "Australia",
+      16940,
+      17816
+     ],
+     [
+      1.096,
+      "Finland",
+      7933,
+      8698
+     ],
+     [
+      1.141,
+      "Latvia",
+      6143,
+      7011
+     ],
+     [
+      1.259,
+      "Slovenia",
+      6990,
+      8801
+     ],
+     [
+      2.332,
+      "China",
+      16725,
+      38995
+     ]
+    ],
+    "n_countries_deaths_ratio_outside_5pct": 11,
+    "n_compared": 131
+   },
+   "2023-03-05": {
+    "global_cases_who": 758185827,
+    "global_cases_jhu": 676024901,
+    "global_deaths_who": 6884766,
+    "global_deaths_jhu": 6877749,
+    "deaths_ratio_who_over_jhu_lowest": [
+     [
+      0.0,
+      "Taiwan*",
+      17672,
+      0
+     ],
+     [
+      0.342,
+      "Kyrgyzstan",
+      2991,
+      1024
+     ],
+     [
+      0.621,
+      "Uzbekistan",
+      1637,
+      1016
+     ],
+     [
+      0.813,
+      "Luxembourg",
+      1219,
+      991
+     ],
+     [
+      0.913,
+      "Ukraine",
+      119213,
+      108801
+     ],
+     [
+      0.938,
+      "Montenegro",
+      2805,
+      2631
+     ],
+     [
+      0.96,
+      "Estonia",
+      2940,
+      2821
+     ],
+     [
+      0.982,
+      "Switzerland",
+      14207,
+      13956
+     ]
+    ],
+    "deaths_ratio_highest": [
+     [
+      1.021,
+      "Russia",
+      388320,
+      396298
+     ],
+     [
+      1.024,
+      "France",
+      166071,
+      170059
+     ],
+     [
+      1.026,
+      "North Macedonia",
+      9662,
+      9910
+     ],
+     [
+      1.046,
+      "Greece",
+      34779,
+      36390
+     ],
+     [
+      1.05,
+      "Australia",
+      19459,
+      20424
+     ],
+     [
+      1.151,
+      "Latvia",
+      6265,
+      7211
+     ],
+     [
+      1.189,
+      "China",
+      101054,
+      120181
+     ],
+     [
+      1.295,
+      "Slovenia",
+      7074,
+      9161
+     ]
+    ],
+    "n_countries_deaths_ratio_outside_5pct": 10,
+    "n_compared": 131
+   }
+  }
+ },
+ "owid_excess": {
+  "rows": 18855,
+  "locations": 130,
+  "time_unit": {
+   "monthly": 75,
+   "weekly": 55
+  },
+  "first_date": "2020-01-05",
+  "last_date": "2024-12-31",
+  "locations_with_data_through_2022_12": 130,
+  "notable_present": {
+   "Russia": true,
+   "China": false,
+   "India": false,
+   "Brazil": true,
+   "United States": true,
+   "Indonesia": false,
+   "Nigeria": false,
+   "Pakistan": false,
+   "Iran": true,
+   "Turkey": true,
+   "Ukraine": true,
+   "Kazakhstan": true,
+   "Germany": true,
+   "Japan": true
+  },
+  "columns": [
+   "location",
+   "date",
+   "p_scores_all_ages",
+   "p_scores_15_64",
+   "p_scores_65_74",
+   "p_scores_75_84",
+   "p_scores_85plus",
+   "deaths_2020_all_ages",
+   "average_deaths_2015_2019_all_ages",
+   "deaths_2015_all_ages",
+   "deaths_2016_all_ages",
+   "deaths_2017_all_ages",
+   "deaths_2018_all_ages",
+   "deaths_2019_all_ages",
+   "deaths_2010_all_ages",
+   "deaths_2011_all_ages",
+   "deaths_2012_all_ages",
+   "deaths_2013_all_ages",
+   "deaths_2014_all_ages",
+   "deaths_2021_all_ages",
+   "time",
+   "time_unit",
+   "p_scores_0_14",
+   "projected_deaths_since_2020_all_ages",
+   "excess_proj_all_ages",
+   "cum_excess_proj_all_ages",
+   "cum_proj_deaths_all_ages",
+   "cum_p_proj_all_ages",
+   "p_proj_all_ages",
+   "p_proj_0_14",
+   "p_proj_15_64",
+   "p_proj_65_74",
+   "p_proj_75_84",
+   "p_proj_85p",
+   "cum_excess_per_million_proj_all_ages",
+   "excess_per_million_proj_all_ages",
+   "deaths_2022_all_ages",
+   "deaths_2023_all_ages",
+   "deaths_since_2020_all_ages"
+  ]
+ }
+}

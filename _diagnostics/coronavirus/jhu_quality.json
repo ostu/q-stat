@@ -1,0 +1,1565 @@
+{
+ "files": {
+  "confirmed": {
+   "header_first4": [
+    "Province/State",
+    "Country/Region",
+    "Lat",
+    "Long"
+   ],
+   "rows": 289,
+   "first_date": "2020-01-22",
+   "last_date": "2023-03-09",
+   "n_dates": 1143,
+   "date_gaps": [],
+   "empty_cells": 0,
+   "rows_without_latlon": [
+    "Repatriated Travellers|Canada",
+    "Unknown|China"
+   ],
+   "countries": 201,
+   "rows_with_province": 91
+  },
+  "deaths": {
+   "header_first4": [
+    "Province/State",
+    "Country/Region",
+    "Lat",
+    "Long"
+   ],
+   "rows": 289,
+   "first_date": "2020-01-22",
+   "last_date": "2023-03-09",
+   "n_dates": 1143,
+   "date_gaps": [],
+   "empty_cells": 0,
+   "rows_without_latlon": [
+    "Repatriated Travellers|Canada",
+    "Unknown|China"
+   ],
+   "countries": 201,
+   "rows_with_province": 91
+  },
+  "recovered": {
+   "header_first4": [
+    "Province/State",
+    "Country/Region",
+    "Lat",
+    "Long"
+   ],
+   "rows": 274,
+   "first_date": "2020-01-22",
+   "last_date": "2023-03-09",
+   "n_dates": 1143,
+   "date_gaps": [],
+   "empty_cells": 0,
+   "rows_without_latlon": [
+    "Unknown|China"
+   ],
+   "countries": 201,
+   "rows_with_province": 75
+  }
+ },
+ "rowset": {
+  "confirmed_not_in_deaths": [],
+  "deaths_not_in_confirmed": [],
+  "confirmed_not_in_recovered": [
+   "Alberta|Canada",
+   "British Columbia|Canada",
+   "Diamond Princess|Canada",
+   "Grand Princess|Canada",
+   "Manitoba|Canada",
+   "New Brunswick|Canada",
+   "Newfoundland and Labrador|Canada",
+   "Northwest Territories|Canada",
+   "Nova Scotia|Canada",
+   "Nunavut|Canada",
+   "Ontario|Canada",
+   "Prince Edward Island|Canada",
+   "Quebec|Canada",
+   "Repatriated Travellers|Canada",
+   "Saskatchewan|Canada",
+   "Yukon|Canada"
+  ],
+  "recovered_not_in_confirmed": [
+   "|Canada"
+  ]
+ },
+ "province_structure": {
+  "Australia": {
+   "n_rows": 8,
+   "has_country_row": false,
+   "provinces": [
+    "Australian Capital Territory",
+    "New South Wales",
+    "Northern Territory",
+    "Queensland",
+    "South Australia",
+    "Tasmania",
+    "Victoria",
+    "Western Australia"
+   ]
+  },
+  "Canada": {
+   "n_rows": 16,
+   "has_country_row": false,
+   "provinces": [
+    "Alberta",
+    "British Columbia",
+    "Diamond Princess",
+    "Grand Princess",
+    "Manitoba",
+    "New Brunswick",
+    "Newfoundland and Labrador",
+    "Northwest Territories",
+    "Nova Scotia",
+    "Nunavut",
+    "Ontario",
+    "Prince Edward Island",
+    "Quebec",
+    "Repatriated Travellers",
+    "Saskatchewan",
+    "Yukon"
+   ]
+  },
+  "China": {
+   "n_rows": 34,
+   "has_country_row": false,
+   "provinces": [
+    "Anhui",
+    "Beijing",
+    "Chongqing",
+    "Fujian",
+    "Gansu",
+    "Guangdong",
+    "Guangxi",
+    "Guizhou",
+    "Hainan",
+    "Hebei",
+    "Heilongjiang",
+    "Henan",
+    "Hong Kong",
+    "Hubei",
+    "Hunan",
+    "Inner Mongolia",
+    "Jiangsu",
+    "Jiangxi",
+    "Jilin",
+    "Liaoning",
+    "Macau",
+    "Ningxia",
+    "Qinghai",
+    "Shaanxi",
+    "Shandong",
+    "Shanghai",
+    "Shanxi",
+    "Sichuan",
+    "Tianjin",
+    "Tibet",
+    "Unknown",
+    "Xinjiang",
+    "Yunnan",
+    "Zhejiang"
+   ]
+  },
+  "Denmark": {
+   "n_rows": 3,
+   "has_country_row": true,
+   "provinces": [
+    "Faroe Islands",
+    "Greenland"
+   ]
+  },
+  "France": {
+   "n_rows": 12,
+   "has_country_row": true,
+   "provinces": [
+    "French Guiana",
+    "French Polynesia",
+    "Guadeloupe",
+    "Martinique",
+    "Mayotte",
+    "New Caledonia",
+    "Reunion",
+    "Saint Barthelemy",
+    "Saint Pierre and Miquelon",
+    "St Martin",
+    "Wallis and Futuna"
+   ]
+  },
+  "Netherlands": {
+   "n_rows": 5,
+   "has_country_row": true,
+   "provinces": [
+    "Aruba",
+    "Bonaire, Sint Eustatius and Saba",
+    "Curacao",
+    "Sint Maarten"
+   ]
+  },
+  "New Zealand": {
+   "n_rows": 3,
+   "has_country_row": true,
+   "provinces": [
+    "Cook Islands",
+    "Niue"
+   ]
+  },
+  "United Kingdom": {
+   "n_rows": 15,
+   "has_country_row": true,
+   "provinces": [
+    "Anguilla",
+    "Bermuda",
+    "British Virgin Islands",
+    "Cayman Islands",
+    "Channel Islands",
+    "Falkland Islands (Malvinas)",
+    "Gibraltar",
+    "Guernsey",
+    "Isle of Man",
+    "Jersey",
+    "Montserrat",
+    "Pitcairn Islands",
+    "Saint Helena, Ascension and Tristan da Cunha",
+    "Turks and Caicos Islands"
+   ]
+  }
+ },
+ "identifiers": {
+  "rows_unmatched_in_lookup": [
+   "Repatriated Travellers|Canada"
+  ],
+  "rows_without_iso3": [
+   "|Diamond Princess",
+   "|MS Zaandam",
+   "|Summer Olympics 2020",
+   "|Winter Olympics 2022"
+  ],
+  "countries_spanning_multiple_iso3": {
+   "China": [
+    "CHN",
+    "HKG",
+    "MAC"
+   ],
+   "Denmark": [
+    "DNK",
+    "FRO",
+    "GRL"
+   ],
+   "France": [
+    "BLM",
+    "FRA",
+    "GLP",
+    "GUF",
+    "MAF",
+    "MTQ",
+    "MYT",
+    "NCL",
+    "PYF",
+    "REU",
+    "SPM",
+    "WLF"
+   ],
+   "Netherlands": [
+    "ABW",
+    "BES",
+    "CUW",
+    "NLD",
+    "SXM"
+   ],
+   "New Zealand": [
+    "COK",
+    "NIU",
+    "NZL"
+   ],
+   "United Kingdom": [
+    "AIA",
+    "BMU",
+    "CYM",
+    "FLK",
+    "GBR",
+    "GGY",
+    "GIB",
+    "IMN",
+    "JEY",
+    "MSR",
+    "PCN",
+    "SHN",
+    "TCA",
+    "VGB"
+   ]
+  },
+  "non_iso_or_special_entities": [
+   "Antarctica",
+   "Diamond Princess",
+   "Diamond Princess|Canada",
+   "Grand Princess|Canada",
+   "Holy See",
+   "Korea, North",
+   "Kosovo",
+   "MS Zaandam",
+   "Repatriated Travellers|Canada",
+   "Summer Olympics 2020",
+   "Taiwan*",
+   "Unknown|China",
+   "West Bank and Gaza",
+   "Winter Olympics 2022"
+  ],
+  "kosovo_iso3": "XKS"
+ },
+ "negative_increments_row_level": {
+  "confirmed": {
+   "n_negative_days": 362,
+   "rows_affected": 128,
+   "by_year": {
+    "2020": 109,
+    "2021": 96,
+    "2022": 135,
+    "2023": 22
+   },
+   "largest": [
+    [
+     -349116,
+     "|France",
+     "2021-05-20"
+    ],
+    [
+     -74347,
+     "|Spain",
+     "2021-03-02"
+    ],
+    [
+     -65286,
+     "|Peru",
+     "2022-12-25"
+    ],
+    [
+     -59375,
+     "|Kazakhstan",
+     "2021-07-24"
+    ],
+    [
+     -53304,
+     "New South Wales|Australia",
+     "2022-01-31"
+    ],
+    [
+     -47301,
+     "|France",
+     "2020-11-04"
+    ],
+    [
+     -33955,
+     "|France",
+     "2022-02-09"
+    ],
+    [
+     -29738,
+     "|France",
+     "2022-05-23"
+    ],
+    [
+     -24692,
+     "Victoria|Australia",
+     "2022-02-16"
+    ],
+    [
+     -19796,
+     "|Brazil",
+     "2020-06-21"
+    ],
+    [
+     -17105,
+     "|France",
+     "2020-04-04"
+    ],
+    [
+     -15121,
+     "South Australia|Australia",
+     "2022-02-09"
+    ]
+   ],
+   "rows_most_frequent": [
+    [
+     "Queensland|Australia",
+     27
+    ],
+    [
+     "Northern Territory|Australia",
+     23
+    ],
+    [
+     "Western Australia|Australia",
+     18
+    ],
+    [
+     "South Australia|Australia",
+     17
+    ],
+    [
+     "Victoria|Australia",
+     17
+    ],
+    [
+     "|France",
+     16
+    ],
+    [
+     "Unknown|China",
+     15
+    ],
+    [
+     "|Peru",
+     10
+    ],
+    [
+     "Australian Capital Territory|Australia",
+     8
+    ],
+    [
+     "New South Wales|Australia",
+     8
+    ]
+   ]
+  },
+  "deaths": {
+   "n_negative_days": 291,
+   "rows_affected": 106,
+   "by_year": {
+    "2020": 71,
+    "2021": 76,
+    "2022": 122,
+    "2023": 22
+   },
+   "largest": [
+    [
+     -1918,
+     "|Spain",
+     "2020-05-25"
+    ],
+    [
+     -679,
+     "|Peru",
+     "2021-07-10"
+    ],
+    [
+     -443,
+     "|Kyrgyzstan",
+     "2020-08-21"
+    ],
+    [
+     -411,
+     "Ontario|Canada",
+     "2022-03-11"
+    ],
+    [
+     -323,
+     "Unknown|China",
+     "2022-11-15"
+    ],
+    [
+     -281,
+     "|Kazakhstan",
+     "2021-08-31"
+    ],
+    [
+     -256,
+     "|US",
+     "2022-08-22"
+    ],
+    [
+     -253,
+     "|US",
+     "2022-06-30"
+    ],
+    [
+     -232,
+     "|Sweden",
+     "2020-04-04"
+    ],
+    [
+     -228,
+     "|South Africa",
+     "2022-01-25"
+    ],
+    [
+     -217,
+     "|France",
+     "2020-05-19"
+    ],
+    [
+     -213,
+     "|Chile",
+     "2021-10-08"
+    ]
+   ],
+   "rows_most_frequent": [
+    [
+     "|Switzerland",
+     18
+    ],
+    [
+     "|Lithuania",
+     16
+    ],
+    [
+     "|Czechia",
+     13
+    ],
+    [
+     "Western Australia|Australia",
+     11
+    ],
+    [
+     "Alberta|Canada",
+     11
+    ],
+    [
+     "|France",
+     11
+    ],
+    [
+     "South Australia|Australia",
+     9
+    ],
+    [
+     "Victoria|Australia",
+     9
+    ],
+    [
+     "|Israel",
+     9
+    ],
+    [
+     "|Spain",
+     8
+    ]
+   ]
+  },
+  "recovered": {
+   "n_negative_days": 555,
+   "rows_affected": 259,
+   "by_year": {
+    "2020": 183,
+    "2021": 371,
+    "2022": 1
+   },
+   "largest": [
+    [
+     -30974748,
+     "|India",
+     "2021-08-05"
+    ],
+    [
+     -17771228,
+     "|Brazil",
+     "2021-08-05"
+    ],
+    [
+     -6298082,
+     "|US",
+     "2020-12-14"
+    ],
+    [
+     -5609682,
+     "|Russia",
+     "2021-08-05"
+    ],
+    [
+     -5478185,
+     "|Turkey",
+     "2021-08-05"
+    ],
+    [
+     -4615834,
+     "|Argentina",
+     "2021-08-05"
+    ],
+    [
+     -4615354,
+     "|Colombia",
+     "2021-08-05"
+    ],
+    [
+     -4144608,
+     "|Italy",
+     "2021-08-05"
+    ],
+    [
+     -3659260,
+     "|Germany",
+     "2021-08-05"
+    ],
+    [
+     -3444798,
+     "|Iran",
+     "2021-08-05"
+    ],
+    [
+     -2907920,
+     "|Indonesia",
+     "2021-08-05"
+    ],
+    [
+     -2653981,
+     "|Poland",
+     "2021-08-05"
+    ]
+   ],
+   "rows_most_frequent": [
+    [
+     "|France",
+     50
+    ],
+    [
+     "Unknown|China",
+     45
+    ],
+    [
+     "|Iceland",
+     15
+    ],
+    [
+     "|Philippines",
+     8
+    ],
+    [
+     "Northern Territory|Australia",
+     7
+    ],
+    [
+     "Queensland|Australia",
+     7
+    ],
+    [
+     "Western Australia|Australia",
+     7
+    ],
+    [
+     "Victoria|Australia",
+     6
+    ],
+    [
+     "|Japan",
+     6
+    ],
+    [
+     "Channel Islands|United Kingdom",
+     6
+    ]
+   ]
+  }
+ },
+ "negative_increments_country_level": {
+  "confirmed": {
+   "n_negative_country_days": 171,
+   "countries_affected": 84,
+   "largest": [
+    [
+     -348840,
+     "France",
+     "2021-05-20"
+    ],
+    [
+     -74347,
+     "Spain",
+     "2021-03-02"
+    ],
+    [
+     -65286,
+     "Peru",
+     "2022-12-25"
+    ],
+    [
+     -59375,
+     "Kazakhstan",
+     "2021-07-24"
+    ],
+    [
+     -46121,
+     "France",
+     "2020-11-04"
+    ],
+    [
+     -29635,
+     "France",
+     "2022-05-23"
+    ],
+    [
+     -26856,
+     "Australia",
+     "2022-01-31"
+    ],
+    [
+     -19796,
+     "Brazil",
+     "2020-06-21"
+    ],
+    [
+     -17076,
+     "France",
+     "2020-04-04"
+    ],
+    [
+     -12934,
+     "Austria",
+     "2022-09-14"
+    ]
+   ]
+  },
+  "deaths": {
+   "n_negative_country_days": 199,
+   "countries_affected": 80,
+   "largest": [
+    [
+     -1918,
+     "Spain",
+     "2020-05-25"
+    ],
+    [
+     -679,
+     "Peru",
+     "2021-07-10"
+    ],
+    [
+     -443,
+     "Kyrgyzstan",
+     "2020-08-21"
+    ],
+    [
+     -358,
+     "Canada",
+     "2022-03-11"
+    ],
+    [
+     -310,
+     "China",
+     "2022-11-15"
+    ],
+    [
+     -281,
+     "Kazakhstan",
+     "2021-08-31"
+    ],
+    [
+     -256,
+     "US",
+     "2022-08-22"
+    ],
+    [
+     -253,
+     "US",
+     "2022-06-30"
+    ],
+    [
+     -232,
+     "Sweden",
+     "2020-04-04"
+    ],
+    [
+     -228,
+     "South Africa",
+     "2022-01-25"
+    ]
+   ]
+  },
+  "recovered": {
+   "n_negative_country_days": 344,
+   "countries_affected": 191,
+   "largest": [
+    [
+     -30974748,
+     "India",
+     "2021-08-05"
+    ],
+    [
+     -17771228,
+     "Brazil",
+     "2021-08-05"
+    ],
+    [
+     -6298082,
+     "US",
+     "2020-12-14"
+    ],
+    [
+     -5609682,
+     "Russia",
+     "2021-08-05"
+    ],
+    [
+     -5478185,
+     "Turkey",
+     "2021-08-05"
+    ],
+    [
+     -4615834,
+     "Argentina",
+     "2021-08-05"
+    ],
+    [
+     -4615354,
+     "Colombia",
+     "2021-08-05"
+    ],
+    [
+     -4144608,
+     "Italy",
+     "2021-08-05"
+    ],
+    [
+     -3659260,
+     "Germany",
+     "2021-08-05"
+    ],
+    [
+     -3444798,
+     "Iran",
+     "2021-08-05"
+    ]
+   ]
+  }
+ },
+ "global_totals": {
+  "2020-01-22": {
+   "confirmed": 557,
+   "deaths": 17,
+   "recovered": 30
+  },
+  "2020-03-11": {
+   "confirmed": 126527,
+   "deaths": 4636,
+   "recovered": 66999
+  },
+  "2020-04-24": {
+   "confirmed": 2820291,
+   "deaths": 217313,
+   "recovered": 788776
+  },
+  "2020-12-31": {
+   "confirmed": 83778622,
+   "deaths": 1901777,
+   "recovered": 47055807
+  },
+  "2021-08-04": {
+   "confirmed": 200758588,
+   "deaths": 4283016,
+   "recovered": 130899061
+  },
+  "2021-08-05": {
+   "confirmed": 201444210,
+   "deaths": 4294008,
+   "recovered": 0
+  },
+  "2021-08-09": {
+   "confirmed": 203911805,
+   "deaths": 4329483,
+   "recovered": 0
+  },
+  "2021-12-31": {
+   "confirmed": 288728291,
+   "deaths": 5469019,
+   "recovered": 0
+  },
+  "2022-12-31": {
+   "confirmed": 660463792,
+   "deaths": 6693376,
+   "recovered": 0
+  },
+  "2023-03-09": {
+   "confirmed": 676570149,
+   "deaths": 6881802,
+   "recovered": 0
+  }
+ },
+ "stale_series": {
+  "confirmed": {
+   "stopped_before_2022_07_01": [
+    [
+     "2020-03-18",
+     "Diamond Princess",
+     712
+    ],
+    [
+     "2020-04-01",
+     "MS Zaandam",
+     9
+    ],
+    [
+     "2021-09-08",
+     "Summer Olympics 2020",
+     865
+    ],
+    [
+     "2021-12-14",
+     "Antarctica",
+     11
+    ],
+    [
+     "2022-01-18",
+     "Holy See",
+     29
+    ],
+    [
+     "2022-02-21",
+     "Tajikistan",
+     17786
+    ],
+    [
+     "2022-03-10",
+     "Winter Olympics 2022",
+     535
+    ],
+    [
+     "2022-05-14",
+     "Korea, North",
+     1
+    ],
+    [
+     "2022-06-13",
+     "Djibouti",
+     15690
+    ]
+   ],
+   "never_changed": []
+  },
+  "deaths": {
+   "stopped_before_2022_07_01": [
+    [
+     "2020-04-01",
+     "MS Zaandam",
+     2
+    ],
+    [
+     "2020-04-17",
+     "Diamond Princess",
+     13
+    ],
+    [
+     "2021-08-02",
+     "Burundi",
+     38
+    ],
+    [
+     "2021-08-15",
+     "Tajikistan",
+     125
+    ],
+    [
+     "2021-12-11",
+     "Djibouti",
+     189
+    ],
+    [
+     "2022-01-19",
+     "Benin",
+     163
+    ],
+    [
+     "2022-02-12",
+     "Eritrea",
+     103
+    ],
+    [
+     "2022-02-14",
+     "Central African Republic",
+     113
+    ],
+    [
+     "2022-03-02",
+     "Equatorial Guinea",
+     183
+    ],
+    [
+     "2022-03-02",
+     "Uzbekistan",
+     1637
+    ],
+    [
+     "2022-03-10",
+     "South Sudan",
+     138
+    ],
+    [
+     "2022-03-14",
+     "Somalia",
+     1361
+    ],
+    [
+     "2022-04-03",
+     "Kyrgyzstan",
+     2991
+    ],
+    [
+     "2022-04-20",
+     "Cambodia",
+     3056
+    ],
+    [
+     "2022-04-29",
+     "Bhutan",
+     21
+    ],
+    [
+     "2022-05-04",
+     "Vanuatu",
+     14
+    ],
+    [
+     "2022-05-14",
+     "Korea, North",
+     6
+    ],
+    [
+     "2022-06-10",
+     "Brunei",
+     225
+    ],
+    [
+     "2022-06-16",
+     "Oman",
+     4628
+    ],
+    [
+     "2022-06-17",
+     "Solomon Islands",
+     153
+    ],
+    [
+     "2022-06-23",
+     "Samoa",
+     29
+    ]
+   ],
+   "never_changed": [
+    [
+     "None",
+     "Antarctica",
+     0
+    ],
+    [
+     "None",
+     "Holy See",
+     0
+    ],
+    [
+     "None",
+     "Summer Olympics 2020",
+     0
+    ],
+    [
+     "None",
+     "Tuvalu",
+     0
+    ],
+    [
+     "None",
+     "Winter Olympics 2022",
+     0
+    ]
+   ]
+  }
+ },
+ "recovered": {
+  "countries_never_positive": [
+   "Antarctica",
+   "Kiribati",
+   "Korea, North",
+   "Nauru",
+   "Palau",
+   "Summer Olympics 2020",
+   "Sweden",
+   "Tonga",
+   "Tuvalu",
+   "Winter Olympics 2022"
+  ],
+  "countries_last_positive_before_2021_08_04": [
+   {
+    "country": "Belgium",
+    "first_positive": "2020-02-17",
+    "last_positive": "2020-11-11",
+    "last_increase_or_change": "2020-11-11"
+   },
+   {
+    "country": "Serbia",
+    "first_positive": "2020-03-16",
+    "last_positive": "2020-07-19",
+    "last_increase_or_change": "2020-07-19"
+   },
+   {
+    "country": "US",
+    "first_positive": "2020-02-09",
+    "last_positive": "2020-12-13",
+    "last_increase_or_change": "2020-12-13"
+   }
+  ],
+  "coverage_by_date": {
+   "2020-04-24": {
+    "countries_with_recovered_gt0": 177,
+    "countries_total": 201,
+    "share_of_global_cases_in_those_countries": 0.9936
+   },
+   "2020-12-31": {
+    "countries_with_recovered_gt0": 187,
+    "countries_total": 201,
+    "share_of_global_cases_in_those_countries": 0.7417
+   },
+   "2021-06-30": {
+    "countries_with_recovered_gt0": 188,
+    "countries_total": 201,
+    "share_of_global_cases_in_those_countries": 0.7993
+   },
+   "2021-08-04": {
+    "countries_with_recovered_gt0": 188,
+    "countries_total": 201,
+    "share_of_global_cases_in_those_countries": 0.8086
+   },
+   "2021-08-05": {
+    "countries_with_recovered_gt0": 0,
+    "countries_total": 201,
+    "share_of_global_cases_in_those_countries": 0.0
+   }
+  },
+  "countries_recovered_gt_confirmed_any_day_upto_2021_08_04": [
+   "Liechtenstein",
+   "Lithuania",
+   "Mongolia",
+   "Nicaragua",
+   "Seychelles",
+   "Timor-Leste",
+   "Uganda"
+  ],
+  "countries_active_negative_any_day_upto_2021_08_04": [
+   "Austria",
+   "Barbados",
+   "Cote d'Ivoire",
+   "Djibouti",
+   "El Salvador",
+   "Guyana",
+   "Kosovo",
+   "Liechtenstein",
+   "Lithuania",
+   "Madagascar",
+   "Mongolia",
+   "New Zealand",
+   "Nicaragua",
+   "Peru",
+   "Seychelles",
+   "Singapore",
+   "Sudan",
+   "Suriname",
+   "Timor-Leste",
+   "Uganda",
+   "United Kingdom"
+  ],
+  "countries_recovered_flat_60d_before_2021_08_04_while_cases_grew": [
+   [
+    "US",
+    0,
+    1986006
+   ],
+   [
+    "Spain",
+    150376,
+    847203
+   ],
+   [
+    "Thailand",
+    26873,
+    497589
+   ],
+   [
+    "Greece",
+    93764,
+    95096
+   ],
+   [
+    "Belgium",
+    0,
+    63060
+   ],
+   [
+    "Ireland",
+    23364,
+    41342
+   ],
+   [
+    "Cyprus",
+    39061,
+    31206
+   ],
+   [
+    "Sweden",
+    0,
+    24767
+   ],
+   [
+    "Switzerland",
+    317600,
+    24484
+   ],
+   [
+    "Finland",
+    46000,
+    16757
+   ],
+   [
+    "Norway",
+    17998,
+    12529
+   ],
+   [
+    "Serbia",
+    0,
+    9956
+   ],
+   [
+    "Slovakia",
+    255300,
+    4358
+   ],
+   [
+    "Cameroon",
+    35261,
+    3135
+   ],
+   [
+    "Burundi",
+    773,
+    2637
+   ],
+   [
+    "Nicaragua",
+    4225,
+    1941
+   ],
+   [
+    "Tanzania",
+    183,
+    508
+   ],
+   [
+    "South Sudan",
+    10514,
+    393
+   ],
+   [
+    "Summer Olympics 2020",
+    0,
+    299
+   ],
+   [
+    "Central African Republic",
+    6859,
+    60
+   ]
+  ],
+  "n_flat": 20
+ },
+ "revisions": {
+  "2020-04-24": {
+   "confirmed": {
+    "snapshot_last_date": "2020-04-23",
+    "country_date_cells": 17112,
+    "changed_cells": 1430,
+    "share_changed": 0.0836,
+    "global_at_snapshot_date_then": 2707728,
+    "global_at_same_date_final": 2736728,
+    "rel_diff": 0.01071,
+    "largest_down_revisions": [
+     [
+      -5083,
+      "Germany"
+     ],
+     [
+      -1145,
+      "France"
+     ],
+     [
+      -192,
+      "Lithuania"
+     ],
+     [
+      -144,
+      "West Bank and Gaza"
+     ],
+     [
+      -103,
+      "Afghanistan"
+     ],
+     [
+      -28,
+      "Austria"
+     ]
+    ],
+    "largest_up_revisions": [
+     [
+      806,
+      "Netherlands"
+     ],
+     [
+      868,
+      "Chile"
+     ],
+     [
+      2664,
+      "China"
+     ],
+     [
+      2989,
+      "Canada"
+     ],
+     [
+      7436,
+      "United Kingdom"
+     ],
+     [
+      18353,
+      "US"
+     ]
+    ],
+    "countries_only_in_final": [
+     "Antarctica",
+     "Comoros",
+     "Kiribati",
+     "Korea, North",
+     "Lesotho",
+     "Marshall Islands",
+     "Micronesia",
+     "Nauru",
+     "Palau",
+     "Samoa",
+     "Solomon Islands",
+     "Summer Olympics 2020",
+     "Tajikistan",
+     "Tonga",
+     "Tuvalu",
+     "Vanuatu",
+     "Winter Olympics 2022"
+    ]
+   },
+   "deaths": {
+    "snapshot_last_date": "2020-04-23",
+    "country_date_cells": 17112,
+    "changed_cells": 868,
+    "share_changed": 0.0507,
+    "global_at_snapshot_date_then": 190857,
+    "global_at_same_date_final": 210475,
+    "rel_diff": 0.10279,
+    "largest_down_revisions": [
+     [
+      -481,
+      "Germany"
+     ],
+     [
+      -60,
+      "France"
+     ],
+     [
+      -18,
+      "Switzerland"
+     ],
+     [
+      -13,
+      "Lithuania"
+     ],
+     [
+      -2,
+      "Afghanistan"
+     ],
+     [
+      -2,
+      "West Bank and Gaza"
+     ]
+    ],
+    "largest_up_revisions": [
+     [
+      57,
+      "China"
+     ],
+     [
+      66,
+      "Finland"
+     ],
+     [
+      517,
+      "Canada"
+     ],
+     [
+      2092,
+      "Peru"
+     ],
+     [
+      3184,
+      "US"
+     ],
+     [
+      14174,
+      "United Kingdom"
+     ]
+    ],
+    "countries_only_in_final": [
+     "Antarctica",
+     "Comoros",
+     "Kiribati",
+     "Korea, North",
+     "Lesotho",
+     "Marshall Islands",
+     "Micronesia",
+     "Nauru",
+     "Palau",
+     "Samoa",
+     "Solomon Islands",
+     "Summer Olympics 2020",
+     "Tajikistan",
+     "Tonga",
+     "Tuvalu",
+     "Vanuatu",
+     "Winter Olympics 2022"
+    ]
+   }
+  },
+  "2021-08-09": {
+   "confirmed": {
+    "snapshot_last_date": "2021-08-08",
+    "country_date_cells": 110175,
+    "changed_cells": 10653,
+    "share_changed": 0.0967,
+    "global_at_snapshot_date_then": 202728255,
+    "global_at_same_date_final": 203292722,
+    "rel_diff": 0.00278,
+    "largest_down_revisions": [
+     [
+      -13416,
+      "Germany"
+     ],
+     [
+      -4863,
+      "Austria"
+     ],
+     [
+      -3028,
+      "Canada"
+     ],
+     [
+      -1963,
+      "Nicaragua"
+     ],
+     [
+      0,
+      "Albania"
+     ],
+     [
+      0,
+      "Algeria"
+     ]
+    ],
+    "largest_up_revisions": [
+     [
+      2026,
+      "Netherlands"
+     ],
+     [
+      4317,
+      "Brazil"
+     ],
+     [
+      10558,
+      "China"
+     ],
+     [
+      22699,
+      "Turkey"
+     ],
+     [
+      158215,
+      "US"
+     ],
+     [
+      383948,
+      "Slovakia"
+     ]
+    ],
+    "countries_only_in_final": [
+     "Antarctica",
+     "Korea, North",
+     "Nauru",
+     "Tonga",
+     "Tuvalu",
+     "Winter Olympics 2022"
+    ]
+   },
+   "deaths": {
+    "snapshot_last_date": "2021-08-08",
+    "country_date_cells": 110175,
+    "changed_cells": 7983,
+    "share_changed": 0.0725,
+    "global_at_snapshot_date_then": 4294361,
+    "global_at_same_date_final": 4320653,
+    "rel_diff": 0.00612,
+    "largest_down_revisions": [
+     [
+      -3538,
+      "US"
+     ],
+     [
+      -116,
+      "Switzerland"
+     ],
+     [
+      -108,
+      "Mongolia"
+     ],
+     [
+      -37,
+      "Germany"
+     ],
+     [
+      -11,
+      "Japan"
+     ],
+     [
+      -5,
+      "Lithuania"
+     ]
+    ],
+    "largest_up_revisions": [
+     [
+      52,
+      "Canada"
+     ],
+     [
+      72,
+      "Liberia"
+     ],
+     [
+      200,
+      "China"
+     ],
+     [
+      266,
+      "Brazil"
+     ],
+     [
+      2411,
+      "Austria"
+     ],
+     [
+      26980,
+      "United Kingdom"
+     ]
+    ],
+    "countries_only_in_final": [
+     "Antarctica",
+     "Korea, North",
+     "Nauru",
+     "Tonga",
+     "Tuvalu",
+     "Winter Olympics 2022"
+    ]
+   }
+  }
+ },
+ "n_countries_final": 201
+}

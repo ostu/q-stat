@@ -1,0 +1,93 @@
+{
+ "jhu_confirmed": {
+  "sha256": "e6234a59eec4359d2577358b5220e1a7e3da74c162913cdb7d882db1413f98c2",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/4360e50239b4eb6b22f3a1759323748f36752177/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv",
+  "version": "4360e50239b4eb6b22f3a1759323748f36752177",
+  "retrieved": "2026-11-26",
+  "bytes": 1819904
+ },
+ "jhu_deaths": {
+  "sha256": "4e87757a3e059c45650a1e1856614f8e339ee3c70653c378a7ba6f7b0ee8c72e",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/4360e50239b4eb6b22f3a1759323748f36752177/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_deaths_global.csv",
+  "version": "4360e50239b4eb6b22f3a1759323748f36752177",
+  "retrieved": "2026-11-26",
+  "bytes": 1255258
+ },
+ "jhu_recovered": {
+  "sha256": "381bb7527a52114d3f07b40c25dc8aba0b6283aa535e97cba97152ce3cbdb526",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/4360e50239b4eb6b22f3a1759323748f36752177/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_recovered_global.csv",
+  "version": "4360e50239b4eb6b22f3a1759323748f36752177",
+  "retrieved": "2026-11-26",
+  "bytes": 1020844
+ },
+ "jhu_lookup": {
+  "sha256": "80bbd734ae7547dac8915d0960d01f43975c817bcddebebd19c026718a1368db",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/4360e50239b4eb6b22f3a1759323748f36752177/csse_covid_19_data/UID_ISO_FIPS_LookUp_Table.csv",
+  "version": "4360e50239b4eb6b22f3a1759323748f36752177",
+  "retrieved": "2026-11-26",
+  "bytes": 416410
+ },
+ "jhu_confirmed_20200424": {
+  "sha256": "0c19b2b408cdae997525e65e8dd4208cb3981f2fa65b23d77a8785562e2c7730",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/efc3a44f1b055fdfbd6ef77735285ec2475d6bcc/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv",
+  "version": "efc3a44f1b055fdfbd6ef77735285ec2475d6bcc",
+  "retrieved": "2026-11-26",
+  "bytes": 79253
+ },
+ "jhu_deaths_20200424": {
+  "sha256": "06b756555e4961b60fe6842f2c84a35fe296b7a5e2908d607d4d85c6b05cb7cb",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/19299ca1750e06041c7dd0dbd29b5bb473ebe533/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_deaths_global.csv",
+  "version": "19299ca1750e06041c7dd0dbd29b5bb473ebe533",
+  "retrieved": "2026-11-26",
+  "bytes": 62087
+ },
+ "jhu_confirmed_20210809": {
+  "sha256": "d9f60519117d314605f2f72c975b35d9a0f03e474fd6694cfca8c366ebe37ec9",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/aee774c612237c1a43fcaf88d9b36c3fe44475d1/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv",
+  "version": "aee774c612237c1a43fcaf88d9b36c3fe44475d1",
+  "retrieved": "2026-11-26",
+  "bytes": 764642
+ },
+ "jhu_deaths_20210809": {
+  "sha256": "42ea7b851255a58f225c6cdbc73b692ed83f81fce1b2ab5c6d1f38722b2d4872",
+  "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/2c09059bd6b58aa2dea71d9c1a0848350727e598/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_deaths_global.csv",
+  "version": "2c09059bd6b58aa2dea71d9c1a0848350727e598",
+  "retrieved": "2026-11-26",
+  "bytes": 530807
+ },
+ "un_wpp2024": {
+  "sha256": "286ac36bb1415e2e1ade03acfef0a29f0e4c087e2f78e38c48f50c5df89082bc",
+  "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz",
+  "version": "WPP 2024",
+  "retrieved": "2026-11-26",
+  "bytes": 16557272
+ },
+ "owid_excess": {
+  "sha256": "f270056193ae21feab16dc8f682ef68822728b57982fb6297e7943cdbaf3abd9",
+  "url": "https://raw.githubusercontent.com/owid/covid-19-data/dc00e7296b17ab5548092c9e388b6fac6751f095/public/data/excess_mortality/excess_mortality.csv",
+  "version": "dc00e7296b17ab5548092c9e388b6fac6751f095",
+  "retrieved": "2026-11-26",
+  "bytes": 2739462
+ },
+ "who_global": {
+  "sha256": "7f1857e889461df72ca5be72870bafaad9418aabc9d7ed4baf30dc61aba85acf",
+  "url": "https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-data.csv",
+  "version": "snapshot",
+  "retrieved": "2026-11-26",
+  "bytes": 3975770
+ },
+ "ne_admin0_50m": {
+  "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+  "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+  "version": "v5.1.2",
+  "retrieved": "2026-11-26",
+  "bytes": 3083490
+ },
+ "cldr_ru": {
+  "sha256": "305ba1f9eecb1b0151ab081a111aaa8a5898d38c9d57bfbfa125734e508a2389",
+  "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.0.0/cldr-json/cldr-localenames-full/main/ru/territories.json",
+  "version": "49.0.0",
+  "retrieved": "2026-11-26",
+  "bytes": 12758
+ }
+}

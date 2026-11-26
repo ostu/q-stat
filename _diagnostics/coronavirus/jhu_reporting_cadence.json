@@ -1,0 +1,162 @@
+{
+ "n_countries_ge_1000_deaths": 131,
+ "zero_new_cases_share_by_year": {
+  "2020": 0.113,
+  "2021": 0.085,
+  "2022": 0.33,
+  "2023": 0.534
+ },
+ "zero_new_deaths_share_by_year": {
+  "2020": 0.319,
+  "2021": 0.208,
+  "2022": 0.52,
+  "2023": 0.719
+ },
+ "countries_mostly_weekly_2022": [
+  [
+   "Cameroon",
+   0.95
+  ],
+  [
+   "El Salvador",
+   0.93
+  ],
+  [
+   "Somalia",
+   0.9
+  ],
+  [
+   "Botswana",
+   0.86
+  ],
+  [
+   "Madagascar",
+   0.86
+  ],
+  [
+   "Egypt",
+   0.8
+  ],
+  [
+   "West Bank and Gaza",
+   0.79
+  ],
+  [
+   "Congo (Kinshasa)",
+   0.78
+  ],
+  [
+   "Sweden",
+   0.77
+  ],
+  [
+   "Angola",
+   0.75
+  ],
+  [
+   "Jordan",
+   0.75
+  ],
+  [
+   "Yemen",
+   0.75
+  ],
+  [
+   "Mauritius",
+   0.74
+  ],
+  [
+   "Costa Rica",
+   0.73
+  ],
+  [
+   "Honduras",
+   0.73
+  ],
+  [
+   "Switzerland",
+   0.72
+  ],
+  [
+   "Paraguay",
+   0.71
+  ],
+  [
+   "Oman",
+   0.7
+  ],
+  [
+   "Finland",
+   0.69
+  ],
+  [
+   "Ghana",
+   0.69
+  ],
+  [
+   "Hungary",
+   0.69
+  ],
+  [
+   "Sudan",
+   0.68
+  ],
+  [
+   "Tunisia",
+   0.68
+  ],
+  [
+   "Spain",
+   0.67
+  ],
+  [
+   "Suriname",
+   0.66
+  ],
+  [
+   "Ireland",
+   0.65
+  ],
+  [
+   "Kyrgyzstan",
+   0.65
+  ],
+  [
+   "Belarus",
+   0.64
+  ],
+  [
+   "Belgium",
+   0.64
+  ],
+  [
+   "Kuwait",
+   0.64
+  ],
+  [
+   "Ecuador",
+   0.63
+  ],
+  [
+   "Cyprus",
+   0.62
+  ],
+  [
+   "Argentina",
+   0.61
+  ],
+  [
+   "Uruguay",
+   0.61
+  ]
+ ],
+ "weekday_share_of_global_new_cases_2021": {
+  "Fri": 0.166,
+  "Sat": 0.128,
+  "Sun": 0.11,
+  "Mon": 0.133,
+  "Tue": 0.143,
+  "Wed": 0.16,
+  "Thu": 0.16
+ }
+}
