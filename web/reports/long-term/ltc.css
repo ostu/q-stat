@@ -1,0 +1,36 @@
+/* Report-specific styles for «Долгострои Владивостока: семь лет спустя» (built on qstat.css tokens). */
+.qs-col-2 { grid-column: span 2; }
+@media (max-width: 1100px) { .qs-col-2 { grid-column: span 4; } }
+@media (max-width: 560px) { .qs-col-2 { grid-column: span 6; } }
+.ltc-kpi .qs-kpi__value { font-size: 28px; }
+.ltc-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.ltc-badge[data-status="unknown"] { color: #fff; }
+.ltc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--qs-text-2); margin: 0 0 8px; }
+.ltc-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.ltc-legend__item i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid var(--qs-surface); }
+.ltc-list { margin: 0; padding-left: 18px; }
+.ltc-list li { margin: 6px 0; color: var(--qs-text-2); }
+.ltc-history { margin: 0; padding-left: 20px; font-size: 13px; color: var(--qs-text-2); }
+.ltc-history li { margin: 4px 0; }
+.ltc-evlist { list-style: none; margin: 0; padding: 0; }
+.ltc-ev { border-left: 3px solid var(--qs-border); padding: 4px 0 6px 10px; margin: 0 0 8px; font-size: 13px; }
+.ltc-ev--basis { border-left-color: var(--qs-accent); }
+.ltc-ev--official, .ltc-ev--fund { background: color-mix(in srgb, var(--qs-accent) 6%, transparent); }
+.ltc-ev--indirect, .ltc-ev--archive_snapshot, .ltc-ev--absence { opacity: 0.85; }
+.ltc-ev__head { color: var(--qs-text); }
+.ltc-ev__fact { color: var(--qs-text-2); margin-top: 2px; }
+.ltc-ev__src, .ltc-ev__match { color: var(--qs-muted); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+.ltc-kind { font-size: 11px; padding: 0 6px; border: 1px solid var(--qs-border); border-radius: 8px; color: var(--qs-text-2); white-space: nowrap; }
+.ltc-conf { font-size: 11px; color: var(--qs-muted); white-space: nowrap; }
+.ltc-conf--low { color: var(--qs-danger); }
+.ltc-basis { font-size: 11px; color: var(--qs-accent); white-space: nowrap; }
+.ltc-chip { display: inline-flex; align-items: center; gap: 4px; margin: 2px 8px 2px 0; color: inherit; text-decoration: none; font-size: 12px; white-space: nowrap; }
+.ltc-ids { font-size: 11px; color: var(--qs-muted); margin: 6px 0 2px; }
+.ltc-journal-item { list-style: none; }
+.ltc-extra + .ltc-extra { border-top: 1px solid var(--qs-grid); margin-top: 8px; }
+.qs-table td { white-space: normal; }
+.qs-table td:first-child { white-space: nowrap; }
+@media (max-width: 560px) {
+  .ltc-kpi .qs-kpi__value { font-size: 22px; }
+  .ltc-legend { font-size: 11px; }
+}

@@ -270,3 +270,29 @@ data/tools/pbixray/            pbixray для разового извлечен�
 ### 13.4 Запуск
 - `start-report.cmd 8848 hs-duels` → http://127.0.0.1:8848/reports/hs-duels/index.html
 - `.venv\Scripts\python -m src.hs_duels.build` — пересборка (нужен локальный снимок)
+
+## 14. Решения Stage 8 — long-term (2026-11-26)
+
+> Дополняет §11–13. Подробности — LONG_TERM_CONSTRUCTIONS_IMPLEMENTATION_REPORT.
+
+### 14.1 Новое в структуре
+```
+src/long_term/                 cohort (31 дом, ID, интервалы дат), journal_rows → evidence_v2026-11.csv (журнал доказательств),
+                               manual_checks_v2026-11.csv, build (правила статусов, метрики), basemap (OSM → GeoJSON), report_stats
+web/assets/geo/vladivostok-osm.json   локальная подложка: береговая линия, дороги, подписи (© участники OSM, ODbL)
+web/reports/long-term/         index.html, app.js, ltc.css, sections/ (5 разделов + card.js), i18n/, data/
+tests/test_long_term.py, tests/e2e/test_long_term_ui.py
+data/raw/long_term/osm/        разовая выгрузка Overpass вне Git (SHA-256 закреплён)
+```
+
+### 14.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Журнал доказательств: один факт — одна строка; дата события, публикации и проверки; тип источника; уверенность сопоставления. Правила вывода статуса с тестом воспроизводимости | `src/long_term/journal_rows.py`, `build.derive_status` | Любые ретроспективы «что стало с объектами» (voting2018, waste) |
+| Даты с точностью (интервалы месяц / квартал / год) | `src/long_term/cohort.parse_fuzzy` | Исторические данные с неточными датами |
+| Локальная подложка города из одной выгрузки OSM (линии на компоненте `geo` с `boundingCoords`, без тайлов) | `src/long_term/basemap.py`, `sections/map.js` | Городские карты Приморья (voting2018, waste) |
+| Временная диаграмма событий без вымышленных дат (custom series) | `web/reports/long-term/sections/timeline.js` | Хронологии объектов |
+
+### 14.3 Запуск
+- `start-report.cmd 8848 long-term` → http://127.0.0.1:8848/reports/long-term/index.html
+- `python -m src.long_term.journal_rows` → `python -m src.long_term.build` → `python -m src.long_term.report_stats` → `python -m pytest`
