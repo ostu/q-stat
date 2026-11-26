@@ -1,0 +1,304 @@
+{
+ "duels.xlsx": {
+  "sheets": {
+   "Fights": 30,
+   "Classes": 10,
+   "Hero Power": 30,
+   "Treasure": 60,
+   "Passive1": 36,
+   "Passive2": 31,
+   "Decks": 24,
+   "SuperTreasure": 3
+  },
+  "doc_created": "2015-06-05T18:19:34Z",
+  "doc_modified": "2021-07-18T12:37:38Z",
+  "author_field_present": true,
+  "last_modified_by_present": true,
+  "application": "LibreOffice 7.1",
+  "fights": {
+   "header": [
+    "Player",
+    "duelDate",
+    "deck",
+    "wins",
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f8",
+    "f9",
+    "f10",
+    "f11",
+    "f12",
+    "f13",
+    "f14",
+    "gold",
+    "dust",
+    "packsDust"
+   ],
+   "unlabeled_extra_columns": {
+    "V": 30,
+    "W": 30
+   },
+   "rows_total": 34,
+   "empty_trailing_rows": 4,
+   "runs": 30,
+   "recorders": 2,
+   "runs_by_recorder": {
+    "R1": 25,
+    "R2": 5
+   },
+   "fights_wins_by_recorder": {
+    "R1": {
+     "runs": 25,
+     "fights": 211,
+     "wins": 140
+    },
+    "R2": {
+     "runs": 5,
+     "fights": 37,
+     "wins": 23
+    }
+   },
+   "date_min": "2021.07.03",
+   "date_max": "2021.07.17",
+   "distinct_dates": 14,
+   "date_format": "YYYY.MM.DD text",
+   "wins_distribution": {
+    "0": 2,
+    "1": 2,
+    "2": 2,
+    "3": 1,
+    "4": 4,
+    "5": 3,
+    "6": 4,
+    "7": 2,
+    "8": 1,
+    "9": 5,
+    "10": 1,
+    "11": 1,
+    "12": 2
+   },
+   "fights_recorded": 248,
+   "fight_codes_malformed": 14,
+   "fight_codes_malformed_share": 0.0565,
+   "fight_codes_malformed_kinds": {
+    "empty_component": 4,
+    "no_turns": 8,
+    "wrong_separator": 1,
+    "empty_turns": 1
+   },
+   "fight_codes_trailing_spaces": 3,
+   "opponent_code_components_present": {
+    "hero_power_digit": 241,
+    "treasure_digit": 112,
+    "deck_feature": 156,
+    "passives_0": 52,
+    "super_treasure": 5,
+    "passives_1": 51,
+    "passives_2": 139
+   },
+   "player_deck_codes_valid": 30,
+   "runs_wins_field_mismatch_with_fights": 4,
+   "runs_incomplete_recording(<12 wins and <3 losses)": 4,
+   "run_end_states_wins-losses": {
+    "0-3": 3,
+    "1-2": 1,
+    "1-3": 1,
+    "10-2": 1,
+    "10-3": 1,
+    "12-2": 1,
+    "2-2": 1,
+    "2-3": 1,
+    "3-3": 1,
+    "4-3": 4,
+    "5-3": 3,
+    "6-2": 1,
+    "6-3": 3,
+    "7-3": 2,
+    "8-3": 1,
+    "9-3": 5
+   },
+   "turns": {
+    "n": 234,
+    "min": 1,
+    "max": 20,
+    "mean": 8.1,
+    "median": 8.0,
+    "share_le_3": 0.021
+   },
+   "player_class_runs": {
+    "WR": 10,
+    "PL": 6,
+    "PR": 5,
+    "SH": 4,
+    "HN": 2,
+    "WL": 2,
+    "MG": 1
+   },
+   "economy_fields_filled": {
+    "gold": 30,
+    "dust": 30,
+    "packsDust": 30
+   },
+   "exact_duplicate_runs": 0
+  },
+  "dictionaries": {
+   "Classes": {
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "rows": 10,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {}
+   },
+   "Hero Power": {
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "rows": 30,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {}
+   },
+   "Treasure": {
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "rows": 60,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {}
+   },
+   "Passive1": {
+    "columns": [
+     "id",
+     "ruName",
+     "enName",
+     "ruDesc",
+     "enDesc",
+     "ruImage",
+     "enImage"
+    ],
+    "rows": 36,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {
+     "bnetcmsus-a.akamaihd.net": 34,
+     "static.wikia.nocookie.net": 38
+    }
+   },
+   "Passive2": {
+    "columns": [
+     "id",
+     "ruName",
+     "enName",
+     "ruDesc",
+     "enDesc",
+     "ruImage",
+     "enImage"
+    ],
+    "rows": 31,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {
+     "static.wikia.nocookie.net": 38,
+     "bnetcmsus-a.akamaihd.net": 24
+    }
+   },
+   "Decks": {
+    "columns": [
+     "id",
+     "ruDeckFeature",
+     "enDeckFeature",
+     "Sample"
+    ],
+    "rows": 24,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {}
+   },
+   "SuperTreasure": {
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "rows": 3,
+    "duplicate_ids": 0,
+    "missing_en_name": 0,
+    "image_url_hosts": {}
+   }
+  }
+ },
+ "R02.xls": {
+  "sheets": [
+   "Sheet1"
+  ],
+  "rows": 29,
+  "columns_used": [
+   0,
+   2,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11
+  ],
+  "numeric_cells": 64,
+  "text_cells": 112,
+  "fraction_like_texts": 78,
+  "runs_avg_notes": [
+   "183 runs 6.60 avg",
+   "203 runs 6.65 avg",
+   "87 runs 6.26 avg"
+  ]
+ },
+ "nosf139.xls": {
+  "sheets": [
+   "Sheet1"
+  ],
+  "rows": 139,
+  "columns_used": [
+   0,
+   2
+  ],
+  "numeric_cells": 278,
+  "text_cells": 0,
+  "fraction_like_texts": 0,
+  "runs_avg_notes": [],
+  "column_C": {
+   "n": 139,
+   "sum": 15910.0,
+   "mean": 114.5,
+   "value_counts": {
+    "40.0": 75,
+    "135.0": 19,
+    "55.0": 15,
+    "85.0": 7,
+    "230.0": 5,
+    "435.0": 5,
+    "150.0": 4,
+    "120.0": 3,
+    "1650.0": 1,
+    "1665.0": 1,
+    "450.0": 1,
+    "165.0": 1,
+    "530.0": 1,
+    "180.0": 1
+   }
+  }
+ }
+}

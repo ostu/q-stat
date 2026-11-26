@@ -1,0 +1,2486 @@
+{
+ "containers": {
+  "hs-duels.pbit": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 611,
+    "DataModelSchema": 1173946,
+    "DiagramLayout": 3876,
+    "Report/Layout": 520288,
+    "Settings": 274,
+    "Metadata": 192,
+    "Connections": 136,
+    "Report/CustomVisuals/simpleImageEBC4593F96F1425FB3D84C5BF02B5075/package.json": 576,
+    "Report/CustomVisuals/simpleImageEBC4593F96F1425FB3D84C5BF02B5075/resources/simpleImageEBC4593F96F1425FB3D84C5BF02B5075.pbiviz.json": 14197,
+    "Report/StaticResources/SharedResources/BaseThemes/CY21SU04.json": 5141,
+    "SecurityBindings": 358
+   },
+   "zip_timestamp_max": "2026-11-26 05:33",
+   "version": "1.28",
+   "custom_visuals": [
+    "simpleImageEBC4593F96F1425FB3D84C5BF02B5075"
+   ]
+  },
+  "hs-duels.pbix": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 605,
+    "DiagramLayout": 3876,
+    "Report/Layout": 519736,
+    "Settings": 332,
+    "Metadata": 192,
+    "Connections": 136,
+    "Report/CustomVisuals/simpleImageEBC4593F96F1425FB3D84C5BF02B5075/package.json": 576,
+    "Report/CustomVisuals/simpleImageEBC4593F96F1425FB3D84C5BF02B5075/resources/simpleImageEBC4593F96F1425FB3D84C5BF02B5075.pbiviz.json": 14197,
+    "Report/StaticResources/SharedResources/BaseThemes/CY21SU04.json": 5141,
+    "SecurityBindings": 358,
+    "DataModel": 618116
+   },
+   "zip_timestamp_max": "2022-05-01 23:13",
+   "version": "1.25",
+   "custom_visuals": [
+    "simpleImageEBC4593F96F1425FB3D84C5BF02B5075"
+   ]
+  }
+ },
+ "layout_pbit_vs_pbix": {
+  "byte_identical": false,
+  "semantically_identical_pages": true
+ },
+ "model": {
+  "compatibility_level": 1606,
+  "culture": "en-US",
+  "tables_total": 17,
+  "tables_non_auto": 14,
+  "relationships_total": 13,
+  "relationships_bidirectional": 11,
+  "tables": [
+   {
+    "name": "DateTableTemplate_ec379adf-cc5a-47ef-8502-1b46fca259dc",
+    "auto_date_table": true,
+    "source_kind": "calculated",
+    "columns": [
+     "Date",
+     "Year",
+     "MonthNo",
+     "Month",
+     "QuarterNo",
+     "Quarter",
+     "Day"
+    ],
+    "calculated_columns": "auto",
+    "measures": {}
+   },
+   {
+    "name": "game",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "duelDate",
+     "deck",
+     "wins",
+     "f1",
+     "f2",
+     "f3",
+     "f4",
+     "f5",
+     "f6",
+     "f7",
+     "f8",
+     "f9",
+     "f10",
+     "f11",
+     "f12",
+     "f13",
+     "f14",
+     "gold",
+     "dust",
+     "packsDust",
+     "player",
+     "mode",
+     "gIndex"
+    ],
+    "calculated_columns": {},
+    "measures": {
+     "_goldDustPackDust": "SUM(game[gold])+SUM(game[dust])+SUM(game[packsDust])-150*COUNT(game[gIndex])",
+     "_goldDustPackGold": "SUM(game[gold])+SUM(game[dust])-50*COUNT(game[gIndex])",
+     "_goldDustPackDustAv": "DIVIDE([_goldDustPackDust],COUNT(game[gIndex]))",
+     "_goldDustPackGoldAv": "DIVIDE([_goldDustPackGold],COUNT(game[gIndex]))"
+    },
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "figths"
+    ],
+    "references": [
+     "game2"
+    ],
+    "steps": [
+     "Source",
+     "figths_Sheet",
+     "Promoted Headers",
+     "Changed Type",
+     "Appended Query",
+     "Added Index"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "classes",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruName",
+     "enName",
+     "image"
+    ],
+    "calculated_columns": {},
+    "measures": {
+     "_className": "SWITCH(\n    LASTNONBLANK('language'[languageId],1),       \n    \"ru\", LASTNONBLANK(classes[ruName],1),\n    \"en\", LASTNONBLANK(classes[enName],1)\n)"
+    },
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "classes"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "classes_Sheet",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "hero-power",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "hero-power"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "hero-power_Sheet",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "treasure",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "treasure"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "treasure_Sheet",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "decks",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruDeckFeature",
+     "enDeckFeature",
+     "sample"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "decks"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "decks_Sheet",
+     "Promoted Headers",
+     "Changed Type",
+     "Filtered Rows"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "passive1",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruName",
+     "enName",
+     "ruDesc",
+     "enDesc",
+     "ruImage",
+     "enImage"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "passive1"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "passive1_Sheet",
+     "Promoted Headers",
+     "Changed Type",
+     "Filtered Rows"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "passive2",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruName",
+     "enName",
+     "ruDesc",
+     "enDesc",
+     "ruImage",
+     "enImage"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "passive2"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "passive2_Sheet",
+     "Promoted Headers",
+     "Changed Type",
+     "Filtered Rows"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "super-treasure",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "ruName",
+     "enName"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "super-treasure"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "super-treasure_Sheet",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "fights",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "duelDate",
+     "deck",
+     "numFight",
+     "player",
+     "mode",
+     "turns",
+     "deckCode",
+     "deckCode2",
+     "win",
+     "fIndex",
+     "gIndex"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [],
+    "sheet": [],
+    "references": [
+     "game"
+    ],
+    "steps": [
+     "Source",
+     "Removed Columns",
+     "Unpivoted Other Columns",
+     "Added Conditional Column",
+     "Replaced Value",
+     "Replaced Value1",
+     "Changed Type1",
+     "Split Column by Delimiter1",
+     "Replaced Value2",
+     "Renamed Columns",
+     "Duplicated Column",
+     "Duplicated Column1",
+     "Unpivoted Columns1",
+     "Added Conditional Column1",
+     "Added Custom3",
+     "Added Index",
+     "Removed Columns2",
+     "Changed Type"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "LocalDateTable_9dd5a8e9-b6a0-4267-b5b4-a5a03dd04f3d",
+    "auto_date_table": true,
+    "source_kind": "calculated",
+    "columns": [
+     "Date",
+     "Year",
+     "MonthNo",
+     "Month",
+     "QuarterNo",
+     "Quarter",
+     "Day"
+    ],
+    "calculated_columns": "auto",
+    "measures": {}
+   },
+   {
+    "name": "deckCodes",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "passive1Id",
+     "passive2Id",
+     "superTreasureId",
+     "deckCode",
+     "heroPowerId",
+     "treasureId",
+     "featureId",
+     "classId"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [],
+    "sheet": [],
+    "references": [
+     "fights"
+    ],
+    "steps": [
+     "Source",
+     "Removed Other Columns",
+     "Removed Duplicates",
+     "Duplicated Column",
+     "Split Column by Delimiter",
+     "Split Column by Delimiter2",
+     "Split Column by Position",
+     "Split Column by Position1",
+     "Added Custom",
+     "Added Custom1",
+     "Added Custom2",
+     "Removed Columns1",
+     "Split Column by Delimiter3",
+     "Replaced Value1",
+     "Changed Type"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "language",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "languageId",
+     "languageName"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [],
+    "sheet": [],
+    "references": [],
+    "steps": [
+     "Source",
+     "Changed Type"
+    ],
+    "embedded_data": true
+   },
+   {
+    "name": "players",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "id",
+     "rating"
+    ],
+    "calculated_columns": {},
+    "measures": {},
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "players"
+    ],
+    "references": [
+     "players2"
+    ],
+    "steps": [
+     "Source",
+     "players_Sheet",
+     "Promoted Headers",
+     "Removed Other Columns",
+     "Filtered Rows",
+     "Changed Type",
+     "Appended Query"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "_fTable",
+    "auto_date_table": false,
+    "source_kind": "calculated",
+    "columns": [
+     "fIndex",
+     "deckCode2",
+     "deckCode",
+     "player1Class",
+     "player2Class",
+     "win",
+     "language",
+     "player1ClassImage",
+     "player2ClassImage",
+     "player1passive1",
+     "player2passive1",
+     "player1passive1Image",
+     "player1passive2",
+     "player2passive2",
+     "player1passive2Image",
+     "player1heroPower",
+     "player2heroPower",
+     "player1treasure",
+     "player2treasure",
+     "player1superTreasure",
+     "player2superTreasure",
+     "player1feature",
+     "player2feature"
+    ],
+    "calculated_columns": {},
+    "measures": {
+     "_WinRate": "SUM(_fTable[win])/COUNT(_fTable[fIndex])"
+    },
+    "dax_length": 7572
+   },
+   {
+    "name": "patches",
+    "auto_date_table": false,
+    "source_kind": "m",
+    "columns": [
+     "num",
+     "ruNote",
+     "enNote",
+     "patchDate"
+    ],
+    "calculated_columns": {},
+    "measures": {
+     "_patchNote": "CONCATENATE(FIRSTNONBLANK(patches[num],1),SWITCH(\n    LASTNONBLANK('language'[languageId],1),       \n    \"ru\", LASTNONBLANK(patches[ruNote],1),\n    \"en\", LASTNONBLANK(patches[ruNote],1)\n))"
+    },
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...3zMH>/pub?output=xlsx"
+    ],
+    "sheet": [
+     "patches"
+    ],
+    "references": [],
+    "steps": [
+     "Source",
+     "patches_Sheet",
+     "Promoted Headers1",
+     "Changed Type",
+     "Sorted Rows",
+     "Merged Queries",
+     "Expanded calendarForPatches",
+     "Sorted Rows1",
+     "Removed Columns",
+     "Renamed Columns",
+     "Filled Down"
+    ],
+    "embedded_data": false
+   },
+   {
+    "name": "LocalDateTable_e8a4331b-2a96-4ccf-a11a-4ba75451bc7b",
+    "auto_date_table": true,
+    "source_kind": "calculated",
+    "columns": [
+     "Date",
+     "Year",
+     "MonthNo",
+     "Month",
+     "QuarterNo",
+     "Quarter",
+     "Day"
+    ],
+    "calculated_columns": "auto",
+    "measures": {}
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fights.duelDate",
+    "to": "LocalDateTable_9dd5a8e9-b6a0-4267-b5b4-a5a03dd04f3d.Date",
+    "bidirectional": false,
+    "active": true
+   },
+   {
+    "from": "deckCodes.heroPowerId",
+    "to": "hero-power.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "deckCodes.treasureId",
+    "to": "treasure.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "deckCodes.superTreasureId",
+    "to": "super-treasure.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "deckCodes.classId",
+    "to": "classes.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "deckCodes.passive1Id",
+    "to": "passive1.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "deckCodes.passive2Id",
+    "to": "passive2.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "deckCodes.featureId",
+    "to": "decks.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "fights.gIndex",
+    "to": "game.gIndex",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "game.player",
+    "to": "players.id",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "_fTable.fIndex",
+    "to": "fights.fIndex",
+    "bidirectional": true,
+    "active": true
+   },
+   {
+    "from": "patches.patchDate",
+    "to": "LocalDateTable_e8a4331b-2a96-4ccf-a11a-4ba75451bc7b.Date",
+    "bidirectional": false,
+    "active": true
+   },
+   {
+    "from": "game.duelDate",
+    "to": "patches.patchDate",
+    "bidirectional": true,
+    "active": true
+   }
+  ],
+  "shared_expressions": [
+   {
+    "name": "game2",
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...QHU->/pub?output=xlsx"
+    ],
+    "sheet": [
+     "fights"
+    ],
+    "uses_now": false,
+    "type_overrides_any": [
+     "f12",
+     "f13",
+     "f14"
+    ]
+   },
+   {
+    "name": "players2",
+    "web_sources": [
+     "https://docs.google.com/spreadsheets/d/e/<id...QHU->/pub?output=xlsx"
+    ],
+    "sheet": [
+     "players"
+    ],
+    "uses_now": false,
+    "type_overrides_any": []
+   },
+   {
+    "name": "calendarForPatches",
+    "web_sources": [],
+    "sheet": [],
+    "uses_now": true,
+    "type_overrides_any": []
+   }
+  ],
+  "query_order": [
+   "game",
+   "game2",
+   "fights",
+   "classes",
+   "patches",
+   "calendarForPatches",
+   "hero-power",
+   "treasure",
+   "decks",
+   "passive1",
+   "passive2",
+   "super-treasure",
+   "deckCodes",
+   "players",
+   "players2",
+   "language"
+  ]
+ },
+ "ftable_checks": {
+  "branches": [
+   {
+    "language": "ru",
+    "columns": 23,
+    "lookups": {
+     "player1ClassImage": "classes[image]",
+     "player2ClassImage": "classes[image]",
+     "player1Class": "classes[ruName]",
+     "player2Class": "classes[ruName]",
+     "player1passive1": "passive1[ruName]",
+     "player2passive1": "passive1[ruName]",
+     "player1passive1Image": "passive1[ruImage]",
+     "player1passive2": "passive2[ruName]",
+     "player2passive2": "passive2[ruName]",
+     "player1passive2Image": "passive2[ruImage]",
+     "player1heroPower": "'hero-power'[ruName]",
+     "player2heroPower": "'hero-power'[ruName]",
+     "player1treasure": "treasure[ruName]",
+     "player2treasure": "treasure[ruName]",
+     "player1superTreasure": "'super-treasure'[ruName]",
+     "player2superTreasure": "'super-treasure'[ruName]",
+     "player1feature": "decks[ruDeckFeature]",
+     "player2feature": "decks[ruDeckFeature]"
+    },
+    "perspective_key": {
+     "player1ClassImage": "deckCode",
+     "player2ClassImage": "deckCode2",
+     "player1Class": "deckCode",
+     "player2Class": "deckCode2",
+     "player1passive1": "deckCode",
+     "player2passive1": "deckCode2",
+     "player1passive1Image": "deckCode",
+     "player1passive2": "deckCode",
+     "player2passive2": "deckCode2",
+     "player1passive2Image": "deckCode",
+     "player1heroPower": "deckCode",
+     "player2heroPower": "deckCode2",
+     "player1treasure": "deckCode",
+     "player2treasure": "deckCode2",
+     "player1superTreasure": "deckCode",
+     "player2superTreasure": "deckCode2",
+     "player1feature": "deckCode",
+     "player2feature": "deckCode2"
+    },
+    "columns_with_other_language": []
+   },
+   {
+    "language": "en",
+    "columns": 23,
+    "lookups": {
+     "player1ClassImage": "classes[image]",
+     "player2ClassImage": "classes[image]",
+     "player1Class": "classes[enName]",
+     "player2Class": "classes[enName]",
+     "player1passive1": "passive1[enName]",
+     "player2passive1": "passive1[enName]",
+     "player1passive1Image": "passive1[enImage]",
+     "player1passive2": "passive2[enName]",
+     "player2passive2": "passive2[enName]",
+     "player1passive2Image": "passive2[enImage]",
+     "player1heroPower": "'hero-power'[enName]",
+     "player2heroPower": "'hero-power'[enName]",
+     "player1treasure": "treasure[enName]",
+     "player2treasure": "treasure[enName]",
+     "player1superTreasure": "'super-treasure'[enName]",
+     "player2superTreasure": "'super-treasure'[enName]",
+     "player1feature": "decks[enDeckFeature]",
+     "player2feature": "decks[enDeckFeature]"
+    },
+    "perspective_key": {
+     "player1ClassImage": "deckCode",
+     "player2ClassImage": "deckCode2",
+     "player1Class": "deckCode",
+     "player2Class": "deckCode2",
+     "player1passive1": "deckCode",
+     "player2passive1": "deckCode2",
+     "player1passive1Image": "deckCode",
+     "player1passive2": "deckCode",
+     "player2passive2": "deckCode2",
+     "player1passive2Image": "deckCode",
+     "player1heroPower": "deckCode",
+     "player2heroPower": "deckCode2",
+     "player1treasure": "deckCode",
+     "player2treasure": "deckCode2",
+     "player1superTreasure": "deckCode",
+     "player2superTreasure": "deckCode2",
+     "player1feature": "deckCode",
+     "player2feature": "deckCode2"
+    },
+    "columns_with_other_language": []
+   }
+  ],
+  "player1_columns_without_player2_twin": [
+   "player1passive1Image",
+   "player1passive2Image"
+  ]
+ },
+ "report": {
+  "report_level_filters": [
+   [
+    {
+     "column": "language",
+     "op": "in",
+     "values": [
+      "'ru'"
+     ]
+    }
+   ]
+  ],
+  "pages_total": 10,
+  "pages": [
+   {
+    "ordinal": 0,
+    "name": "Игры",
+    "hidden_tooltip_page": false,
+    "page_filters": [
+     [
+      {
+       "column": "deck",
+       "op": "in",
+       "values": [
+        "'playerDeck'"
+       ]
+      }
+     ]
+    ],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "Количество игр",
+      "roles": {
+       "Values": [
+        "CountNonNull(game.gIndex)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "CountNonNull(game.gIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Количество игр"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "",
+      "roles": {
+       "Values": [
+        "game.wins"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.wins"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "columnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "game.wins"
+       ],
+       "Y": [
+        "CountNonNull(game.wins)"
+       ],
+       "Series": [
+        "_fTable.player1Class"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.wins"
+       },
+       {
+        "query_ref": "CountNonNull(game.wins)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Количество побед"
+       },
+       {
+        "query_ref": "_fTable.player1Class"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "Ср. количество побед",
+      "roles": {
+       "Values": [
+        "Sum(game.wins)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(game.wins)",
+        "actual_aggregation": "Avg",
+        "display_name": "Ср. количество побед"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "Процент побед",
+      "roles": {
+       "Values": [
+        "deckCodes._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "deckCodes._WinRate",
+        "display_name": "Процент побед"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "multiRowCard",
+      "title": "Золото-пыль 1",
+      "roles": {
+       "Values": [
+        "game._goldDustPackDust",
+        "game._goldDustPackDustAv"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game._goldDustPackDust",
+        "display_name": "Всего"
+       },
+       {
+        "query_ref": "game._goldDustPackDustAv",
+        "display_name": "В среднем"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "lineChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "fights.numFight"
+       ],
+       "Y": [
+        "_fTable._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "multiRowCard",
+      "title": "Золото-пыль 2",
+      "roles": {
+       "Values": [
+        "game._goldDustPackGold",
+        "game._goldDustPackGoldAv"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game._goldDustPackGold",
+        "display_name": "Всего"
+       },
+       {
+        "query_ref": "game._goldDustPackGoldAv",
+        "display_name": "В среднем"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 1,
+    "name": "Классы",
+    "hidden_tooltip_page": false,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "pivotTable",
+      "title": "",
+      "roles": {
+       "Rows": [
+        "_fTable.player1ClassImage"
+       ],
+       "Columns": [
+        "_fTable.player2ClassImage"
+       ],
+       "Values": [
+        "_fTable._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable._WinRate"
+       },
+       {
+        "query_ref": "_fTable.player1ClassImage",
+        "display_name": "Класс"
+       },
+       {
+        "query_ref": "_fTable.player2ClassImage",
+        "display_name": "Класс противника"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "tableEx",
+      "title": "",
+      "roles": {
+       "Values": [
+        "_fTable.player1ClassImage",
+        "game.gIndex",
+        "fights.fIndex",
+        "Sum(game.wins)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1ClassImage",
+        "display_name": "Класс"
+       },
+       {
+        "query_ref": "game.gIndex",
+        "actual_aggregation": "Count",
+        "display_name": "Количество игр"
+       },
+       {
+        "query_ref": "fights.fIndex",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Количество поединков"
+       },
+       {
+        "query_ref": "Sum(game.wins)",
+        "actual_aggregation": "Avg"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 2,
+    "name": "Пассивные ауры",
+    "hidden_tooltip_page": false,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "",
+      "roles": {
+       "Values": [
+        "_fTable.player1Class"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1Class",
+        "display_name": "Класс игрока"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "tableEx",
+      "title": "",
+      "roles": {
+       "Values": [
+        "_fTable.player1passive1",
+        "Sum(_fTable.fIndex)",
+        "deckCodes._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "deckCodes._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "_fTable.player1passive1",
+        "display_name": "Пассивка1"
+       },
+       {
+        "query_ref": "Sum(_fTable.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Кол-во"
+       }
+      ],
+      "visual_filters": [
+       [
+        {
+         "column": "numFight",
+         "op": ">",
+         "value": "1L"
+        }
+       ]
+      ],
+      "tooltip_page": "'ReportSectiona079e8ba8975de260280'"
+     },
+     {
+      "type": "tableEx",
+      "title": "",
+      "roles": {
+       "Values": [
+        "_fTable.player1passive2",
+        "Sum(_fTable.fIndex)",
+        "deckCodes._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "deckCodes._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "Sum(_fTable.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Кол-во"
+       },
+       {
+        "query_ref": "_fTable.player1passive2",
+        "display_name": "Пассивка2"
+       }
+      ],
+      "visual_filters": [
+       [
+        {
+         "column": "numFight",
+         "op": ">",
+         "value": "3L"
+        }
+       ]
+      ],
+      "tooltip_page": "'ReportSectionb7f91af882c5ae9e5380'"
+     },
+     {
+      "type": "tableEx",
+      "title": "",
+      "roles": {
+       "Values": [
+        "_fTable.player1passive1",
+        "_fTable.player1passive2",
+        "Sum(_fTable.fIndex)",
+        "deckCodes._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "deckCodes._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "_fTable.player1passive1",
+        "display_name": "Пассивка1"
+       },
+       {
+        "query_ref": "Sum(_fTable.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Кол-во"
+       },
+       {
+        "query_ref": "_fTable.player1passive2",
+        "display_name": "Пассивка2"
+       }
+      ],
+      "visual_filters": [
+       [
+        {
+         "column": "numFight",
+         "op": ">",
+         "value": "3L"
+        }
+       ]
+      ],
+      "tooltip_page": "'ReportSectiona079e8ba8975de260280'"
+     },
+     {
+      "type": "slicer",
+      "title": "",
+      "roles": {
+       "Values": [
+        "_fTable.player2Class"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player2Class",
+        "display_name": "Класса противника"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 3,
+    "name": "Колоды",
+    "hidden_tooltip_page": false,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "pivotTable",
+      "title": "Сила героя",
+      "roles": {
+       "Rows": [
+        "_fTable.player1Class",
+        "_fTable.player1heroPower"
+       ],
+       "Values": [
+        "CountNonNull(_fTable.fIndex)",
+        "_fTable._WinRate",
+        "Sum(fights.turns)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1Class",
+        "display_name": "Класс"
+       },
+       {
+        "query_ref": "_fTable.player1heroPower",
+        "display_name": "Сила героя"
+       },
+       {
+        "query_ref": "_fTable._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "CountNonNull(_fTable.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Кол-во"
+       },
+       {
+        "query_ref": "Sum(fights.turns)",
+        "actual_aggregation": "Avg",
+        "display_name": "Ходы"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "pivotTable",
+      "title": "Стартовое сокровище",
+      "roles": {
+       "Rows": [
+        "_fTable.player1Class",
+        "_fTable.player1treasure"
+       ],
+       "Values": [
+        "CountNonNull(_fTable.fIndex)",
+        "_fTable._WinRate",
+        "Sum(fights.turns)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1Class",
+        "display_name": "Класс"
+       },
+       {
+        "query_ref": "_fTable._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "_fTable.player1treasure",
+        "display_name": "Сокровище"
+       },
+       {
+        "query_ref": "CountNonNull(_fTable.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Кол-во"
+       },
+       {
+        "query_ref": "Sum(fights.turns)",
+        "actual_aggregation": "Avg",
+        "display_name": "Ходы"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "pivotTable",
+      "title": "Стартовая колода",
+      "roles": {
+       "Rows": [
+        "_fTable.player1Class",
+        "_fTable.player1feature"
+       ],
+       "Values": [
+        "CountNonNull(_fTable.fIndex)",
+        "_fTable._WinRate",
+        "Sum(fights.turns)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1Class",
+        "display_name": "Класс"
+       },
+       {
+        "query_ref": "_fTable._WinRate",
+        "display_name": "Винрейт"
+       },
+       {
+        "query_ref": "CountNonNull(_fTable.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Кол-во"
+       },
+       {
+        "query_ref": "_fTable.player1feature",
+        "display_name": "Колода"
+       },
+       {
+        "query_ref": "Sum(fights.turns)",
+        "actual_aggregation": "Avg",
+        "display_name": "Ходы"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 4,
+    "name": "Номер боя",
+    "hidden_tooltip_page": false,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "hundredPercentStackedColumnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "fights.numFight"
+       ],
+       "Y": [
+        "CountNonNull(fights.fIndex)"
+       ],
+       "Series": [
+        "_fTable.player1Class"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       },
+       {
+        "query_ref": "CountNonNull(fights.fIndex)",
+        "actual_aggregation": "CountNonNull"
+       },
+       {
+        "query_ref": "_fTable.player1Class",
+        "display_name": "Класс"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 5,
+    "name": "Скорость партии",
+    "hidden_tooltip_page": false,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "hundredPercentStackedColumnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "fights.turns"
+       ],
+       "Y": [
+        "Sum(fights.fIndex)"
+       ],
+       "Series": [
+        "_fTable.player1Class"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(fights.fIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Count"
+       },
+       {
+        "query_ref": "_fTable.player1Class",
+        "display_name": "Класс"
+       },
+       {
+        "query_ref": "fights.turns",
+        "display_name": "Количество ходов"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 6,
+    "name": "ToolPassive1",
+    "hidden_tooltip_page": true,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "customVisual:simpleImage",
+      "title": "",
+      "roles": {
+       "imageURL": [
+        "_fTable.player1passive1Image"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1passive1Image"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 7,
+    "name": "ToolPassive2",
+    "hidden_tooltip_page": true,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "customVisual:simpleImage",
+      "title": "",
+      "roles": {
+       "imageURL": [
+        "_fTable.player1passive2Image"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "_fTable.player1passive2Image"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 8,
+    "name": "Патчи",
+    "hidden_tooltip_page": false,
+    "page_filters": [],
+    "visuals": [
+     {
+      "type": "tableEx",
+      "title": "",
+      "roles": {
+       "Values": [
+        "patches.num",
+        "patches._patchNote",
+        "Sum(game.wins)",
+        "game.gIndex"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(game.wins)",
+        "actual_aggregation": "Avg"
+       },
+       {
+        "query_ref": "patches._patchNote"
+       },
+       {
+        "query_ref": "patches.num"
+       },
+       {
+        "query_ref": "game.gIndex",
+        "actual_aggregation": "Count",
+        "display_name": "Count"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "clusteredColumnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "game.duelDate"
+       ],
+       "Y": [
+        "Sum(game.wins)"
+       ],
+       "Series": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.duelDate"
+       },
+       {
+        "query_ref": "Sum(game.wins)",
+        "actual_aggregation": "Avg"
+       },
+       {
+        "query_ref": "patches.num"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   },
+   {
+    "ordinal": 9,
+    "name": "Золото-пыль",
+    "hidden_tooltip_page": false,
+    "page_filters": [
+     [
+      {
+       "column": "deck",
+       "op": "in",
+       "values": [
+        "'playerDeck'"
+       ]
+      }
+     ]
+    ],
+    "visuals": [
+     {
+      "type": "slicer",
+      "title": "Игрок",
+      "roles": {
+       "Values": [
+        "fights.player"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.player",
+        "display_name": "Игрок"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Рейтинг",
+      "roles": {
+       "Values": [
+        "players.rating"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "players.rating",
+        "display_name": "Рейтинг"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Колода",
+      "roles": {
+       "Values": [
+        "fights.deck"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.deck",
+        "display_name": "Колода"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Номер боя",
+      "roles": {
+       "Values": [
+        "fights.numFight"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.numFight",
+        "display_name": "Номер боя"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Мод",
+      "roles": {
+       "Values": [
+        "fights.mode"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "fights.mode",
+        "display_name": "Мод"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "Патч",
+      "roles": {
+       "Values": [
+        "patches.num"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "patches.num",
+        "display_name": "Патч"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "Количество игр",
+      "roles": {
+       "Values": [
+        "CountNonNull(game.gIndex)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "CountNonNull(game.gIndex)",
+        "actual_aggregation": "CountNonNull",
+        "display_name": "Количество игр"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "slicer",
+      "title": "",
+      "roles": {
+       "Values": [
+        "game.wins"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.wins"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "columnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "game.wins"
+       ],
+       "Y": [
+        "Sum(game.gold)"
+       ],
+       "Tooltips": [
+        "CountNonNull(game.gIndex)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.wins"
+       },
+       {
+        "query_ref": "Sum(game.gold)",
+        "actual_aggregation": "Avg"
+       },
+       {
+        "query_ref": "CountNonNull(game.gIndex)",
+        "actual_aggregation": "CountNonNull"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "",
+      "roles": {
+       "Values": [
+        "Sum(game.gold)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(game.gold)",
+        "actual_aggregation": "Avg"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "Ср. количество побед",
+      "roles": {
+       "Values": [
+        "Sum(game.wins)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(game.wins)",
+        "actual_aggregation": "Avg",
+        "display_name": "Ср. количество побед"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "Процент побед",
+      "roles": {
+       "Values": [
+        "deckCodes._WinRate"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "deckCodes._WinRate",
+        "display_name": "Процент побед"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "columnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "game.wins"
+       ],
+       "Y": [
+        "Sum(game.dust)"
+       ],
+       "Tooltips": [
+        "CountNonNull(game.gIndex)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.wins"
+       },
+       {
+        "query_ref": "Sum(game.dust)",
+        "actual_aggregation": "Avg"
+       },
+       {
+        "query_ref": "CountNonNull(game.gIndex)",
+        "actual_aggregation": "CountNonNull"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "",
+      "roles": {
+       "Values": [
+        "Sum(game.dust)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(game.dust)",
+        "actual_aggregation": "Avg"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "multiRowCard",
+      "title": "Золото-пыль 1",
+      "roles": {
+       "Values": [
+        "game._goldDustPackDust",
+        "game._goldDustPackDustAv"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game._goldDustPackDust",
+        "display_name": "Всего"
+       },
+       {
+        "query_ref": "game._goldDustPackDustAv",
+        "display_name": "В среднем"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "columnChart",
+      "title": "",
+      "roles": {
+       "Category": [
+        "game.wins"
+       ],
+       "Y": [
+        "Sum(game.packsDust)"
+       ],
+       "Tooltips": [
+        "CountNonNull(game.gIndex)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game.wins"
+       },
+       {
+        "query_ref": "Sum(game.packsDust)",
+        "actual_aggregation": "Avg"
+       },
+       {
+        "query_ref": "CountNonNull(game.gIndex)",
+        "actual_aggregation": "CountNonNull"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "card",
+      "title": "",
+      "roles": {
+       "Values": [
+        "Sum(game.packsDust)"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "Sum(game.packsDust)",
+        "actual_aggregation": "Avg"
+       }
+      ],
+      "visual_filters": []
+     },
+     {
+      "type": "multiRowCard",
+      "title": "Золото-пыль 2",
+      "roles": {
+       "Values": [
+        "game._goldDustPackGold",
+        "game._goldDustPackGoldAv"
+       ]
+      },
+      "fields": [
+       {
+        "query_ref": "game._goldDustPackGold",
+        "display_name": "Всего"
+       },
+       {
+        "query_ref": "game._goldDustPackGoldAv",
+        "display_name": "В среднем"
+       }
+      ],
+      "visual_filters": []
+     }
+    ]
+   }
+  ],
+  "saved_slicer_selections": {
+   "fights.player": {
+    "[\"<player-nickname>\"]": [
+     "Игры",
+     "Классы",
+     "Пассивные ауры",
+     "Колоды",
+     "Номер боя",
+     "Скорость партии",
+     "Золото-пыль"
+    ]
+   },
+   "fights.deck": {
+    "[\"'playerDeck'\"]": [
+     "Игры",
+     "Классы",
+     "Пассивные ауры",
+     "Колоды",
+     "Номер боя",
+     "Скорость партии",
+     "Золото-пыль"
+    ]
+   }
+  }
+ }
+}
