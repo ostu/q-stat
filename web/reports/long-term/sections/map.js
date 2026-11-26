@@ -32,18 +32,31 @@ export function render(main, ctx) {
   const list = filterObjects(ctx);
   const N = model.meta.cohort_n;
   const mapEl = chartBox('qs-chart--xl');
-  const midLat = (bm.bbox[0] + bm.bbox[2]) / 2;
-  // initial view fits all cohort buildings (not only the filtered ones), with a margin
+  // Initial view fits all cohort buildings (not only the filtered ones) with a margin. ECharts stretches
+  // `boundingCoords` to the layout box, so the box is first widened to the container's proportions in kilometres
+  // (1° of longitude = 111.32·cos φ km, 1° of latitude = 110.57 km): one kilometre is then the same length in both
+  // directions. The view is recomputed when the container is resized.
   const all = model.objects;
-  const pad = 0.02;
-  const lonMin = Math.min(...all.map((o) => o.lon)) - pad, lonMax = Math.max(...all.map((o) => o.lon)) + pad;
-  const latMin = Math.min(...all.map((o) => o.lat)) - pad, latMax = Math.max(...all.map((o) => o.lat)) + pad;
+  const PAD = 0.02, BOX = { left: 4, right: 4, top: 4, bottom: 28 };
+  const lon0 = Math.min(...all.map((o) => o.lon)) - PAD, lon1 = Math.max(...all.map((o) => o.lon)) + PAD;
+  const lat0 = Math.min(...all.map((o) => o.lat)) - PAD, lat1 = Math.max(...all.map((o) => o.lat)) + PAD;
+  let usedSize = '';
+  const viewCoords = () => {
+    usedSize = `${mapEl.clientWidth}x${mapEl.clientHeight}`;
+    const w = Math.max(50, mapEl.clientWidth - BOX.left - BOX.right), hgt = Math.max(50, mapEl.clientHeight - BOX.top - BOX.bottom);
+    const cLon = (lon0 + lon1) / 2, cLat = (lat0 + lat1) / 2;
+    const kx = 111.32 * Math.cos(cLat * Math.PI / 180), ky = 110.57;
+    let wKm = (lon1 - lon0) * kx, hKm = (lat1 - lat0) * ky;
+    if (wKm / hKm < w / hgt) wKm = hKm * w / hgt; else hKm = wKm * hgt / w;
+    const dLon = wKm / kx / 2, dLat = hKm / ky / 2;
+    return [[cLon - dLon, cLat + dLat], [cLon + dLon, cLat - dLat]];
+  };
   const mi = host.mount(mapEl, (tk) => {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     return {
       tooltip: { trigger: 'item', formatter: (p) => (p.seriesId === 'houses' ? `<b>${p.data.label}</b><br>${p.data.address}<br>${i18n.t('st_' + p.data.status)}` : '') },
-      geo: { map: 'ltc-bbox', roam: true, aspectScale: Math.cos(midLat * Math.PI / 180), boundingCoords: [[lonMin, latMax], [lonMax, latMin]], scaleLimit: { min: 0.5, max: 40 },
-        left: 4, right: 4, top: 4, bottom: 28, silent: true, itemStyle: { areaColor: 'transparent', borderColor: 'transparent' }, emphasis: { disabled: true } },
+      geo: { map: 'ltc-bbox', roam: true, boundingCoords: viewCoords(), scaleLimit: { min: 0.5, max: 40 },
+        ...BOX, silent: true, itemStyle: { areaColor: 'transparent', borderColor: 'transparent' }, emphasis: { disabled: true } },
       series: [
         { type: 'lines', id: 'coast', coordinateSystem: 'geo', polyline: true, silent: true, animation: false, z: 1,
           lineStyle: { color: dark ? '#4f7fa8' : '#6a9cc9', width: 1.1, opacity: 0.9 }, data: bm.coast.map((c) => ({ coords: c })) },
@@ -60,6 +73,13 @@ export function render(main, ctx) {
     };
   }, { aria: i18n.t('map_title') });
   mi.chart.on('click', (p) => { if (p.seriesId === 'houses' && p.data?.id) ctx.openCard(p.data.id); });
+  // keep 1 km = 1 km after the container changes size (rotation, window resize)
+  // (the chart is created before the card is attached to the page, so the first real size arrives here)
+  new ResizeObserver(() => {
+    if (!mapEl.isConnected || !mapEl.clientWidth || `${mapEl.clientWidth}x${mapEl.clientHeight}` === usedSize) return;
+    mi.chart.resize();
+    mi.chart.setOption({ geo: { boundingCoords: viewCoords(), center: null, zoom: 1 } });
+  }).observe(mapEl);
 
   const legend = h('div', { class: 'ltc-legend', 'data-testid': 'map-legend' }, STATUSES.filter((s) => model.meta.status_counts[s])
     .map((s) => h('span', { class: 'ltc-legend__item' }, h('i', { style: { background: STATUS_COLOR[s] } }), i18n.t('st_' + s), ` (${model.meta.status_counts[s]})`)));

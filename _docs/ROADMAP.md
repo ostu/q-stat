@@ -21,7 +21,7 @@
 | Stage 5 — HS-Duels: Audit & Report Design | ✅ принят (H1–H4, H6, H7, H10) | HS_DUELS_AUDIT, HS_DUELS_DATA_SOURCES, HS_DUELS_REPORT_DESIGN; диагностика `_diagnostics/hs-duels/`; снимок S1 + S2 (вне Git) |
 | Stage 6 — HS-Duels HTML MVP | ✅ **технически завершён, предварительно принят по техническому отчёту** (2026-11-26); ⏸ визуальная приёмка — за владельцем (X1); ⏳ независимое ревью отложено до комплексной проверки Q-Stat (X2, замечания R1–R2) | HTML-отчёт `web/reports/hs-duels/` (6 разделов, калькулятор забега), пайплайн `src/hs_duels/`, `src/common/xlsx.py`, 55 тестов, 14 скриншотов `_docs/screenshots/hs-duels/`, HS_DUELS_IMPLEMENTATION_REPORT, HS_DUELS_VALIDATION_REPORT |
 | Stage 7 — Long-term Constructions: Audit & Report Design | ✅ принят (решения L1–L9) | LONG_TERM_CONSTRUCTIONS_AUDIT, LONG_TERM_CONSTRUCTIONS_DATA_SOURCES, LONG_TERM_CONSTRUCTIONS_REPORT_DESIGN; диагностика `_diagnostics/long-term_constructions/` (профиль исторических файлов, журнал проверки источников, пилот статусов 31 дома) |
-| Stage 8 — Long-term Constructions HTML MVP | ⏸ **OWNER-HOLD** (визуальная приёмка Y1); ⏳ независимое ревью отложено до комплексной проверки Q-Stat (Y3) | HTML-отчёт `web/reports/long-term/` (5 разделов + карточка дома), пайплайн `src/long_term/`, журнал доказательств `src/long_term/evidence_v2026-11.csv` (87 записей), подложка `web/assets/geo/vladivostok-osm.json` (OSM, ODbL), 39 тестов, 11 скриншотов `_docs/screenshots/long-term/`, LONG_TERM_CONSTRUCTIONS_IMPLEMENTATION_REPORT, LONG_TERM_CONSTRUCTIONS_VALIDATION_REPORT |
+| Stage 8 — Long-term Constructions HTML MVP | ⏸ **OWNER-HOLD** (визуальная приёмка Y1); ⏳ независимое ревью отложено до комплексной проверки Q-Stat (Y3) | HTML-отчёт `web/reports/long-term/` (5 разделов + карточка дома), пайплайн `src/long_term/`, журнал доказательств `src/long_term/evidence_v2026-11.csv` (87 записей), подложка `web/assets/geo/vladivostok-osm.json` (OSM, ODbL), 41 тест, 11 скриншотов `_docs/screenshots/long-term/`, LONG_TERM_CONSTRUCTIONS_IMPLEMENTATION_REPORT, LONG_TERM_CONSTRUCTIONS_VALIDATION_REPORT |
 
 ### 0.5 Итоги Stage 8 (long-term_constructions)
 - **Отчёт «Долгострои Владивостока: семь лет спустя».** Обзор, Карта и объекты (локальная подложка OSM, ODbL), Сроки, Застройщики, Данные и методология, карточка дома. RU/EN, темы, мобильная вёрстка, без внешних запросов и изображений. Запуск: `start-report.cmd 8848 long-term`.
@@ -34,7 +34,7 @@
 - **«Аркада Арт».** Введена в 10.2026.
 - **Выплаты.** Дольщикам «Солнечной долины» и Кипарисовой 26 они назначены по региональному закону 2018 г. (до публикации 2019 г.).
 - **Исправлены все 13 ошибок L1–L13.** Для L7 и L12 часть ограничений задокументирована.
-- 39 новых тестов; полный набор — 192 теста.
+- 41 новый тест; полный набор — 194 теста.
 
 ### 0.6 Итоги Stage 7 (long-term_constructions)
 - **Предмет:** не «незавершённое строительство» вообще, а 31 жилой многоквартирный дом во Владивостоке с истёкшим сроком сдачи (дольщики, ЖСК). Источник — каталог VL.ru. Срезы: ≈ 02.2019 (таблица, 34 дома) и 10.2019 (`data.csv`). Отчёт опубликован 23.10.2019 (q-stat.ru, GitHub `q-stat-ru/long-term`, без лицензии).

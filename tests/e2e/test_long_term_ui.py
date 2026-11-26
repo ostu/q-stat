@@ -209,3 +209,31 @@ def test_long_term_screenshots(browser, base_url):
     page.wait_for_timeout(700)
     page.screenshot(path=str(SHOTS / "mobile-house-card-dark.png"), full_page=False)
     close(page)
+
+
+KM_JS = """() => { const c = echarts.getInstanceByDom(document.querySelector("[data-testid='map-1'] .qs-chart"));
+  const lat = 43.15, lon = 131.95, p0 = c.convertToPixel({geoIndex: 0}, [lon, lat]);
+  const pe = c.convertToPixel({geoIndex: 0}, [lon + 1 / (111.32 * Math.cos(lat * Math.PI / 180)), lat]);
+  const pn = c.convertToPixel({geoIndex: 0}, [lon, lat + 1 / 110.57]);
+  return [pe[0] - p0[0], p0[1] - pn[1]]; }"""
+
+
+@pytest.mark.parametrize("viewport,mobile", [((1440, 900), False), ((390, 844), True)])
+def test_map_is_not_stretched(browser, base_url, viewport, mobile):
+    """One kilometre must have the same length on screen east–west and north–south (also after a resize)."""
+    page = open_ltc(browser, base_url, section="map", viewport=viewport, mobile=mobile)
+    try:
+        ex, ny = page.evaluate(KM_JS)
+        assert abs(ex / ny - 1) < 0.03, (ex, ny)
+        page.set_viewport_size({"width": viewport[1] if mobile else 1000, "height": viewport[0] if mobile else 700})
+        page.wait_for_timeout(600)
+        ex, ny = page.evaluate(KM_JS)
+        assert abs(ex / ny - 1) < 0.03, ("after resize", ex, ny)
+        # every building is inside the initial view
+        inside = page.evaluate("""() => { const c = echarts.getInstanceByDom(document.querySelector("[data-testid='map-1'] .qs-chart"));
+          const w = c.getWidth(), h = c.getHeight();
+          return window.__qstat.model.objects.every((o) => { const [x, y] = c.convertToPixel({geoIndex: 0}, [o.lon, o.lat]); return x >= 0 && x <= w && y >= 0 && y <= h; }); }""")
+        assert inside
+        assert page._qs["errors"] == []
+    finally:
+        close(page)
