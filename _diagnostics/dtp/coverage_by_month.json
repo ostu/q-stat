@@ -1,0 +1,321 @@
+{
+ "201602": {
+  "regions_with_rows": 81,
+  "moscow_77_or_45": 299,
+  "spb_40": 88,
+  "primorye_05": 109,
+  "road_type_mix": {
+   "named": 2763,
+   "undefined": 0,
+   "road_type_empty": 3296
+  }
+ },
+ "201603": {
+  "regions_with_rows": 81,
+  "moscow_77_or_45": 304,
+  "spb_40": 132,
+  "primorye_05": 107,
+  "road_type_mix": {
+   "named": 2567,
+   "undefined": 0,
+   "road_type_empty": 3383
+  }
+ },
+ "201604": {
+  "regions_with_rows": 81,
+  "moscow_77_or_45": 73,
+  "spb_40": 13,
+  "primorye_05": 54,
+  "road_type_mix": {
+   "named": 2948,
+   "undefined": 0,
+   "road_type_empty": 85
+  }
+ },
+ "201605": {
+  "regions_with_rows": 82,
+  "moscow_77_or_45": 339,
+  "spb_40": 181,
+  "primorye_05": 170,
+  "road_type_mix": {
+   "named": 3797,
+   "undefined": 0,
+   "road_type_empty": 5284
+  }
+ },
+ "201606": {
+  "regions_with_rows": 81,
+  "moscow_77_or_45": 308,
+  "spb_40": 176,
+  "primorye_05": 178,
+  "road_type_mix": {
+   "named": 4199,
+   "undefined": 0,
+   "road_type_empty": 5090
+  }
+ },
+ "201607": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 701,
+  "spb_40": 420,
+  "primorye_05": 217,
+  "road_type_mix": {
+   "named": 5048,
+   "undefined": 0,
+   "road_type_empty": 8368
+  }
+ },
+ "201608": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 767,
+  "spb_40": 457,
+  "primorye_05": 282,
+  "road_type_mix": {
+   "named": 5501,
+   "undefined": 0,
+   "road_type_empty": 9031
+  }
+ },
+ "201609": {
+  "regions_with_rows": 84,
+  "moscow_77_or_45": 840,
+  "spb_40": 469,
+  "primorye_05": 226,
+  "road_type_mix": {
+   "named": 5025,
+   "undefined": 0,
+   "road_type_empty": 9233
+  }
+ },
+ "201610": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 690,
+  "spb_40": 458,
+  "primorye_05": 260,
+  "road_type_mix": {
+   "named": 4688,
+   "undefined": 0,
+   "road_type_empty": 8726
+  }
+ },
+ "201611": {
+  "regions_with_rows": 84,
+  "moscow_77_or_45": 557,
+  "spb_40": 305,
+  "primorye_05": 170,
+  "road_type_mix": {
+   "named": 4253,
+   "undefined": 0,
+   "road_type_empty": 6299
+  }
+ },
+ "201612": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 733,
+  "spb_40": 493,
+  "primorye_05": 153,
+  "road_type_mix": {
+   "named": 4560,
+   "undefined": 9108,
+   "road_type_empty": 58
+  }
+ },
+ "201701": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 548,
+  "spb_40": 453,
+  "primorye_05": 158,
+  "road_type_mix": {
+   "named": 3548,
+   "undefined": 6899,
+   "road_type_empty": 40
+  }
+ },
+ "201702": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 575,
+  "spb_40": 400,
+  "primorye_05": 151,
+  "road_type_mix": {
+   "named": 3193,
+   "undefined": 6369,
+   "road_type_empty": 6
+  }
+ },
+ "201703": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 687,
+  "spb_40": 423,
+  "primorye_05": 131,
+  "road_type_mix": {
+   "named": 2752,
+   "undefined": 6723,
+   "road_type_empty": 6
+  }
+ },
+ "201704": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 621,
+  "spb_40": 400,
+  "primorye_05": 135,
+  "road_type_mix": {
+   "named": 3070,
+   "undefined": 6825,
+   "road_type_empty": 6
+  }
+ },
+ "201705": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 688,
+  "spb_40": 465,
+  "primorye_05": 180,
+  "road_type_mix": {
+   "named": 3711,
+   "undefined": 7830,
+   "road_type_empty": 2
+  }
+ },
+ "201706": {
+  "regions_with_rows": 84,
+  "moscow_77_or_45": 709,
+  "spb_40": 487,
+  "primorye_05": 159,
+  "road_type_mix": {
+   "named": 4164,
+   "undefined": 8740,
+   "road_type_empty": 3
+  }
+ },
+ "201707": {
+  "regions_with_rows": 21,
+  "moscow_77_or_45": 1,
+  "spb_40": 0,
+  "primorye_05": 0,
+  "road_type_mix": {
+   "named": 12,
+   "undefined": 16,
+   "road_type_empty": 0
+  }
+ },
+ "201708": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 813,
+  "spb_40": 520,
+  "primorye_05": 189,
+  "road_type_mix": {
+   "named": 5696,
+   "undefined": 10211,
+   "road_type_empty": 9
+  }
+ },
+ "201709": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 1165,
+  "spb_40": 898,
+  "primorye_05": 352,
+  "road_type_mix": {
+   "named": 5134,
+   "undefined": 12250,
+   "road_type_empty": 15
+  }
+ },
+ "201710": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 1228,
+  "spb_40": 1040,
+  "primorye_05": 235,
+  "road_type_mix": {
+   "named": 5118,
+   "undefined": 12247,
+   "road_type_empty": 6
+  }
+ },
+ "201711": {
+  "regions_with_rows": 85,
+  "moscow_77_or_45": 824,
+  "spb_40": 523,
+  "primorye_05": 174,
+  "road_type_mix": {
+   "named": 4515,
+   "undefined": 9093,
+   "road_type_empty": 4
+  }
+ },
+ "201712": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 108,
+  "spb_40": 9,
+  "primorye_05": 87,
+  "road_type_mix": {
+   "named": 4834,
+   "undefined": 154,
+   "road_type_empty": 0
+  }
+ },
+ "201801": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 103,
+  "spb_40": 15,
+  "primorye_05": 45,
+  "road_type_mix": {
+   "named": 3600,
+   "undefined": 0,
+   "road_type_empty": 0
+  }
+ },
+ "201802": {
+  "regions_with_rows": 84,
+  "moscow_77_or_45": 78,
+  "spb_40": 14,
+  "primorye_05": 24,
+  "road_type_mix": {
+   "named": 2512,
+   "undefined": 0,
+   "road_type_empty": 10
+  }
+ },
+ "201803": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 90,
+  "spb_40": 16,
+  "primorye_05": 57,
+  "road_type_mix": {
+   "named": 2821,
+   "undefined": 0,
+   "road_type_empty": 14
+  }
+ },
+ "201804": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 73,
+  "spb_40": 19,
+  "primorye_05": 59,
+  "road_type_mix": {
+   "named": 2941,
+   "undefined": 0,
+   "road_type_empty": 16
+  }
+ },
+ "201805": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 135,
+  "spb_40": 19,
+  "primorye_05": 64,
+  "road_type_mix": {
+   "named": 3884,
+   "undefined": 0,
+   "road_type_empty": 13
+  }
+ },
+ "201806": {
+  "regions_with_rows": 83,
+  "moscow_77_or_45": 122,
+  "spb_40": 21,
+  "primorye_05": 64,
+  "road_type_mix": {
+   "named": 4611,
+   "undefined": 0,
+   "road_type_empty": 18
+  }
+ }
+}

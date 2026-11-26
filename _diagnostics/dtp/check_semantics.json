@@ -1,0 +1,365 @@
+{
+ "by_year_unique": {
+  "2016": {
+   "rows": 113313,
+   "unique_rows": 113310,
+   "sum_fatalities_amount": 84256,
+   "sum_victims_amount": 81470,
+   "with_fatalities_gt0": 52442,
+   "with_victims_gt0": 65505,
+   "dup_rows": 3
+  },
+  "2017": {
+   "rows": 161502,
+   "unique_rows": 133201,
+   "sum_fatalities_amount": 174751,
+   "sum_victims_amount": 15542,
+   "with_fatalities_gt0": 125176,
+   "with_victims_gt0": 12725,
+   "dup_rows": 28301
+  },
+  "2018": {
+   "rows": 20440,
+   "unique_rows": 20440,
+   "sum_fatalities_amount": 31951,
+   "sum_victims_amount": 4699,
+   "with_fatalities_gt0": 18513,
+   "with_victims_gt0": 3552
+  }
+ },
+ "by_month": {
+  "201602": {
+   "rows": 6059,
+   "unique_rows": 6059,
+   "sum_fatalities_amount": 4337,
+   "sum_victims_amount": 4582,
+   "with_fatalities_gt0": 2602,
+   "with_victims_gt0": 3711
+  },
+  "201603": {
+   "rows": 5950,
+   "unique_rows": 5950,
+   "sum_fatalities_amount": 3980,
+   "sum_victims_amount": 4632,
+   "with_fatalities_gt0": 2423,
+   "with_victims_gt0": 3780
+  },
+  "201604": {
+   "rows": 3033,
+   "unique_rows": 3033,
+   "sum_fatalities_amount": 4321,
+   "sum_victims_amount": 817,
+   "with_fatalities_gt0": 2631,
+   "with_victims_gt0": 636
+  },
+  "201605": {
+   "rows": 9081,
+   "unique_rows": 9081,
+   "sum_fatalities_amount": 5910,
+   "sum_victims_amount": 7213,
+   "with_fatalities_gt0": 3663,
+   "with_victims_gt0": 5780
+  },
+  "201606": {
+   "rows": 9290,
+   "unique_rows": 9289,
+   "sum_fatalities_amount": 6918,
+   "sum_victims_amount": 7052,
+   "with_fatalities_gt0": 4035,
+   "with_victims_gt0": 5654,
+   "dup_rows": 1
+  },
+  "201607": {
+   "rows": 13416,
+   "unique_rows": 13416,
+   "sum_fatalities_amount": 8645,
+   "sum_victims_amount": 11309,
+   "with_fatalities_gt0": 5035,
+   "with_victims_gt0": 8931
+  },
+  "201608": {
+   "rows": 14533,
+   "unique_rows": 14532,
+   "sum_fatalities_amount": 9580,
+   "sum_victims_amount": 12031,
+   "with_fatalities_gt0": 5424,
+   "with_victims_gt0": 9689,
+   "dup_rows": 1
+  },
+  "201609": {
+   "rows": 14258,
+   "unique_rows": 14258,
+   "sum_fatalities_amount": 7817,
+   "sum_victims_amount": 12121,
+   "with_fatalities_gt0": 4854,
+   "with_victims_gt0": 9896
+  },
+  "201610": {
+   "rows": 13415,
+   "unique_rows": 13414,
+   "sum_fatalities_amount": 7375,
+   "sum_victims_amount": 11611,
+   "with_fatalities_gt0": 4546,
+   "with_victims_gt0": 9394,
+   "dup_rows": 1
+  },
+  "201611": {
+   "rows": 10552,
+   "unique_rows": 10552,
+   "sum_fatalities_amount": 7128,
+   "sum_victims_amount": 8542,
+   "with_fatalities_gt0": 4219,
+   "with_victims_gt0": 6815
+  },
+  "201612": {
+   "rows": 13726,
+   "unique_rows": 13726,
+   "sum_fatalities_amount": 18245,
+   "sum_victims_amount": 1560,
+   "with_fatalities_gt0": 13010,
+   "with_victims_gt0": 1219
+  },
+  "201701": {
+   "rows": 10487,
+   "unique_rows": 10487,
+   "sum_fatalities_amount": 14613,
+   "sum_victims_amount": 1275,
+   "with_fatalities_gt0": 9928,
+   "with_victims_gt0": 971
+  },
+  "201702": {
+   "rows": 9939,
+   "unique_rows": 9568,
+   "sum_fatalities_amount": 12745,
+   "sum_victims_amount": 1017,
+   "with_fatalities_gt0": 9099,
+   "with_victims_gt0": 807,
+   "dup_rows": 371
+  },
+  "201703": {
+   "rows": 9481,
+   "unique_rows": 9481,
+   "sum_fatalities_amount": 12089,
+   "sum_victims_amount": 937,
+   "with_fatalities_gt0": 8965,
+   "with_victims_gt0": 804
+  },
+  "201704": {
+   "rows": 10035,
+   "unique_rows": 9901,
+   "sum_fatalities_amount": 12726,
+   "sum_victims_amount": 1038,
+   "with_fatalities_gt0": 9368,
+   "with_victims_gt0": 860,
+   "dup_rows": 134
+  },
+  "201705": {
+   "rows": 11934,
+   "unique_rows": 11543,
+   "sum_fatalities_amount": 14987,
+   "sum_victims_amount": 1214,
+   "with_fatalities_gt0": 10944,
+   "with_victims_gt0": 1006,
+   "dup_rows": 391
+  },
+  "201706": {
+   "rows": 12918,
+   "unique_rows": 12907,
+   "sum_fatalities_amount": 17187,
+   "sum_victims_amount": 1445,
+   "with_fatalities_gt0": 12226,
+   "with_victims_gt0": 1134,
+   "dup_rows": 11
+  },
+  "201707": {
+   "rows": 28,
+   "unique_rows": 28,
+   "sum_fatalities_amount": 53,
+   "sum_victims_amount": 3,
+   "with_fatalities_gt0": 27,
+   "with_victims_gt0": 2
+  },
+  "201708": {
+   "rows": 15916,
+   "unique_rows": 15916,
+   "sum_fatalities_amount": 21435,
+   "sum_victims_amount": 1923,
+   "with_fatalities_gt0": 14933,
+   "with_victims_gt0": 1560
+  },
+  "201709": {
+   "rows": 25814,
+   "unique_rows": 17399,
+   "sum_fatalities_amount": 22058,
+   "sum_victims_amount": 1922,
+   "with_fatalities_gt0": 16281,
+   "with_victims_gt0": 1639,
+   "dup_rows": 8415
+  },
+  "201710": {
+   "rows": 27257,
+   "unique_rows": 17371,
+   "sum_fatalities_amount": 21882,
+   "sum_victims_amount": 1977,
+   "with_fatalities_gt0": 16238,
+   "with_victims_gt0": 1666,
+   "dup_rows": 9886
+  },
+  "201711": {
+   "rows": 22705,
+   "unique_rows": 13612,
+   "sum_fatalities_amount": 17399,
+   "sum_victims_amount": 1634,
+   "with_fatalities_gt0": 12694,
+   "with_victims_gt0": 1357,
+   "dup_rows": 9093
+  },
+  "201712": {
+   "rows": 4988,
+   "unique_rows": 4988,
+   "sum_fatalities_amount": 7577,
+   "sum_victims_amount": 1157,
+   "with_fatalities_gt0": 4473,
+   "with_victims_gt0": 919
+  },
+  "201801": {
+   "rows": 3600,
+   "unique_rows": 3600,
+   "sum_fatalities_amount": 5811,
+   "sum_victims_amount": 903,
+   "with_fatalities_gt0": 3275,
+   "with_victims_gt0": 644
+  },
+  "201802": {
+   "rows": 2522,
+   "unique_rows": 2522,
+   "sum_fatalities_amount": 3939,
+   "sum_victims_amount": 600,
+   "with_fatalities_gt0": 2287,
+   "with_victims_gt0": 436
+  },
+  "201803": {
+   "rows": 2835,
+   "unique_rows": 2835,
+   "sum_fatalities_amount": 4556,
+   "sum_victims_amount": 661,
+   "with_fatalities_gt0": 2562,
+   "with_victims_gt0": 511
+  },
+  "201804": {
+   "rows": 2957,
+   "unique_rows": 2957,
+   "sum_fatalities_amount": 4388,
+   "sum_victims_amount": 688,
+   "with_fatalities_gt0": 2636,
+   "with_victims_gt0": 547
+  },
+  "201805": {
+   "rows": 3897,
+   "unique_rows": 3897,
+   "sum_fatalities_amount": 5803,
+   "sum_victims_amount": 820,
+   "with_fatalities_gt0": 3522,
+   "with_victims_gt0": 647
+  },
+  "201806": {
+   "rows": 4629,
+   "unique_rows": 4629,
+   "sum_fatalities_amount": 7454,
+   "sum_victims_amount": 1027,
+   "with_fatalities_gt0": 4231,
+   "with_victims_gt0": 767
+  }
+ },
+ "duplicates_by_file_year": {
+  "20180731T1035|2017": 28301,
+  "20180731T1044|2016": 3
+ },
+ "region_codes": {
+  "01": "Алтайский край",
+  "03": "Краснодарский край",
+  "04": "Красноярский край",
+  "05": "Приморский край",
+  "07": "Ставропольский край",
+  "08": "Хабаровский край",
+  "10": "Амурская область",
+  "11": "Архангельская область",
+  "12": "Астраханская область",
+  "14": "Белгородская область",
+  "15": "Брянская область",
+  "17": "Владимирская область",
+  "18": "Волгоградская область",
+  "19": "Вологодская область",
+  "20": "Воронежская область",
+  "22": "Нижегородская область",
+  "24": "Ивановская область",
+  "25": "Иркутская область",
+  "26": "Республика Ингушетия",
+  "27": "Калининградская область",
+  "28": "Тверская область",
+  "29": "Калужская область",
+  "30": "Камчатский край",
+  "32": "Кемеровская область",
+  "33": "Кировская область",
+  "34": "Костромская область",
+  "35": "Республика Крым",
+  "36": "Самарская область",
+  "37": "Курганская область",
+  "38": "Курская область",
+  "40": "Санкт-Петербург",
+  "41": "Ленинградская область",
+  "42": "Липецкая область",
+  "44": "Магаданская область",
+  "45": "Москва",
+  "46": "Московская область",
+  "47": "Мурманская область",
+  "49": "Новгородская область",
+  "50": "Новосибирская область",
+  "52": "Омская область",
+  "53": "Оренбургская область",
+  "54": "Орловская область",
+  "56": "Пензенская область",
+  "57": "Пермский край",
+  "58": "Псковская область",
+  "60": "Ростовская область",
+  "61": "Рязанская область",
+  "63": "Саратовская область",
+  "64": "Сахалинская область",
+  "65": "Свердловская область",
+  "66": "Смоленская область",
+  "67": "Севастополь",
+  "68": "Тамбовская область",
+  "69": "Томская область",
+  "70": "Тульская область",
+  "71": "Тюменская область",
+  "73": "Ульяновская область",
+  "75": "Челябинская область",
+  "76": "Забайкальский край",
+  "77": "Чукотский автономный округ",
+  "78": "Ярославская область",
+  "79": "Республика Адыгея",
+  "80": "Республика Башкортостан",
+  "81": "Республика Бурятия",
+  "82": "Республика Дагестан",
+  "83": "Кабардино-Балкарская Республика",
+  "84": "Республика Алтай",
+  "85": "Республика Калмыкия",
+  "86": "Республика Карелия",
+  "87": "Республика Коми",
+  "88": "Республика Марий Эл",
+  "89": "Республика Мордовия",
+  "90": "Республика Северная Осетия — Алания",
+  "91": "Карачаево-Черкесская Республика",
+  "92": "Республика Татарстан",
+  "93": "Республика Тыва",
+  "94": "Удмуртская Республика",
+  "95": "Республика Хакасия",
+  "96": "Чеченская Республика",
+  "97": "Чувашская Республика — Чувашия",
+  "98": "Республика Саха (Якутия)",
+  "99": "Еврейская автономная область",
+  "118": "Ненецкий автономный округ",
+  "718": "Ханты-Мансийский автономный округ — Югра",
+  "719": "Ямало-Ненецкий автономный округ"
+ }
+}

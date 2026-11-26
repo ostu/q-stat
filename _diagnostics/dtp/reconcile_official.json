@@ -1,0 +1,53 @@
+{
+ "2016": {
+  "official": {
+   "crashes": 173694,
+   "killed": 20308,
+   "injured": 221140
+  },
+  "local_unique": {
+   "cards": 113310,
+   "fatalities_amount": 84256,
+   "victims_amount": 81470
+  },
+  "coverage_cards": 0.652,
+  "fatalities_amount_vs_killed": 4.149,
+  "fatalities_amount_vs_injured": 0.381,
+  "victims_amount_vs_killed": 4.012,
+  "victims_amount_vs_injured": 0.368
+ },
+ "2017": {
+  "official": {
+   "crashes": 169432,
+   "killed": 19088,
+   "injured": 215374
+  },
+  "local_unique": {
+   "cards": 133201,
+   "fatalities_amount": 174751,
+   "victims_amount": 15542
+  },
+  "coverage_cards": 0.786,
+  "fatalities_amount_vs_killed": 9.155,
+  "fatalities_amount_vs_injured": 0.811,
+  "victims_amount_vs_killed": 0.814,
+  "victims_amount_vs_injured": 0.072
+ },
+ "2018H1": {
+  "official": {
+   "crashes": 69656,
+   "killed": 6974,
+   "injured": 88599
+  },
+  "local_unique": {
+   "cards": 20440,
+   "fatalities_amount": 31951,
+   "victims_amount": 4699
+  },
+  "coverage_cards": 0.293,
+  "fatalities_amount_vs_killed": 4.581,
+  "fatalities_amount_vs_injured": 0.361,
+  "victims_amount_vs_killed": 0.674,
+  "victims_amount_vs_injured": 0.053
+ }
+}
