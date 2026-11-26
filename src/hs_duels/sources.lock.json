@@ -1,0 +1,26 @@
+{
+ "google_main.xlsx": {
+  "sha256": "ed9e5a35083dfc81b35caff65537562367b8e719cabf879587c61da6ed30aed0",
+  "bytes": 142240
+ },
+ "google_free.xlsx": {
+  "sha256": "c8159adf8b456bafb8d36549b27f4f9bc5d129a29a0a9fa0e5c9d6872989a74f",
+  "bytes": 50178
+ },
+ "hs-duels_2022-05-01.pbix": {
+  "sha256": "2a48fc4ab2907b1e5874a3ba6e5434422d9a17ab87d0fa652f0928e34f2782f1",
+  "bytes": 653446
+ },
+ "pbix_cache/game.csv": {
+  "sha256": "cc94bc801126b077da65f386f1fd424c8a6e9ae60ba83b9301c57ddaa6abb0e0",
+  "bytes": 108947
+ },
+ "pbix_cache/fights.csv": {
+  "sha256": "22d7874c57361a3fd5747602b837d72c19fe05a268fd46074a35ae94489ecb48",
+  "bytes": 384690
+ },
+ "pbix_cache/_fTable.csv": {
+  "sha256": "33c696b13c5c081f4b8cd24ed800d035dcad645d9fcf81bc39b67d036aecdcdf",
+  "bytes": 5966322
+ }
+}

@@ -231,3 +231,42 @@ data/raw/dtp/kartdtp/          кэш карточек вне Git: <reg>/<YYYY-M
 ### 12.4 Запуск
 - `start-report.cmd 8848 dtp` → http://127.0.0.1:8848/reports/dtp/index.html (без аргумента — coronavirus; `index` — список отчётов).
 - `python -m src.dtp.load_cards --all` (то же для возобновления) → `python -m src.dtp.build` → `python -m src.dtp.report_stats` → `python -m pytest`.
+
+## 13. Решения Stage 6 — hs-duels (2026-11-26)
+
+> Дополняет §11–12. Подробности — HS_DUELS_IMPLEMENTATION_REPORT.
+
+### 13.1 Новое в структуре
+```
+src/common/xlsx.py             чтение .xlsx стандартной библиотекой (значения, общие и встроенные строки)
+src/hs_duels/                  codes (грамматика кода колоды, классификация дефектов), data (загрузка снимка, SHA-256 lock,
+                               автор по сохранённому срезу PBIT, состояния записей и наборы метрик, сверка S1 ↔ S2),
+                               metrics (Wilson, бутстреп, модель забега), build, sources.lock.json (без URL и ID документов)
+web/reports/hs-duels/          index.html, app.js, sections/ (6 разделов + common.js, model.js), i18n/, data/
+tests/test_hs_duels.py, tests/e2e/test_hs_duels_ui.py
+data/raw/hs-duels/snapshot_2026-11-26/   снимок S2 (Google xlsx) + PBIX + извлечённый кэш S1 (вне Git)
+data/private/hs-duels/         таблица псевдонимов (вне Git; пайплайну не нужна)
+data/tools/pbixray/            pbixray для разового извлечения S1 (`pip --target`, вне .venv)
+```
+
+### 13.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Чтение xlsx без зависимостей | `src/common/xlsx.py` | любые таблицы-первоисточники в xlsx (waste, wasteRussia, Panoramas) |
+| Состояния записей + наборы метрик | `src/hs_duels/data.py:classify` (шаблон) | данные ручного сбора: «не исправлять, а классифицировать», у каждой метрики свой допустимый набор |
+| Forest plot с порогами выборки | `web/reports/hs-duels/sections/common.js:forest` | сравнение категорий с ДИ и правилом «n < порога — не показывать» |
+| Wilson и бутстреп с фиксированным зерном | `src/hs_duels/metrics.py` | доли и средние с неопределённостью |
+| Одна модель в Python и JS с тестом равенства | `metrics.run_model` / `sections/model.js` | интерактивные калькуляторы, проверяемые на стороне пайплайна |
+| Сканер никнеймов по локальному списку | `tests/test_hs_duels.py` | любые данные с персональными идентификаторами: список живёт только локально |
+
+### 13.3 Данные для браузера (hs-duels)
+- `meta` — период, пороги, воронка отбора, сущности и справочники RU/EN, патчи, забеги по месяцам, SHA-256 входов.
+- `stats` — все метрики разделов 1–4: «все патчи» и каждый патч.
+- `patches` — таблица патчей и доступность героев.
+- `economy`, `quality` — состояния, коды, воспроизведение S1, сверка S1 ↔ S2.
+- `manifest`.
+- Около 110 КБ JSON. Строк забегов, идентификаторов и точных дат забегов нет.
+
+### 13.4 Запуск
+- `start-report.cmd 8848 hs-duels` → http://127.0.0.1:8848/reports/hs-duels/index.html
+- `.venv\Scripts\python -m src.hs_duels.build` — пересборка (нужен локальный снимок)
