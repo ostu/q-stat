@@ -1,0 +1,200 @@
+{
+ "file": {
+  "bytes": 27397,
+  "rows": 762,
+  "header": [
+   "StatDate",
+   "Panoramas",
+   "Panoramas_views",
+   "Photos",
+   "Photos_views",
+   "Reviews_views",
+   "Reviews_views_yandex"
+  ],
+  "order": "descending",
+  "first": "2013-03-31",
+  "last": "2023-12-12",
+  "duplicate_dates": 0
+ },
+ "rows_per_year": {
+  "2013": 12,
+  "2014": 211,
+  "2015": 76,
+  "2016": 112,
+  "2017": 34,
+  "2018": 125,
+  "2019": 124,
+  "2020": 42,
+  "2021": 12,
+  "2022": 13,
+  "2023": 1
+ },
+ "gap_days": {
+  "median": 1,
+  "max": 363,
+  "share_1day": 0.581,
+  "gaps_over_30": 23,
+  "gaps_over_90": 3
+ },
+ "columns": {
+  "Panoramas": {
+   "filled": 761,
+   "first_date": "2013-03-31",
+   "last_date": "2022-12-14",
+   "first": 0,
+   "last": 19200,
+   "decreases": 3,
+   "decrease_examples": [
+    [
+     "2014-09-06",
+     607,
+     "2014-09-07",
+     606
+    ],
+    [
+     "2018-05-05",
+     1577,
+     "2018-05-06",
+     1549
+    ],
+    [
+     "2019-11-05",
+     11811,
+     "2020-01-15",
+     11237
+    ]
+   ],
+   "rounded_to_100k_share": 0.0,
+   "distinct_values": 49
+  },
+  "Panoramas_views": {
+   "filled": 761,
+   "first_date": "2013-03-31",
+   "last_date": "2022-12-14",
+   "first": 0,
+   "last": 67800000,
+   "decreases": 0,
+   "decrease_examples": [],
+   "rounded_to_100k_share": 0.041,
+   "distinct_values": 760
+  },
+  "Photos": {
+   "filled": 434,
+   "first_date": "2013-03-31",
+   "last_date": "2023-12-12",
+   "first": 0,
+   "last": 19557,
+   "decreases": 0,
+   "decrease_examples": [],
+   "rounded_to_100k_share": 0.0,
+   "distinct_values": 41
+  },
+  "Photos_views": {
+   "filled": 460,
+   "first_date": "2013-03-31",
+   "last_date": "2023-12-12",
+   "first": 0,
+   "last": 84532337,
+   "decreases": 0,
+   "decrease_examples": [],
+   "rounded_to_100k_share": 0.0,
+   "distinct_values": 460
+  },
+  "Reviews_views": {
+   "filled": 35,
+   "first_date": "2016-08-03",
+   "last_date": "2023-12-12",
+   "first": 0,
+   "last": 207801,
+   "decreases": 0,
+   "decrease_examples": [],
+   "rounded_to_100k_share": 0.0,
+   "distinct_values": 35
+  },
+  "Reviews_views_yandex": {
+   "filled": 16,
+   "first_date": "2021-10-29",
+   "last_date": "2022-12-14",
+   "first": 51700,
+   "last": 60600,
+   "decreases": 0,
+   "decrease_examples": [],
+   "rounded_to_100k_share": 0.0,
+   "distinct_values": 16
+  }
+ },
+ "non_numeric_cells": {
+  "#VALUE!": 2
+ },
+ "panorama_count_steps": {
+  "n": 48,
+  "largest": [
+   [
+    "2019-09-23",
+    6693
+   ],
+   [
+    "2022-07-06",
+    2276
+   ],
+   [
+    "2020-03-02",
+    2112
+   ],
+   [
+    "2022-09-26",
+    1000
+   ],
+   [
+    "2019-02-18",
+    632
+   ],
+   [
+    "2022-04-11",
+    611
+   ],
+   [
+    "2020-01-15",
+    -574
+   ],
+   [
+    "2019-08-27",
+    493
+   ],
+   [
+    "2022-04-17",
+    480
+   ],
+   [
+    "2018-04-16",
+    472
+   ],
+   [
+    "2018-06-17",
+    468
+   ],
+   [
+    "2020-02-26",
+    438
+   ]
+  ]
+ },
+ "comments": {
+  "rows": 7,
+  "header": [
+   "DateStart",
+   "DateEnd",
+   "Comment"
+  ],
+  "first_start_month": "2013-11",
+  "last_end_month": "2020-02",
+  "days_total": 93,
+  "panorama_jumps_within_60d_after_trip_end": 7,
+  "fields_present": {
+   "exact_dates": true,
+   "coordinates": false,
+   "names_of_people": false,
+   "free_text_destination": true
+  }
+ }
+}
