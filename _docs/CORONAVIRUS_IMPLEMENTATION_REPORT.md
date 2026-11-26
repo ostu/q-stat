@@ -27,7 +27,7 @@ start-report.cmd
 
 **Тесты:**
 ```
-.venv\Scripts\python -m pytest              # 50 тестов: unit + Playwright
+.venv\Scripts\python -m pytest              # 51 тест: unit + Playwright
 .venv\Scripts\python -m pytest -m "not e2e" # только расчёты
 ```
 Скриншоты сохраняются в `_docs/screenshots/coronavirus/` тестом `test_screenshots`.

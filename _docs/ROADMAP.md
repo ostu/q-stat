@@ -10,7 +10,7 @@
 |---|---|---|
 | Stage 0 — Initial Audit | ✅ принят | PROJECT_INVENTORY, COMMON_DATA_AUDIT, PROJECT_TIMELINE, CORONAVIRUS_AUDIT |
 | Stage 1 — Coronavirus: Data & Report Design | ✅ принят | SECURITY_AUDIT, CORONAVIRUS_DATA_SOURCES / _DATA_QUALITY / _METRIC_SPEC / _REPORT_DESIGN / _LEGACY_COMPARISON, QSTAT_ARCHITECTURE |
-| Stage 2 — Coronavirus HTML MVP | ⏸ **OWNER-HOLD** (самопроверка пройдена, независимая приёмка не проводилась) | HTML-отчёт (`web/reports/coronavirus/`), пайплайн (`src/`), 50 тестов, 12 скриншотов, CORONAVIRUS_IMPLEMENTATION_REPORT, CORONAVIRUS_VALIDATION_REPORT, обновлённые SECURITY_AUDIT и QSTAT_ARCHITECTURE; локальный Git с проверенным составом |
+| Stage 2 — Coronavirus HTML MVP | ⏸ **OWNER-HOLD** (самопроверка пройдена, независимая приёмка не проводилась) | HTML-отчёт (`web/reports/coronavirus/`), пайплайн (`src/`), 51 тест, 12 скриншотов, CORONAVIRUS_IMPLEMENTATION_REPORT, CORONAVIRUS_VALIDATION_REPORT, обновлённые SECURITY_AUDIT и QSTAT_ARCHITECTURE; локальный Git с проверенным составом |
 
 ### 1.1 Итоги Stage 2
 - Отчёт: 5 разделов + карточка страны, RU/EN, светлая и тёмная темы, адаптивный. Без API-ключей и внешних запросов. Запуск: `start-report.cmd` → http://127.0.0.1:8848/reports/coronavirus/index.html

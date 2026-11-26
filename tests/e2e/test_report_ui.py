@@ -223,3 +223,26 @@ def test_screenshots(browser, base_url):
     page.wait_for_timeout(600)
     page.screenshot(path=str(SHOTS / "mobile-country-card-dark.png"), full_page=False)
     close(page)
+
+
+def test_annotation_lines_static_during_play(browser, base_url):
+    """Annotation markLines (WHO pandemic, JHU recovered stop, end of JHU) must not re-animate on week changes."""
+    page = open_page(browser, base_url)
+    try:
+        js_state = """() => { const el = document.querySelector("[data-testid='go-2'] .qs-chart");
+            const c = echarts.getInstanceByDom(el); const m = c.getOption().series[0].markLine; const ml = Array.isArray(m) ? m[0] : m;
+            return { id: c.id, animation: ml.animation, lines: ml.data.map((d) => d.xAxis) }; }"""
+        before = page.evaluate(js_state)
+        assert before["animation"] is False and len(before["lines"]) == 3
+        page.locator("button[aria-label='Воспроизвести по неделям']").first.click()
+        page.wait_for_timeout(1200)
+        during = page.evaluate(js_state)
+        page.locator("button[aria-label='Воспроизвести по неделям']").first.click()   # pause
+        assert "week=" in page.url
+        assert during["id"] == before["id"], "chart instance was re-created"
+        assert during["animation"] is False
+        assert during["lines"][:3] == before["lines"], "annotation lines moved"
+        assert len(during["lines"]) == 4                     # + selected week marker
+        assert page._qs["errors"] == []
+    finally:
+        close(page)

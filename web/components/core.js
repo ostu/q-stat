@@ -134,16 +134,18 @@ export class ChartHost {
     this.render(item);
     return item;
   }
-  render(item) {
+  // First render replaces the option; state updates (e.g. week slider / play) merge into it, so unchanged
+  // elements (bars, annotation lines) stay in place instead of being re-created and re-animated.
+  render(item, { update = false } = {}) {
     const tk = tokens();
     const opt = styleAxes(item.build(tk), tk);
     const base = baseOption(tk);
     if (!opt.xAxis && !opt.yAxis) delete base.grid;
-    item.chart.setOption(merge(base, opt), { notMerge: true });
+    item.chart.setOption(merge(base, opt), { notMerge: !update });
     const label = typeof item.aria === 'function' ? item.aria() : item.aria;
     if (label) item.el.setAttribute('aria-label', label);
   }
-  renderAll() { for (const it of this.items) if (it.el.isConnected) this.render(it); else this.drop(it); }
+  renderAll() { for (const it of this.items) if (it.el.isConnected) this.render(it, { update: true }); else this.drop(it); }
   drop(it) { this.ro.unobserve(it.el); it.chart.dispose(); this.items.delete(it); }
   disposeWithin(root) { for (const it of [...this.items]) if (root.contains(it.el) || !it.el.isConnected) this.drop(it); }
 }

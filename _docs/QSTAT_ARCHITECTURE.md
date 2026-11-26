@@ -196,4 +196,4 @@ q-stat/                        (локальный Git; исторические
 ### 11.5 Запуск и тесты
 - `start-report.cmd` → http://127.0.0.1:8848/reports/coronavirus/index.html
 - `.venv\Scripts\python -m src.coronavirus.build` — пересборка данных
-- `.venv\Scripts\python -m pytest` — 50 тестов (unit + Playwright), около 40 с
+- `.venv\Scripts\python -m pytest` — 51 тест (unit + Playwright), около 40 с

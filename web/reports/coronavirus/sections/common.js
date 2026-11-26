@@ -30,7 +30,8 @@ export function annotationLines(ctx, tk, selected) {
     lineStyle: { color: tk.axis, type: 'dashed' },
   }));
   if (selected != null) data.push({ xAxis: model.meta.weeks[selected], label: { show: false }, lineStyle: { color: tk.accent, width: 2, type: 'solid' } });
-  return { symbol: 'none', silent: true, data };
+  // dates of the annotations never change → no enter/update animation (they must not "run" during play)
+  return { symbol: 'none', silent: true, animation: false, data };
 }
 
 export function filteredUnits(ctx, { rankOnly = true } = {}) {
