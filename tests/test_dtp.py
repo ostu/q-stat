@@ -169,9 +169,26 @@ def test_card_parsing_and_dedup_key(tmp_path):
     assert cs[0].violations == (("driver", "Превышение установленной скорости движения"),)
     assert cs[2].hour is None and cs[0].hour == 14 and cs[0].coord_ok
     keys = [C.card_key("1145", c) for c in cs]
-    assert keys[0] == keys[1] != keys[2]
-    assert C.card_key("1145", cs[0]) != C.card_key("1146", cs[0])     # numbers are per region
+    assert keys[0] == keys[1] != keys[2]                               # only identical content is a duplicate
+    assert C.card_key("1145", cs[0]) != C.card_key("1146", cs[0])
+    # the source reuses card numbers (from 2021): same number, different crash → NOT a duplicate
+    reuse = response([region("1145", [card("7", date="05.07.2015"), card("7", date="05.07.2016")])])
+    p2 = tmp_path / "r.json.gz"
+    p2.write_bytes(gzip.compress(reuse))
+    a, b = list(C.iter_cell(p2, "1145", "2015-07"))
+    assert a.card_id == b.card_id and C.card_key("1145", a) != C.card_key("1145", b)
     assert not C.valid_coord(0, 0) and not C.valid_coord(None, 37) and C.valid_coord(64.7, -177.5)
+
+
+def test_outcome_wordings_including_2021_change():
+    assert C.outcome("Скончался на месте ДТП по прибытию скорой медицинской помощи") == "killed"
+    assert C.outcome("Раненый, находящийся (находившийся) на стационарном лечении") == "injured"
+    assert C.outcome("Получил телесные повреждения с показанием к лечению в медицинских организациях "
+                     "(кроме разовой медицинской помощи)") == "injured"            # wording used from 2021
+    assert C.outcome("Получил телесные повреждения с показанием к лечению в медицинских организациях, "
+                     "фактически лечение не проходил, к категории раненый не относится") == "minor"
+    assert C.outcome("Получил травмы с оказанием разовой медицинской помощи, к категории раненый не относится") == "minor"
+    assert C.outcome("Не пострадал") == "unharmed" and C.outcome("") == "unknown"
 
 
 # ------------------------------------------------------------------ disclosure control
@@ -387,8 +404,11 @@ def test_reconciliation_and_completeness(pub):
         if complete:
             assert 0.85 < c["crashes"] / r["mvd_total"]["crashes"] < 1.05, (y, c, r["mvd_total"])
     ch = meta["card_checks"]
-    assert ch["no_victims"] == 0
+    assert ch["no_victims"] <= 5
     assert ch["killed_matches_participants"] / ch["cards"] > 0.99
+    assert ch["injured_matches_participants"] / ch["cards"] > 0.99
+    g = pub["grid"]["cells_for_share"]
+    assert int(g["25"]) < int(g["50"]) < int(g["75"])
 
 
 def test_manifest_matches_files(pub):

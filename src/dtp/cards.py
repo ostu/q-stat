@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import gzip
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,9 +50,14 @@ def role(s: str) -> str:
 
 
 def outcome(s: str) -> str:
+    """Participant outcome. From 2021 the cards use a new wording for the injured: «Получил телесные повреждения
+    с показанием к лечению в медицинских организациях (кроме разовой медицинской помощи)»; wordings that
+    explicitly say «к категории раненый не относится» are not injured (checked against card totals `ran`)."""
     if s.startswith("Скончался"):
         return "killed"
-    if s.startswith("Раненый"):
+    if "не относится" in s:
+        return "minor"
+    if s.startswith("Раненый") or s.startswith("Получил телесные повреждения с показанием к лечению"):
         return "injured"
     if s.startswith("Не пострадал"):
         return "unharmed"
@@ -97,11 +103,17 @@ class Card:
     roles: tuple         # ((role, outcome), ...)
     violations: tuple    # ((role, violation), ...) excluding «Нет нарушений»
     month_mismatch: bool
+    content_sha: str     # SHA-256 of the card's canonical JSON (dedup key; never published)
 
 
 def card_key(gibdd: str, c: "Card"):
-    """Deduplication key: region code + card number; without a number — a full fingerprint of the crash."""
-    return (gibdd, c.card_id) if c.card_id else (gibdd, c.date, c.hour, c.lat, c.lon, c.ctype, c.n_participants)
+    """Deduplication key: region code + SHA-256 of the full card content.
+
+    Card numbers are NOT a key: from 2021 the source reuses numbers within a region (≈ 153 thousand repeats,
+    mostly 12 and 24 months apart, all with different content), and 52 % of cards have no number at all;
+    fingerprints of date/time/place/type also collide for different crashes. Only byte-identical cards are
+    duplicates (see _diagnostics/dtp/check_duplicates.json: 0 in the 2015–2025 download)."""
+    return (gibdd, c.content_sha)
 
 
 def iter_cell(path: Path, gibdd: str, ym: str):
@@ -142,4 +154,5 @@ def iter_cell(path: Path, gibdd: str, ym: str):
             weather=tuple(sorted({WEATHER.get(w, "other") for w in (u.get("spog") or [])})) or ("unknown",),
             deficiencies=nd, roles=roles, violations=viol,
             month_mismatch=f"{date.year:04d}-{date.month:02d}" != ym,
+            content_sha=hashlib.sha256(json.dumps(c, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest(),
         )

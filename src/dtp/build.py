@@ -309,9 +309,14 @@ def build(log=print):
     acc = 0
     for idx, n in enumerate(counts, 1):
         acc += n
-        if idx in (1, 10, 50, 100) or idx % max(1, len(counts) // 50) == 0 or idx == len(counts):
+        if idx in (1, 10, 50, 100) or idx % max(1, len(counts) // 200) == 0 or idx == len(counts):
             conc.append([idx, round(idx / len(counts), 5), round(acc / tot, 5)])
-    area_share = {f"{p}": next(x[0] for x in conc if x[2] >= p / 100) for p in (25, 50, 75)}
+    # exact number of (largest) cells holding 25 / 50 / 75 % of crashes — from the full ranking, not the sampled curve
+    area_share, acc, targets, tot_n = {}, 0, [25, 50, 75], sum(counts)
+    for idx, n in enumerate(counts, 1):
+        acc += n
+        while targets and acc >= targets[0] / 100 * tot_n:
+            area_share[str(targets.pop(0))] = idx
 
     # ------------------------------------------------------------ geo: Natural Earth units (comparable set)
     ne = json.loads(Path(recs["ne_admin1_10m"]["path"]).read_text(encoding="utf-8"))

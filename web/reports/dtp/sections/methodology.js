@@ -118,7 +118,7 @@ export function render(main, ctx) {
   const supTot = Object.values(meta.suppression || {}).reduce((a, s) => [a[0] + s.primary, a[1] + s.secondary], [0, 0]);
   const gs = meta.grid_stats || {};
   grid.append(
-    card({ title: i18n.t('me_checks_title'), source: src(ctx, 'cards', '2015–2025'), body: checks, cls: 'qs-col-6', note: i18n.t('me_checks_note'), testid: 'me-10' }),
+    card({ title: i18n.t('me_checks_title'), source: src(ctx, 'cards', '2015–2025'), body: checks, cls: 'qs-col-6', note: i18n.t('me_checks_note') + ' ' + i18n.t('chk_injured_note'), testid: 'me-10' }),
     card({ title: i18n.t('me_priv_title'), cls: 'qs-col-6', testid: 'me-11',
       body: h('div', { class: 'qs-prose', html: i18n.t('me_priv_html', { k: meta.privacy.k, km: meta.privacy.grid_km, p: i18n.num(supTot[0]), s: i18n.num(supTot[1]),
         cells: i18n.num(gs.cells_total), shown: i18n.num(gs.cells_shown_period), fatal: i18n.num(gs.cells_shown_fatal), yearly: i18n.num(gs.cells_with_yearly_values),
