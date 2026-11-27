@@ -1,0 +1,422 @@
+{
+ "export": {
+  "started": "2026-11-27T05:24:39+00:00",
+  "finished_at": "2026-11-27T05:29:00+00:00",
+  "pages": 190,
+  "raw_lines": 18915,
+  "unique_photo_ids": 18915,
+  "duplicates": 0,
+  "checks": {
+   "finished": true,
+   "state_matches_raw": true,
+   "csv_matches_unique": true,
+   "no_image_urls": true
+  }
+ },
+ "n_unique": 18915,
+ "status": {
+  "PUBLISHED": 9123,
+  "REJECTED_UNKNOWN": 9792
+ },
+ "transfer_status": {
+  "(empty)": 18915
+ },
+ "share_link_present": 18915,
+ "views": {
+  "total": 74475717,
+  "with_value": 18915,
+  "mean": 3937.4,
+  "median": 417,
+  "p90": 6018,
+  "p99": 56832,
+  "max": 1186562,
+  "zero": 0,
+  "buckets": [
+   {
+    "from": 0,
+    "to_excl": 1,
+    "panoramas": 0
+   },
+   {
+    "from": 1,
+    "to_excl": 10,
+    "panoramas": 4155
+   },
+   {
+    "from": 10,
+    "to_excl": 100,
+    "panoramas": 2587
+   },
+   {
+    "from": 100,
+    "to_excl": 1000,
+    "panoramas": 5576
+   },
+   {
+    "from": 1000,
+    "to_excl": 10000,
+    "panoramas": 5395
+   },
+   {
+    "from": 10000,
+    "to_excl": 100000,
+    "panoramas": 1099
+   },
+   {
+    "from": 100000,
+    "to_excl": 1000000,
+    "panoramas": 100
+   },
+   {
+    "from": 1000000,
+    "to_excl": null,
+    "panoramas": 3
+   }
+  ],
+  "published_total": 38478008,
+  "published_n": 9123
+ },
+ "pareto": {
+  "50%": {
+   "panoramas": 282,
+   "share_of_panoramas": 0.0149
+  },
+  "80%": {
+   "panoramas": 1804,
+   "share_of_panoramas": 0.0954
+  },
+  "90%": {
+   "panoramas": 3673,
+   "share_of_panoramas": 0.1942
+  },
+  "top_1%_share_of_views": 0.4405,
+  "top_10%_share_of_views": 0.8073,
+  "gini": 0.8762
+ },
+ "completeness": {
+  "coordinates": 18915,
+  "capture_time": 18915,
+  "upload_time": 18915,
+  "places": 13334,
+  "capture_and_upload": 18915
+ },
+ "time": {
+  "capture_first_month": "2013-03",
+  "capture_last_month": "2024-09",
+  "upload_first_month": "2013-03",
+  "upload_last_month": "2025-01",
+  "by_upload_year": {
+   "2013": 278,
+   "2014": 337,
+   "2015": 1,
+   "2016": 27,
+   "2017": 84,
+   "2018": 1329,
+   "2019": 9868,
+   "2020": 2670,
+   "2021": 37,
+   "2022": 4279,
+   "2023": 3,
+   "2025": 2
+  },
+  "by_capture_year": {
+   "2013": 281,
+   "2014": 334,
+   "2015": 1,
+   "2016": 27,
+   "2017": 84,
+   "2018": 1329,
+   "2019": 9868,
+   "2020": 2670,
+   "2021": 37,
+   "2022": 4280,
+   "2023": 3,
+   "2024": 1
+  },
+  "views_by_upload_year": {
+   "2013": 8388681,
+   "2014": 9112082,
+   "2015": 50694,
+   "2016": 288749,
+   "2017": 505779,
+   "2018": 14284977,
+   "2019": 30300926,
+   "2020": 8295339,
+   "2021": 86215,
+   "2022": 3119153,
+   "2023": 41450,
+   "2025": 1672
+  },
+  "median_views_by_upload_year": {
+   "2013": 12942.5,
+   "2014": 14978,
+   "2015": 50694,
+   "2016": 7538,
+   "2017": 2750.5,
+   "2018": 2312,
+   "2019": 393.0,
+   "2020": 271.5,
+   "2021": 1582,
+   "2022": 197,
+   "2023": 11473,
+   "2025": 836.0
+  }
+ },
+ "lag_days": {
+  "n": 18915,
+  "negative": 0,
+  "median": 1.7,
+  "p10": 0.4,
+  "p90": 7.6,
+  "buckets": {
+   "<1 day": 5909,
+   "1-7": 10399,
+   "7-30": 2569,
+   "30-365": 37,
+   ">=365": 1,
+   "negative": 0
+  }
+ },
+ "age_normalised": {
+  "median_age_years": 7.2,
+  "median_views_per_year_since_upload": 65.2
+ },
+ "geography": {
+  "method": {
+   "nearest": 3395,
+   "inside": 15519,
+   "unassigned": 1
+  },
+  "countries": {
+   "Россия": 4126,
+   "Турция": 3288,
+   "Италия": 1967,
+   "Франция": 1781,
+   "Германия": 1387,
+   "Дания": 1142,
+   "Малайзия": 928,
+   "Индонезия": 797,
+   "Сингапур": 750,
+   "Швеция": 667,
+   "Республика Корея": 626,
+   "Вьетнам": 623,
+   "Нидерланды": 496,
+   "Китайская Народная Республика": 155,
+   "Таиланд": 133,
+   "Гонконг": 48,
+   "(other, groups < 3)": 1
+  },
+  "n_countries": 16,
+  "unassigned": 1,
+  "admin1_groups": 40,
+  "admin1_top": {
+   "Италия / Рим": 1967,
+   "Турция / Стамбул": 1903,
+   "Россия / Москва": 1521,
+   "Германия / Берлин": 1387,
+   "Турция / Анталья": 1385,
+   "Франция / Париж": 1325,
+   "Россия / Приморский край": 1321,
+   "Дания / Ховедстаден": 1142,
+   "Россия / Санкт-Петербург": 994,
+   "Малайзия / Куала-Лумпур": 906,
+   "Индонезия / Бали": 797,
+   "Швеция / Стокгольм": 667,
+   "Вьетнам / Кьензянг": 623,
+   "Сингапур / Центральный регион (Сингапур)": 524,
+   "Нидерланды / Северная Голландия": 496,
+   "Республика Корея / Сеул": 493,
+   "Франция / Сена и Марна": 238,
+   "Франция / Валь-де-Марн": 218,
+   "Россия / Татарстан": 199,
+   "Сингапур / Юго-Западный регион": 170,
+   "Китайская Народная Республика / Хэйлунцзян": 139,
+   "Республика Корея / Кёнгидо": 103,
+   "Таиланд / Пхукет": 98,
+   "Россия / Красноярский край": 45,
+   "Россия / Московская область": 38,
+   "Сингапур / Северо-Западный регион": 31,
+   "Республика Корея / Инчхон": 30,
+   "Сингапур / Юго-Восточный регион": 25,
+   "Малайзия / Селангор": 22,
+   "Таиланд / Краби": 18,
+   "Таиланд / Пхангнга": 17,
+   "Гонконг / Яучимво́н": 16,
+   "Китайская Народная Республика / Шанхай": 16,
+   "Гонконг / район Айлендс": 10,
+   "Россия / Иркутская область": 8,
+   "Гонконг / Ваньчай": 7,
+   "Гонконг / Чхюньвань": 6,
+   "Гонконг / Центральный и западный": 4,
+   "Гонконг / Южный район": 4,
+   "(other, groups < 3)": 1
+  },
+  "bbox_whole_degrees": [
+   2,
+   -9,
+   134,
+   60
+  ]
+ },
+ "grid_1km": {
+  "cells": 522,
+  "cells_by_size(10=10+)": {
+   "1": 53,
+   "2": 48,
+   "3": 30,
+   "4": 20,
+   "5": 17,
+   "6": 15,
+   "7": 15,
+   "8": 12,
+   "9": 11,
+   "10": 301
+  },
+  "panoramas_in_cells_lt3": 149
+ },
+ "reidentification": {
+  "unique_in_admin1_upload_month": 9,
+  "unique_in_admin1_capture_day": 30,
+  "groups_admin1_capture_day": 216,
+  "unique_in_1km_cell_capture_day": 101,
+  "groups_1km_cell_capture_day": 696
+ },
+ "history_comparison": {
+  "panoramas": {
+   "counter_last": 19200,
+   "counter_date": "2022-12-14",
+   "counter_rounded_to": 100,
+   "catalogue_uploaded_by_counter_date": 18910,
+   "catalogue_now": 18915,
+   "difference_counter_minus_catalogue": 290
+  },
+  "panorama_views": {
+   "counter_last": 67800000,
+   "counter_date": "2022-12-14",
+   "counter_rounded_to": 100000,
+   "catalogue_sum_now": 74475717,
+   "difference": 6675717,
+   "avg_per_day_since_counter_if_same_scope": 4623.1
+  },
+  "photos_views": {
+   "counter_last": 84532337,
+   "counter_date": "2023-12-12"
+  },
+  "maps_impact": {
+   "all_time_media_views": 94552850,
+   "date": "2026-11-27",
+   "minus_catalogue_panorama_views": 20077133,
+   "compare": {
+    "media_views": 94552850,
+    "media_views_date": "2026-11-27",
+    "photos_views_last": 84532337,
+    "photos_views_date": "2023-12-12",
+    "days_between": 1081,
+    "diff_vs_photos_views": 10020513,
+    "avg_per_day_if_same_scope": 9269.7,
+    "last_7_days_per_day": 3114.3,
+    "panorama_views_last": 67800000,
+    "panorama_views_date": "2022-12-14",
+    "media_views_below_photos_plus_panoramas": true
+   }
+  },
+  "series_vs_catalogue": [
+   {
+    "id": "S01",
+    "bracket_days": 261,
+    "counter_added": 278,
+    "catalogue_uploads_in_bracket": 277
+   },
+   {
+    "id": "S02",
+    "bracket_days": 1,
+    "counter_added": 135,
+    "catalogue_uploads_in_bracket": 0
+   },
+   {
+    "id": "S03",
+    "bracket_days": 19,
+    "counter_added": 784,
+    "catalogue_uploads_in_bracket": 677
+   },
+   {
+    "id": "S04",
+    "bracket_days": 1,
+    "counter_added": 468,
+    "catalogue_uploads_in_bracket": 0
+   },
+   {
+    "id": "S05",
+    "bracket_days": 1,
+    "counter_added": 632,
+    "catalogue_uploads_in_bracket": 433
+   },
+   {
+    "id": "S06",
+    "bracket_days": 2,
+    "counter_added": 147,
+    "catalogue_uploads_in_bracket": 0
+   },
+   {
+    "id": "S07",
+    "bracket_days": 1,
+    "counter_added": 182,
+    "catalogue_uploads_in_bracket": 0
+   },
+   {
+    "id": "S08",
+    "bracket_days": 31,
+    "counter_added": 8400,
+    "catalogue_uploads_in_bracket": 8196
+   },
+   {
+    "id": "S09",
+    "bracket_days": 5,
+    "counter_added": 2112,
+    "catalogue_uploads_in_bracket": 2098
+   },
+   {
+    "id": "S10",
+    "bracket_days": 72,
+    "counter_added": 2276,
+    "catalogue_uploads_in_bracket": 1233
+   },
+   {
+    "id": "S11",
+    "bracket_days": 16,
+    "counter_added": 1000,
+    "catalogue_uploads_in_bracket": 994
+   }
+  ],
+  "yearly_counter_vs_catalogue": {
+   "2014": {
+    "counter_change": 337,
+    "catalogue_uploads": 337
+   },
+   "2017": {
+    "counter_change": 79,
+    "catalogue_uploads": 84
+   },
+   "2018": {
+    "counter_change": 1334,
+    "catalogue_uploads": 1329
+   },
+   "2019": {
+    "counter_change": 9181,
+    "catalogue_uploads": 9868
+   },
+   "2020": {
+    "counter_change": 3183,
+    "catalogue_uploads": 2670
+   },
+   "2021": {
+    "counter_change": 0,
+    "catalogue_uploads": 37
+   },
+   "2022": {
+    "counter_change": 4780,
+    "catalogue_uploads": 4279
+   }
+  }
+ }
+}

@@ -251,6 +251,83 @@ def test_export_refreshes_on_401(tmp_path):
 
 def test_export_outputs_are_outside_git():
     import subprocess
-    for p in ("data/raw/panoramas/catalog/photos.jsonl", "data/private/panoramas/token.json", "src/panoramas/client_secret.json"):
+    for p in ("data/raw/panoramas/catalog/photos.jsonl", "data/raw/panoramas/catalog/manifest.json", "data/raw/panoramas/catalog_trial/photos.jsonl",
+              "data/private/panoramas/token.json", "data/private/panoramas/auth_url.txt", "src/panoramas/client_secret.json",
+              "data/credentials/google_oauth_client.json", "src/panoramas/google_oauth_client.json", "tools/credentials/x.json"):
         r = subprocess.run(["git", "check-ignore", "-q", p], cwd=ROOT)
         assert r.returncode == 0, p
+
+
+def test_export_trial_page_limit_field_report_and_manifest(tmp_path):
+    def http(url, token):
+        import urllib.parse as up
+        q = dict(up.parse_qsl(up.urlparse(url).query))
+        n = int(q["pageSize"])
+        tok = q.get("pageToken", "")
+        return 200, json.dumps({"photos": [_photo(i) for i in range(n)] + ([_photo(0)] if tok == "x" else []),
+                                "nextPageToken": "" if tok == "x" else "x"}).encode()
+    st = E.export(lambda: "AT", None, out_dir=tmp_path, http=http, sleep=lambda s: None, page_size=3, max_pages=1)
+    assert st["pages"] == 1 and st["photos"] == 3 and not st["finished"]          # trial stops after one page
+    rep = E.field_report(E.read_raw(tmp_path))
+    assert rep["records"] == 3 and rep["present"]["photoId"] == 3 and rep["present"]["pose.heading"] == 3
+    assert "Place" not in json.dumps(rep) and "43.1" not in json.dumps(rep)       # counts only, never values
+    E.export(lambda: "AT", None, out_dir=tmp_path, http=http, sleep=lambda s: None, page_size=3)
+    m = E.write_manifest(tmp_path, E.to_csv(tmp_path))
+    assert m["raw_lines"] == 7 and m["unique_photo_ids"] == 3 and m["duplicates"] == 4 and m["csv_rows"] == 3
+    assert all(m["checks"].values()) and len(m["sha256"]) == 2
+
+
+def test_export_finds_owner_client_file_location():
+    assert E.CLIENT_CANDIDATES[0] == ROOT / "data" / "credentials" / "google_oauth_client.json"
+    with pytest.raises(E.Stop, match="not found"):
+        E.find_client(ROOT / "data" / "no-such-client.json")
+
+
+def test_impact_source_is_separate_and_dated():
+    from src.panoramas import impact as I
+    obs = I.load()
+    mv = {o.metric: o for o in obs}
+    assert mv["all_time_media_views"].value == 94552850 and mv["all_time_media_views"].date == "2026-11-27"
+    assert mv["media_views_last_7_days"].approx and mv["local_guide_level"].value == 9 and mv["local_guide_points"].value == 80965
+    assert all(o.origin == "owner_screenshot_google_maps_impact" for o in obs)
+    s = H.load()                                         # the historical series is untouched: no 2024-2026 observations
+    assert max(o.date for ser in s.values() for o in ser.obs).isoformat() == "2023-12-12"
+    c = I.compare_with_history(obs, ("2023-12-12", 84532337), ("2022-12-14", 67800000))
+    assert c["days_between"] == 1081 and c["diff_vs_photos_views"] == 94552850 - 84532337
+    assert c["media_views_below_photos_plus_panoramas"]
+
+
+def test_catalog_metrics_pareto_buckets_suppression(tmp_path):
+    from collections import Counter
+    from src.panoramas import catalog as C
+    p = C.pareto([50, 30, 10, 5, 5])
+    assert p["50%"]["panoramas"] == 1 and p["80%"]["panoramas"] == 2 and p["90%"]["panoramas"] == 3
+    assert p["top_10%_share_of_views"] == 0.5 and 0 < p["gini"] < 1
+    assert C.pareto([1, 1, 1, 1])["gini"] == 0
+    b = {x["from"]: x["panoramas"] for x in C.buckets([0, 0, 5, 50, 5000, 2_000_000])}
+    assert b[0] == 2 and b[1] == 1 and b[10] == 1 and b[1000] == 1 and b[1_000_000] == 1
+    s = C.suppress(Counter({"A": 10, "B": 3, "C": 2, "D": 1}))
+    assert s == {"A": 10, "B": 3, "(other, groups < 3)": 3}
+
+
+def test_catalog_offline_point_in_polygon(tmp_path):
+    from src.panoramas import catalog as C
+    gj = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"k": "SQ"}, "geometry": {"type": "Polygon", "coordinates": [
+            [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]]}}]}
+    f = tmp_path / "g.json"
+    f.write_text(json.dumps(gj), encoding="utf-8")
+    ix = C.PolyIndex(f, lambda pr: pr["k"])
+    assert ix.find(1.5, 1.5) == "SQ" and ix.find(5, 5) is None and ix.find(11, 1) is None
+
+
+def test_catalog_profile_publishes_no_identifiers(tmp_path):
+    import datetime as dt
+    from src.panoramas import catalog as C
+    rows = [{"id": f"ID{i}", "capture": dt.datetime(2019, 8, 1, tzinfo=dt.timezone.utc), "upload": dt.datetime(2019, 8, 20, tzinfo=dt.timezone.utc),
+             "lat": 43.1 + i / 1000, "lon": 131.9, "views": 10 * i, "share": True, "status": "PUBLISHED", "transfer": "", "places": [],
+             "export_date": "2026-11-27", "country": "Россия", "admin1": "Приморский край"} for i in range(1, 6)]
+    prof = C.profile(rows)
+    assert prof["n_unique"] == 5 and prof["views"]["total"] == 150 and prof["lag_days"]["median"] == 19
+    txt = json.dumps(prof, default=str)
+    assert "ID1" not in txt and "43.10" not in txt and "2019-08-01" not in txt and "131.9" not in txt

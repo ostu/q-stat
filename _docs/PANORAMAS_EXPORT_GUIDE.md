@@ -1,6 +1,6 @@
 # Panoramas — как выгрузить каталог метаданных своих панорам (подготовка Stage 10b)
 
-Обновлено: 2026-11-27. Документ для владельца. Q-Stat не авторизуется от вашего имени, не получает пароли, токены и файл OAuth-клиента и не скачивает изображения.
+Обновлено: 2026-11-27 (выгрузка выполнена — PANORAMAS_CATALOG_AUDIT §1). Документ для владельца. Q-Stat не авторизуется от вашего имени, не получает пароли, токены и файл OAuth-клиента и не скачивает изображения.
 
 ## 1. Сравнение официальных способов
 
@@ -41,11 +41,12 @@
 
    Проверка приложения Google не нужна: им пользуетесь только вы. При входе появится предупреждение «приложение не проверено» — это ваше приложение, нажмите «Продолжить».
 4. **OAuth-клиент.** APIs & Services → Credentials → Create credentials → OAuth client ID → тип **Desktop app** → Create → Download JSON.
-   - Сохраните файл как `C:\dev\q-stat\data\private\panoramas\client_secret.json`. Папка `data/` и любые `client_secret*.json` исключены из Git.
+   - Сохраните файл как `C:\dev\q-stat\data\credentials\google_oauth_client.json` (так сделано 27.11.2026; поддерживается и `data\private\panoramas\client_secret.json`). Папка `data/`, любые `credentials/`, `client_secret*.json` и `google_oauth_client*.json` исключены из Git.
    - Никому не пересылайте этот файл, в том числе в чат с ассистентом.
 5. **Выгрузка.** В каталоге проекта:
    ```powershell
-   .venv\Scripts\python -X utf8 -m src.panoramas.export_catalog --client-secret data\private\panoramas\client_secret.json
+   .venv\Scripts\python -X utf8 -m src.panoramas.export_catalog --trial 5 --save-token   # проба: 5 записей, отчёт о полях
+   .venv\Scripts\python -X utf8 -m src.panoramas.export_catalog --save-token             # полная выгрузка
    ```
    Откроется браузер: войдите своей учётной записью и разрешите доступ «просмотр и управление панорамами Street View». Скрипт только читает список и ничего не изменяет. Дальше скрипт сам постранично запрашивает `photos.list?view=BASIC&pageSize=100` с паузой 0,5 с.
 6. **Если выгрузка прервалась** (сеть, ошибка 5xx, закрыли окно) — выполните ту же команду ещё раз: продолжение начнётся со страницы из `data\raw\panoramas\catalog\state.json`.
@@ -80,7 +81,7 @@
 
 ## 4. Безопасность
 
-- В Git не попадают `client_secret*.json`, `token.json` и всё содержимое `data/` (правила `.gitignore` проверяются тестом `test_export_outputs_are_outside_git`).
+- В Git не попадают `client_secret*.json`, `google_oauth_client*.json`, каталоги `credentials/`, `token.json`, `auth_url.txt` и всё содержимое `data/` (правила `.gitignore` проверяются тестом `test_export_outputs_are_outside_git`).
 - Скрипт никогда не печатает токены, использует только чтение (`photos.list`), не запрашивает ссылки на изображения и удаляет из ответов `downloadUrl` и `thumbnailUrl`.
 - При ответе HTTP 403 (API не включён, нет доступа) выгрузка останавливается и ничего не обходит.
 

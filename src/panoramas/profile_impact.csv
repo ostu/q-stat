@@ -1,0 +1,5 @@
+date,metric,value,approx,unit,origin,note
+2026-11-27,all_time_media_views,94552850,false,views,owner_screenshot_google_maps_impact,"Google Maps → Contribute → Impact, «All-time media views»; reported by the owner, confirmed by a screenshot (not stored in Git)"
+2026-11-27,media_views_last_7_days,21800,true,views,owner_screenshot_google_maps_impact,"approximate value shown by Google («~21.8K»); a 7-day window ending on the screenshot date"
+2026-11-27,local_guide_level,9,false,level,owner_screenshot_google_maps_impact,"Local Guides level"
+2026-11-27,local_guide_points,80965,false,points,owner_screenshot_google_maps_impact,"Local Guides points"

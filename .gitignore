@@ -53,3 +53,6 @@ debug.log
 # OAuth client files and tokens must never be tracked, wherever they are placed (Panoramas Stage 10b export)
 client_secret*.json
 **/token.json
+google_oauth_client*.json
+**/credentials/
+**/auth_url.txt
