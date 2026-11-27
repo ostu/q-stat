@@ -1,0 +1,1090 @@
+{
+ "containers": {
+  "WasteRussia.pbit": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 623,
+    "DataModelSchema": 253814,
+    "DiagramLayout": 3028,
+    "Report/Layout": 164084,
+    "Settings": 282,
+    "Metadata": 234,
+    "Report/LinguisticSchema": 1852,
+    "Report/StaticResources/SharedResources/BaseThemes/CY18SU07.json": 1126,
+    "SecurityBindings": 358
+   },
+   "zip_timestamp_max": "2026-11-26 05:36",
+   "version": "1.28",
+   "custom_visuals": [],
+   "has_datamodel_cache": false
+  },
+  "WasteRussia.pbix": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 635,
+    "DataMashup": 76598,
+    "DiagramLayout": 3028,
+    "Report/Layout": 161968,
+    "Settings": 15,
+    "Metadata": 1467,
+    "Report/LinguisticSchema": 1852,
+    "Report/StaticResources/SharedResources/BaseThemes/CY18SU07.json": 1126,
+    "SecurityBindings": 326,
+    "DataModel": 2127209
+   },
+   "zip_timestamp_max": "2019-09-29 12:37",
+   "version": "1.17",
+   "custom_visuals": [],
+   "has_datamodel_cache": true
+  }
+ },
+ "model": {
+  "culture": "en-US",
+  "tables": [
+   {
+    "name": "Category",
+    "source_kind": "m",
+    "columns": [
+     "CodeFKKO",
+     "WasteName",
+     "OriginWaste",
+     "TechnologicalProcess",
+     "CompositionWaste",
+     "CompositionMin",
+     "CompositionMax",
+     "StateOfAggregation",
+     "HazardClass",
+     "Note"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\Category.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Duplicates",
+     "Filtered Rows",
+     "Replaced Value1",
+     "Replaced Value4",
+     "Replaced Value3",
+     "Replaced Value5",
+     "Replaced Value6",
+     "Replaced Value",
+     "Replaced Value2",
+     "Changed Type1"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"D:\\Power BI\\Q-stat\\wasteRussia\\Category.csv\"),[Delimiter=\",\", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"CodeFKKO\", Int64.Type}, {\"WasteName\", type text}, {\"OriginWaste\", type text}, {\"TechnologicalProcess\", type text}, {\"CompositionWaste\", type text}, {\"CompositionMin\", type text}, {\"CompositionMax\", type text}, {\"StateOfAggregation\", type text}, {\"HazardClass\", type text}, {\"Note\", type text}}),\n    #\"Removed Duplicates\" = Table.Distinct(#\"Changed Type\", {\"CodeFKKO\"}),\n    #\"Filtered Rows\" = Table.SelectRows(#\"Removed Duplicates\", each [CodeFKKO] <> null),\n    #\"Replaced Value1\" = Table.ReplaceValue(#\"Filtered Rows\",\"І\",\"I\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value4\" = Table.ReplaceValue(#\"Replaced Value1\",\"IV\",\"4\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value3\" = Table.ReplaceValue(#\"Replaced Value4\",\"V\",\"5\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value5\" = Table.ReplaceValue(#\"Replaced Value3\",\"III\",\"3\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value6\" = Table.ReplaceValue(#\"Replaced Value5\",\"II\",\"2\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Replaced Value6\",\"I\",\"1\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value2\" = Table.ReplaceValue(#\"Replaced Value\",\"\",\"5\",Replacer.ReplaceValue,{\"HazardClass\"}),\n    #\"Changed Type1\" = Table.TransformColumnTypes(#\"Replaced Value2\",{{\"HazardClass\", Int64.Type}})\nin\n    #\"Changed Type1\""
+   },
+   {
+    "name": "data",
+    "source_kind": "m",
+    "columns": [
+     "NumLocality",
+     "FKKO",
+     "StatDate",
+     "Weight",
+     "Volume",
+     "pop"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\data.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"D:\\Power BI\\Q-stat\\wasteRussia\\data.csv\"),[Delimiter=\",\", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"NumLocality\", Int64.Type}, {\"FKKO\", Int64.Type}, {\"StatDate\", type date}, {\"Weight\", type number}, {\"Volume\", type number}, {\"pop\", Int64.Type}})\nin\n    #\"Changed Type\""
+   },
+   {
+    "name": "facilities",
+    "source_kind": "m",
+    "columns": [
+     "Num",
+     "FactoryName",
+     "FactoryLoc",
+     "Latitude",
+     "Longitude"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\facilities.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Columns"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"D:\\Power BI\\Q-stat\\wasteRussia\\facilities.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Num\", Int64.Type}, {\"FactoryName\", type text}, {\"FactoryLoc\", type text}, {\"Type\", type text}, {\"Металлолом\", type number}, {\"Отработанные аккумуляторы\", type number}, {\"Полимерные отходы\", type number}, {\"Резина\", type number}, {\"Стеклобой и стеклотара\", type number}, {\"Latitude\", type number}, {\"Longitude\", type number}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"Металлолом\", \"Отработанные аккумуляторы\", \"Полимерные отходы\", \"Резина\", \"Стеклобой и стеклотара\", \"Type\"})\nin\n    #\"Removed Columns\""
+   },
+   {
+    "name": "facilitiesType",
+    "source_kind": "m",
+    "columns": [
+     "Num",
+     "ServiceType"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\facilities.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Columns",
+     "Split Column by Delimiter",
+     "Changed Type1",
+     "Unpivoted Columns",
+     "Removed Columns1",
+     "Replaced Value",
+     "Filtered Rows",
+     "Renamed Columns",
+     "Capitalized Each Word"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"D:\\Power BI\\Q-stat\\wasteRussia\\facilities.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Num\", Int64.Type}, {\"FactoryName\", type text}, {\"FactoryLoc\", type text}, {\"Type\", type text}, {\"Металлолом\", type number}, {\"Отработанные аккумуляторы\", type number}, {\"Полимерные отходы\", type number}, {\"Резина\", type number}, {\"Стеклобой и стеклотара\", type number}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"Металлолом\", \"Отработанные аккумуляторы\", \"Полимерные отходы\", \"Резина\", \"Стеклобой и стеклотара\", \"FactoryName\", \"FactoryLoc\", \"Latitude\", \"Longitude\"}),\n    #\"Split Column by Delimiter\" = Table.SplitColumn(#\"Removed Columns\", \"Type\", Splitter.SplitTextByDelimiter(\";\", QuoteStyle.Csv), {\"Type.1\", \"Type.2\", \"Type.3\", \"Type.4\", \"Type.5\", \"Type.6\"}),\n    #\"Changed Type1\" = Table.TransformColumnTypes(#\"Split Column by Delimiter\",{{\"Type.1\", type text}, {\"Type.2\", type text}, {\"Type.3\", type text}, {\"Type.4\", type text}, {\"Type.5\", type text}, {\"Type.6\", type text}}),\n    #\"Unpivoted Columns\" = Table.UnpivotOtherColumns(#\"Changed Type1\", {\"Num\"}, \"Attribute\", \"Value\"),\n    #\"Removed Columns1\" = Table.RemoveColumns(#\"Unpivoted Columns\",{\"Attribute\"}),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Removed Columns1\",\" \",\"\",Replacer.ReplaceText,{\"Value\"}),\n    #\"Filtered Rows\" = Table.SelectRows(#\"Replaced Value\", each [Value] <> \"\"),\n    #\"Renamed Columns\" = Table.RenameColumns(#\"Filtered Rows\",{{\"Value\", \"ServiceType\"}}),\n    #\"Capitalized Each Word\" = Table.TransformColumns(#\"Renamed Columns\",{{\"ServiceType\", Text.Proper, type text}})\nin\n    #\"Capitalized Each Word\""
+   },
+   {
+    "name": "facilitiesPrice",
+    "source_kind": "m",
+    "columns": [
+     "Num",
+     "Recyclables",
+     "Price"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\facilities.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Columns",
+     "Unpivoted Columns",
+     "Filtered Rows",
+     "Renamed Columns"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"D:\\Power BI\\Q-stat\\wasteRussia\\facilities.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Num\", Int64.Type}, {\"FactoryName\", type text}, {\"FactoryLoc\", type text}, {\"Type\", type text}, {\"Металлолом\", type number}, {\"Отработанные аккумуляторы\", type number}, {\"Полимерные отходы\", type number}, {\"Резина\", type number}, {\"Стеклобой и стеклотара\", type number}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"FactoryName\", \"FactoryLoc\", \"Type\", \"Latitude\", \"Longitude\"}),\n    #\"Unpivoted Columns\" = Table.UnpivotOtherColumns(#\"Removed Columns\", {\"Num\"}, \"Attribute\", \"Value\"),\n    #\"Filtered Rows\" = Table.SelectRows(#\"Unpivoted Columns\", each [Value] <> 0),\n    #\"Renamed Columns\" = Table.RenameColumns(#\"Filtered Rows\",{{\"Value\", \"Price\"}, {\"Attribute\", \"Recyclables\"}})\nin\n    #\"Renamed Columns\""
+   },
+   {
+    "name": "region_code",
+    "source_kind": "m",
+    "columns": [
+     "Region",
+     "latitude",
+     "longitude",
+     "ConstitutionCode",
+     "GIBDDCode",
+     "OKATOCode",
+     "ISOCode",
+     "PostalCode",
+     "pop2013",
+     "pop2014",
+     "pop2015",
+     "pop2016",
+     "pop2017",
+     "pop2018",
+     "cityPop2018",
+     "ruralPop2018",
+     "AreaKM2",
+     "FederalDistrict",
+     "auto2005",
+     "auto2010",
+     "auto2011",
+     "auto2012",
+     "auto2013",
+     "auto2014",
+     "auto2015",
+     "auto2016"
+    ],
+    "measures": {},
+    "files": [],
+    "steps": [
+     "Source",
+     "Data0",
+     "Removed Columns",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Web.Page(Web.Contents(\"https://docs.google.com/spreadsheets/d/e/2PACX-1vRfsB…/pubhtml\")),\n    Data0 = Source{0}[Data],\n    #\"Removed Columns\" = Table.RemoveColumns(Data0,{\"Column1\", \"Column2\"}),\n    #\"Promoted Headers\" = Table.PromoteHeaders(#\"Removed Columns\", [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"latitude\", type number}, {\"longitude\", type number}, {\"AreaKM2\", type number}, {\"ruralPop2018\", type number}, {\"cityPop2018\", type number}, {\"pop2018\", type number}, {\"pop2017\", type number}, {\"pop2016\", type number}, {\"pop2015\", type number}, {\"pop2014\", type number}, {\"pop2013\", type number}, {\"auto2016\", type number}, {\"auto2015\", type number}, {\"auto2014\", type number}, {\"auto2013\", type number}, {\"auto2012\", type number}, {\"auto2011\", type number}, {\"auto2010\", type number}, {\"auto2005\", type number}})\nin\n    #\"Changed Type\""
+   },
+   {
+    "name": "Calendar",
+    "source_kind": "m",
+    "columns": [
+     "Date",
+     "Year",
+     "QuarterOfYear",
+     "MonthOfYear",
+     "MonthDayNumber",
+     "DateInt",
+     "YearMonthNumber",
+     "MonthName",
+     "MonthInCalendar",
+     "QuarterInCalendar",
+     "DayInWeek",
+     "DayOfWeekName",
+     "WeekEnding",
+     "StartOfWeek",
+     "StartOfMonth",
+     "WeekOfYear",
+     "DayOfYear",
+     "Выходной",
+     "SequentialMonthNumber",
+     "SequentialMonthNumberReverse",
+     "SequentialWeekNumber",
+     "SequentialWeekNumberReverse",
+     "SequentialDayNumber",
+     "SequentialDayNumberReverse",
+     "DaysInMonth"
+    ],
+    "measures": {},
+    "files": [],
+    "steps": [
+     "Source",
+     "Duplicated Column",
+     "Calculated Days in Month",
+     "Renamed Columns"
+    ],
+    "expression": "let\n    Source = killerDateTableRu(#date(2016, 1, 1), DateToday(), \"RU-ru\", 1),\n    #\"Duplicated Column\" = Table.DuplicateColumn(Source, \"Date\", \"Date - Copy\"),\n    #\"Calculated Days in Month\" = Table.TransformColumns(#\"Duplicated Column\",{{\"Date - Copy\", Date.DaysInMonth, Int64.Type}}),\n    #\"Renamed Columns\" = Table.RenameColumns(#\"Calculated Days in Month\",{{\"Date - Copy\", \"DaysInMonth\"}})\nin\n    #\"Renamed Columns\""
+   },
+   {
+    "name": "points",
+    "source_kind": "m",
+    "columns": [
+     "City",
+     "Street",
+     "Lat",
+     "Long",
+     "Rating",
+     "Note1",
+     "Partner",
+     "Bonus",
+     "Region",
+     "Materials",
+     "Index"
+    ],
+    "measures": {},
+    "files": [],
+    "steps": [
+     "Source",
+     "Added Index"
+    ],
+    "expression": "let\n    Source = Table.Combine({vkusvill, containers, shoko}),\n    #\"Added Index\" = Table.AddIndexColumn(Source, \"Index\", 0, 1)\nin\n    #\"Added Index\""
+   },
+   {
+    "name": "points_materials",
+    "source_kind": "m",
+    "columns": [
+     "Index",
+     "Value"
+    ],
+    "measures": {},
+    "files": [],
+    "steps": [
+     "Source",
+     "Removed Other Columns",
+     "Split Column by Delimiter",
+     "Changed Type",
+     "Unpivoted Columns",
+     "Removed Columns"
+    ],
+    "expression": "let\n    Source = points,\n    #\"Removed Other Columns\" = Table.SelectColumns(Source,{\"Index\", \"Materials\"}),\n    #\"Split Column by Delimiter\" = Table.SplitColumn(#\"Removed Other Columns\", \"Materials\", Splitter.SplitTextByDelimiter(\";\", QuoteStyle.Csv), {\"Materials.1\", \"Materials.2\", \"Materials.3\", \"Materials.4\", \"Materials.5\"}),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Split Column by Delimiter\",{{\"Materials.1\", type text}, {\"Materials.2\", type text}, {\"Materials.3\", type text}, {\"Materials.4\", type text}, {\"Materials.5\", type text}}),\n    #\"Unpivoted Columns\" = Table.UnpivotOtherColumns(#\"Changed Type\", {\"Index\"}, \"Attribute\", \"Value\"),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Unpivoted Columns\",{\"Attribute\"})\nin\n    #\"Removed Columns\""
+   },
+   {
+    "name": "cities",
+    "source_kind": "m",
+    "columns": [
+     "City",
+     "Index"
+    ],
+    "measures": {},
+    "files": [],
+    "steps": [
+     "Source",
+     "Removed Other Columns",
+     "Removed Duplicates",
+     "Added Index"
+    ],
+    "expression": "let\n    Source = points,\n    #\"Removed Other Columns\" = Table.SelectColumns(Source,{\"City\"}),\n    #\"Removed Duplicates\" = Table.Distinct(#\"Removed Other Columns\"),\n    #\"Added Index\" = Table.AddIndexColumn(#\"Removed Duplicates\", \"Index\", 0, 1)\nin\n    #\"Added Index\""
+   }
+  ],
+  "shared_expressions": [
+   {
+    "name": "vkusvill",
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\vkusvill.csv"
+    ],
+    "skip_rows": [],
+    "region": [],
+    "candidates": []
+   },
+   {
+    "name": "containers",
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\containers.csv"
+    ],
+    "skip_rows": [],
+    "region": [],
+    "candidates": []
+   },
+   {
+    "name": "shoko",
+    "files": [
+     "D:\\Power BI\\Q-stat\\wasteRussia\\shoko.csv"
+    ],
+    "skip_rows": [],
+    "region": [],
+    "candidates": []
+   },
+   {
+    "name": "killerDateTableRu",
+    "files": [],
+    "skip_rows": [],
+    "region": [],
+    "candidates": []
+   },
+   {
+    "name": "DateToday",
+    "files": [],
+    "skip_rows": [],
+    "region": [],
+    "candidates": []
+   }
+  ],
+  "relationships": [
+   {
+    "from": "data.FKKO",
+    "to": "Category.CodeFKKO",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "facilitiesType.Num",
+    "to": "facilities.Num",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "facilitiesPrice.Num",
+    "to": "facilities.Num",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "data.NumLocality",
+    "to": "region_code.ConstitutionCode",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "Calendar.Date",
+    "to": "LocalDateTable_5877ff5c-64b1-47ed-a43c-1377466259bd.Date",
+    "both": false,
+    "active": true
+   },
+   {
+    "from": "Calendar.WeekEnding",
+    "to": "LocalDateTable_102ef1a6-7f2f-4946-8d02-0f07ccbd6daa.Date",
+    "both": false,
+    "active": true
+   },
+   {
+    "from": "Calendar.StartOfWeek",
+    "to": "LocalDateTable_ca58e892-d708-45a0-891a-bab97a887b8f.Date",
+    "both": false,
+    "active": true
+   },
+   {
+    "from": "Calendar.StartOfMonth",
+    "to": "LocalDateTable_248f5e58-f80f-4d7c-87ce-e1b0ac33dc9f.Date",
+    "both": false,
+    "active": true
+   },
+   {
+    "from": "data.StatDate",
+    "to": "Calendar.Date",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "points.Region",
+    "to": "region_code.Region",
+    "both": false,
+    "active": true
+   },
+   {
+    "from": "points_materials.Index",
+    "to": "points.Index",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "points.City",
+    "to": "cities.City",
+    "both": true,
+    "active": true
+   }
+  ],
+  "auto_date_tables": 4
+ },
+ "pages": [
+  {
+   "ordinal": 0,
+   "name": "Пользовательская",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "cities.City"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "cities.City"
+      }
+     ],
+     "text": "",
+     "size": [
+      213,
+      91
+     ]
+    },
+    {
+     "type": "map",
+     "title": "",
+     "roles": {
+      "Y": [
+       "points.Lat"
+      ],
+      "X": [
+       "points.Long"
+      ],
+      "Series": [
+       "points.Partner"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "points.Lat"
+      },
+      {
+       "ref": "points.Long"
+      },
+      {
+       "ref": "points.Partner"
+      }
+     ],
+     "text": "",
+     "size": [
+      1067,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "points.Partner"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "points.Partner"
+      }
+     ],
+     "text": "",
+     "size": [
+      213,
+      84
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "points_materials.Value"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "points_materials.Value"
+      }
+     ],
+     "text": "",
+     "size": [
+      213,
+      173
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 1,
+   "name": "Отходы_по_типам (ген)",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.WasteName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.WasteName"
+      }
+     ],
+     "text": "",
+     "size": [
+      287,
+      70
+     ]
+    },
+    {
+     "type": "filledMap",
+     "title": "",
+     "roles": {
+      "Tooltips": [
+       "Sum(data.Volume)",
+       "Sum(data.Weight)"
+      ],
+      "Y": [
+       "CountNonNull(region_code.latitude)"
+      ],
+      "X": [
+       "CountNonNull(region_code.longitude)"
+      ],
+      "Category": [
+       "region_code.Region"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Sum(data.Volume)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "CountNonNull(region_code.latitude)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "CountNonNull(region_code.longitude)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "region_code.Region"
+      }
+     ],
+     "text": "",
+     "size": [
+      981,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.HazardClass"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.HazardClass"
+      }
+     ],
+     "text": "",
+     "size": [
+      287,
+      80
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Calendar.MonthInCalendar"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Calendar.MonthInCalendar"
+      }
+     ],
+     "text": "",
+     "size": [
+      287,
+      75
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 2,
+   "name": "Отходы_таблица",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "region_code.Region"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "region_code.Region"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      72
+     ]
+    },
+    {
+     "type": "pivotTable",
+     "title": "",
+     "roles": {
+      "Rows": [
+       "region_code.Region",
+       "Category.WasteName"
+      ],
+      "Values": [
+       "Sum(data.Weight)",
+       "Sum(data.Volume)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Category.WasteName"
+      },
+      {
+       "ref": "Sum(data.Volume)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "region_code.Region"
+      }
+     ],
+     "text": "",
+     "size": [
+      944,
+      617
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.WasteName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.WasteName"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      75
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.HazardClass"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.HazardClass"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      165
+     ]
+    },
+    {
+     "type": "pieChart",
+     "title": "",
+     "roles": {
+      "Category": [
+       "Category.HazardClass"
+      ],
+      "Y": [
+       "Sum(data.Weight)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.HazardClass"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      197
+     ]
+    },
+    {
+     "type": "pivotTable",
+     "title": "",
+     "roles": {
+      "Rows": [
+       "Category.OriginWaste",
+       "Category.TechnologicalProcess"
+      ],
+      "Values": [
+       "Sum(data.Weight)",
+       "Sum(data.Volume)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.OriginWaste"
+      },
+      {
+       "ref": "Category.TechnologicalProcess"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(data.Volume)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      944,
+      93
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 3,
+   "name": "Заводы_карта",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesType.ServiceType"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesType.ServiceType"
+      }
+     ],
+     "text": "",
+     "size": [
+      253,
+      190
+     ]
+    },
+    {
+     "type": "map",
+     "title": "",
+     "roles": {
+      "X": [
+       "facilities.Longitude"
+      ],
+      "Y": [
+       "facilities.Latitude"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilities.Longitude"
+      },
+      {
+       "ref": "facilities.Latitude"
+      }
+     ],
+     "text": "",
+     "size": [
+      1011,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesPrice.Recyclables"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      }
+     ],
+     "text": "",
+     "size": [
+      253,
+      185
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 4,
+   "name": "Заводы_таблица",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilities.FactoryName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilities.FactoryName"
+      }
+     ],
+     "text": "",
+     "size": [
+      261,
+      77
+     ]
+    },
+    {
+     "type": "tableEx",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilities.FactoryName",
+       "facilitiesPrice.Recyclables",
+       "Sum(facilitiesPrice.Price)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilities.FactoryName"
+      },
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      },
+      {
+       "ref": "Sum(facilitiesPrice.Price)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      753,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesPrice.Recyclables"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      }
+     ],
+     "text": "",
+     "size": [
+      261,
+      76
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesType.ServiceType"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesType.ServiceType"
+      }
+     ],
+     "text": "",
+     "size": [
+      261,
+      83
+     ]
+    },
+    {
+     "type": "pieChart",
+     "title": "",
+     "roles": {
+      "Category": [
+       "facilitiesPrice.Recyclables"
+      ],
+      "Y": [
+       "CountNonNull(facilitiesPrice.Num)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      },
+      {
+       "ref": "CountNonNull(facilitiesPrice.Num)",
+       "agg": "CountNonNull"
+      }
+     ],
+     "text": "",
+     "size": [
+      418,
+      149
+     ]
+    },
+    {
+     "type": "pieChart",
+     "title": "",
+     "roles": {
+      "Category": [
+       "facilitiesType.ServiceType"
+      ],
+      "Y": [
+       "CountNonNull(facilitiesPrice.Num)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "CountNonNull(facilitiesPrice.Num)",
+       "agg": "CountNonNull"
+      },
+      {
+       "ref": "facilitiesType.ServiceType"
+      }
+     ],
+     "text": "",
+     "size": [
+      418,
+      149
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 5,
+   "name": "Tooltip - пользовательская",
+   "visuals": [
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Min(points.Partner)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Min(points.Partner)",
+       "agg": "Min"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      40
+     ]
+    },
+    {
+     "type": "multiRowCard",
+     "title": "",
+     "roles": {
+      "Values": [
+       "points.City",
+       "points.Street",
+       "points.Note1"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "points.City"
+      },
+      {
+       "ref": "points.Street"
+      },
+      {
+       "ref": "points.Note1"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      81
+     ]
+    },
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Min(points.Bonus)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Min(points.Bonus)",
+       "agg": "Min"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      28
+     ]
+    }
+   ]
+  }
+ ],
+ "layout_pbit_equals_pbix": true,
+ "secrets": {
+  "token_properties_redacted_pbit": [],
+  "token_properties_redacted_pbix": [],
+  "note": "values not extracted; see SECURITY_AUDIT SEC-2"
+ }
+}

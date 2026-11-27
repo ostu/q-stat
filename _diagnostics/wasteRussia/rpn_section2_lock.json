@@ -1,0 +1,77 @@
+{
+ "source_page": "https://rpn.gov.ru/open-service/analytic-data/statistic-reports/production-consumption-waste/",
+ "files": {
+  "2019": {
+   "year": 2019,
+   "url": "https://rpn.gov.ru/upload/iblock/182/tko_2019.xlsx",
+   "file": "2tp_section2_tko_subjects_2019.xlsx",
+   "bytes": 14918,
+   "sha256": "cd06f4342917bac0c69e197c452403151a5d123a826496f6fd85bc15558e6a40",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:52:54+00:00",
+   "status": "ok",
+   "retrieved_note": "время записи файла (первый запуск прервался до записи lock)"
+  },
+  "2020": {
+   "year": 2020,
+   "url": "https://rpn.gov.ru/upload/iblock/950/3. 2ТП (отходы) - Раздел 2 ТКО - По федеральным округам и Субъектам РФ на сайт  - корр.xlsx",
+   "file": "2tp_section2_tko_subjects_2020.xlsx",
+   "bytes": 19412,
+   "sha256": "8105c2319f7f07586121a7fbcae555f2ebf183e2f8eab5d81d25af4725d822b6",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:53:06+00:00",
+   "status": "ok"
+  },
+  "2021": {
+   "year": 2021,
+   "url": "https://rpn.gov.ru/upload/iblock/636/r4wvnq9vm8or6abc5ghasguudcj5ypd7/2TP-_otkhody_-_-Razdel-2-TKO-_-Po-federalnym-okrugam-i-Subektam-RF.xlsx",
+   "file": "2tp_section2_tko_subjects_2021.xlsx",
+   "bytes": 19679,
+   "sha256": "ff30099939dacf2801a13b050d4fe81c96974c70946046c9e5e1e51b3d50b069",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:53:07+00:00",
+   "status": "ok"
+  },
+  "2022": {
+   "year": 2022,
+   "url": "https://rpn.gov.ru/upload/iblock/f1e/02w5d2v4wimazkbi701fijz40invjvv7/2TP-_otkhody_-_-Razdel-2-TKO-_-Po-federalnym-okrugam-i-Subektam-RF.xlsx",
+   "file": "2tp_section2_tko_subjects_2022.xlsx",
+   "bytes": 19713,
+   "sha256": "997f79f9343c5e13879015e20b09d39b2e43273abaad890ab11dbe1a3b7f268a",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:53:07+00:00",
+   "status": "ok"
+  },
+  "2023": {
+   "year": 2023,
+   "url": "https://rpn.gov.ru/upload/iblock/a89/ysuv1oh1eb154juebdmjksch0y7rffmw/regionalnymi-operatorami-i-operatorami_-osushchestvlyayushchimi-deyatelnost-s-tverdymi-kommunalnymi-otkhodami-_1_.xlsx",
+   "file": "2tp_section2_tko_subjects_2023.xlsx",
+   "bytes": 18758,
+   "sha256": "41477f65196a7c72436fb3ce6836b116d16f488aa483af8717d4bd1926f31882",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:53:08+00:00",
+   "status": "ok"
+  },
+  "2024": {
+   "year": 2024,
+   "url": "https://rpn.gov.ru/upload/iblock/4ce/0wg7d0iqkhha22w5lag12itjdp8vfj5l/regionalnymi_operatorami_i_operatorami_osushchestvlyayushchimi_deyatelnost_s_tko.xlsx",
+   "file": "2tp_section2_tko_subjects_2024.xlsx",
+   "bytes": 19090,
+   "sha256": "122ea02f25c556fc9810327c307c69f8d852729ceea8e5df6ad4ca3aa13f552e",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:53:08+00:00",
+   "status": "ok"
+  },
+  "2025": {
+   "year": 2025,
+   "url": "https://rpn.gov.ru/upload/iblock/8df/ey9lewmi0fxjxugwtgugkta946i808xo/regionalnymi_operatorami_i_operatorami_osushchestvlyayushchimi_deyatelnost_s_tko-_korr_.xlsx",
+   "file": "2tp_section2_tko_subjects_2025.xlsx",
+   "bytes": 20504,
+   "sha256": "a0552a7d33f47d47c5825623e1dccfc78152da2307523c23285199a8c45f6fec",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:53:09+00:00",
+   "status": "ok"
+  }
+ },
+ "terms": "Публикация Росприроднадзора (официальная статистическая информация по форме 2-ТП (отходы)); формальной открытой лицензии на странице нет — использование со ссылкой на источник; публичный релиз — после проверки."
+}
