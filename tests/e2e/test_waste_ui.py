@@ -129,7 +129,8 @@ def test_infrastructure_filter_and_ambiguous(browser, base_url):
 def test_modern_2022_and_files(browser, base_url):
     page = open_w(browser, base_url, section="modern")
     try:
-        assert "1 101,5" in txt(page, "md-2022")
+        t22 = txt(page, "md-2022")
+        assert "1 101,5" in t22 and "наблюдаемое изменение" in t22 and "учётный перевод" not in t22          # WS-13
         assert page.locator("[data-testid='modern-table'] tbody tr").count() == 7
         assert page.locator("[data-testid='rpn-files'] tbody tr").count() == 7
         assert page.locator("[data-testid='modern-continuity'] tbody tr").count() == 6

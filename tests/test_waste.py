@@ -149,7 +149,7 @@ def test_comparability_table(out):
     for c in cmp:
         assert set(c["ru"]) == set(c["en"]) == {"hist", "modern", "reason"}
     stock = next(c for c in cmp if c["indicator"] == "stock")["ru"]["reason"]
-    assert "не сокращение" in stock or "а не сокращение" in stock
+    assert "наблюдаемое изменение" in stock and "учётный перевод" not in stock          # WS-13
 
 
 # ------------------------------------------------------------------ simulated data, denominators, separation
@@ -280,3 +280,17 @@ def test_build_does_not_touch_historical_dir():
     src = " ".join(p.read_text(encoding="utf-8") for p in (ROOT / "src" / "waste").glob("*.py"))
     assert not re.search(r"SRC\s*/\s*[^)\n]*\)\.(write_text|write_bytes|open\([^)]*['\"]w)", src)
     assert "shutil.rmtree" not in src and ".unlink(" not in src
+
+
+def test_ws13_2022_wording_is_neutral():
+    """WS-13: the 2022 change is an observed change of reported figures, not a documented accounting transfer"""
+    import json as _j
+    for lang in ("ru", "en"):
+        d = _j.loads((REPORT / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        text = " ".join(d[k] for k in ("ov_nosplice", "md_2022", "md_cont_note"))
+        assert not re.search(r"учётн\w* перевод|изменение учёта|accounting transfer|change in accounting|recorded mostly as", text, re.I), lang
+        assert ("наблюдаемое изменение" in text and "подтвержден" in text) or ("observed change" in text and "confirmation" in text), lang
+    meta = load("meta.json")
+    for c in meta["comparability"]:
+        for lang in ("ru", "en"):
+            assert not re.search(r"учётный перевод|accounting transfer|storage moved into burial|перераспределено", " ".join(c[lang].values()))
