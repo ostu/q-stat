@@ -1,0 +1,1467 @@
+{
+ "containers": {
+  "voting2018.pbit": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 717,
+    "DataModelSchema": 335204,
+    "DiagramLayout": 1698,
+    "Report/Layout": 202376,
+    "Settings": 280,
+    "Metadata": 234,
+    "Report/LinguisticSchema": 1490,
+    "DiagramState": 1056,
+    "Report/CustomVisuals/PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C/package.json": 636,
+    "Report/CustomVisuals/PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C/resources/PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C.pbiviz.json": 1313515,
+    "Report/StaticResources/RegisteredResources/______9132058208264704.jpg": 28595,
+    "Report/StaticResources/RegisteredResources/_________7569138784320033.jpg": 28532,
+    "Report/StaticResources/SharedResources/BaseThemes/CY18SU07.json": 1126,
+    "SecurityBindings": 358
+   },
+   "zip_timestamp_max": "2026-11-26 05:35",
+   "version": "1.28",
+   "custom_visuals": [
+    "PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C"
+   ],
+   "has_datamodel_cache": false
+  },
+  "voting2018.pbix": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 729,
+    "DataMashup": 339626,
+    "DiagramLayout": 1698,
+    "Report/Layout": 201548,
+    "Settings": 15,
+    "Metadata": 5971,
+    "Report/LinguisticSchema": 1490,
+    "DiagramState": 1056,
+    "Report/CustomVisuals/PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C/package.json": 636,
+    "Report/CustomVisuals/PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C/resources/PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C.pbiviz.json": 1313515,
+    "Report/StaticResources/RegisteredResources/______9132058208264704.jpg": 28595,
+    "Report/StaticResources/RegisteredResources/_________7569138784320033.jpg": 28532,
+    "Report/StaticResources/SharedResources/BaseThemes/CY18SU07.json": 1126,
+    "SecurityBindings": 326,
+    "DataModel": 510161
+   },
+   "zip_timestamp_max": "2020-01-25 23:16",
+   "version": "1.17",
+   "custom_visuals": [
+    "PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C"
+   ],
+   "has_datamodel_cache": true
+  }
+ },
+ "model": {
+  "culture": "en-US",
+  "tables": [
+   {
+    "name": "Voting20180916",
+    "source_kind": "m",
+    "columns": [
+     "УИК",
+     "Избиратели",
+     "Всего бюллетеней",
+     "Погашенные бюллетени",
+     "Недействительные бюллетени",
+     "Действительные бюллетени",
+     "Ищенко",
+     "Тарасенко",
+     "Region",
+     "Всего бюллетеней 9",
+     "Действительные бюллетени 9",
+     "deltaValidVotes",
+     "deltaValidVotes%",
+     "deltaValidVotes10",
+     "ИщенкоКорр",
+     "ТарасенкоКорр"
+    ],
+    "measures": {
+     "_redBlueBalance": "IF(SUM(VoteMode[VoteID])=1,CALCULATE(SUM(Voting20180916[Ищенко])) - CALCULATE(SUM(Voting20180916[Тарасенко])),CALCULATE(SUM(Voting20180916[ИщенкоКорр])) - CALCULATE(SUM(Voting20180916[ТарасенкоКорр])))",
+     "_redBlueBalance%": "DIVIDE([_redBlueBalance],CALCULATE(SUM(Voting20180916[Действительные бюллетени])))",
+     "_votes%": "DIVIDE(CALCULATE(SUM(Voting20180916[Действительные бюллетени])),CALCULATE(SUM(Voting20180916[Всего бюллетеней])))",
+     "_ТарасенкоМод": "IF(SUM(VoteMode[VoteID])=1,SUM(Voting20180916[Тарасенко]),SUM(Voting20180916[ТарасенкоКорр]))",
+     "_ИщенкоМод": "IF(SUM(VoteMode[VoteID])=1,SUM(Voting20180916[Ищенко]),SUM(Voting20180916[ИщенкоКорр]))",
+     "_ТарасенкоМод%": "DIVIDE([_ТарасенкоМод],SUM(Voting20180916[Действительные бюллетени])+SUM(Voting20180916[Недействительные бюллетени]))",
+     "_ИщенкоМод%": "DIVIDE([_ИщенкоМод],SUM(Voting20180916[Действительные бюллетени])+SUM(Voting20180916[Недействительные бюллетени]))",
+     "_Явка": "DIVIDE(SUM(Voting20180916[Действительные бюллетени])+SUM(Voting20180916[Недействительные бюллетени]),SUM(Voting20180916[Всего бюллетеней]))"
+    },
+    "files": [],
+    "steps": [
+     "Source",
+     "Renamed Columns",
+     "Removed Columns",
+     "Merged Queries",
+     "Expanded Voting20180909",
+     "Sorted Rows1",
+     "Replaced Value",
+     "Added Custom",
+     "Added Custom1",
+     "Added Conditional Column",
+     "Added Custom2",
+     "Added Custom3",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Table.Combine({#\"Анучинский район\", Уссурийск, Арсеньев, Артем, #\"Большой камень\", Дальнегорск, Дальнереченск, #\"Дальнереченский район\", #\"Кавалеровский район\", #\"Кировский район\", #\"Красноармейский район\", #\"Лазовский район\", Лесозаводск, #\"Михайловский район\", #\"Надеждинский район\", Находка, #\"Октябрьский район\", #\"Ольгинский район\", Партизанск, #\"Партизанский район\", #\"Пограничный район\", #\"Пожарский район\", #\"Спасск-дальний\", #\"Спасский район\", #\"Тернейский район\", Фокино, #\"Ханкайский район\", #\"Хасанский район\", #\"Черниговский район\", #\"Чугуевский район\", #\"Шкотовский район\", #\"Яковлевский район\", #\"Хорольский район\", Владивосток}),\n    #\"Renamed Columns\" = Table.RenameColumns(Source,{{\"1.Ищенко Андрей Сергеевич\", \"Ищенко\"}, {\"2.Тарасенко Андрей Владимирович\", \"Тарасенко\"}, {\"Число избирателей, внесенных в список на момент окончания голосования\", \"Избиратели\"}, {\"Число избирательных бюллетеней, полученных участковой избирательной комиссией\", \"Всего бюллетеней\"}, {\"Число  погашенных избирательных бюллетеней\", \"Погашенные бюллетени\"}, {\"Число недействительных избирательных бюллетеней\", \"Недействительные бюллетени\"}, {\"Число действительных избирательных бюллетеней\", \"Действительные бюллетени\"}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Renamed Columns\",{\"Число избирательных бюллетеней, выданных избирателям, проголосовавшим досрочно\", \"Число избирательных бюллетеней, выданных избирателям в помещении для голосования в день голосования\", \"Число избирательных бюллетеней, выданных избирателям, проголосовавшим вне помещения для голосования в день голосования\", \"Число избирательных бюллетеней, содержащихся в переносных ящиках для голосования\", \"Число избирательных бюллетеней, содержащихся в стационарных ящиках для голосования\", \"Число утраченных избирательных бюллетеней\", \"Число избирательных бюллетеней, не учтенных при получении\"}),\n    #\"Merged Queries\" = Table.NestedJoin(#\"Removed Columns\",{\"УИК\"},Voting20180909,{\"UIK\"},\"Voting20180909\",JoinKind.LeftOuter),\n    #\"Expanded Voting20180909\" = Table.ExpandTableColumn(#\"Merged Queries\", \"Voting20180909\", {\"Всего бюллетеней 9\", \"Действительные бюллетени 9\"}, {\"Всего бюллетеней 9\", \"Действительные бюллетени 9\"}),\n    #\"Sorted Rows1\" = Table.Sort(#\"Expanded Voting20180909\",{{\"Действительные бюллетени 9\", Order.Ascending}}),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Sorted Rows1\",null,0,Replacer.ReplaceValue,{\"Действительные бюллетени 9\"}),\n    #\"Added Custom\" = Table.AddColumn(#\"Replaced Value\", \"deltaValidVotes\", each [Действительные бюллетени]-[Действительные бюллетени 9]),\n    #\"Added Custom1\" = Table.AddColumn(#\"Added Custom\", \"deltaValidVotes%\", each [deltaValidVotes]/[Действительные бюллетени]),\n    #\"Added Conditional Column\" = Table.AddColumn(#\"Added Custom1\", \"deltaValidVotes10\", each if [#\"deltaValidVotes%\"] > 0.5 then [Действительные бюллетени] else 0),\n    #\"Added Custom2\" = Table.AddColumn(#\"Added Conditional Column\", \"ИщенкоКорр\", each ([Ищенко]/[Действительные бюллетени])*([Действительные бюллетени]-[deltaValidVotes10])),\n    #\"Added Custom3\" = Table.AddColumn(#\"Added Custom2\", \"ТарасенкоКорр\", each ([Тарасенко]/[Действительные бюллетени])*([Действительные бюллетени]-[deltaValidVotes10])),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Added Custom3\",{{\"ИщенкоКорр\", type number}, {\"deltaValidVotes10\", type number}, {\"deltaValidVotes%\", type number}, {\"deltaValidVotes\", type number}, {\"ТарасенкоКорр\", type number}})\nin\n    #\"Changed Type\""
+   },
+   {
+    "name": "UIK_address",
+    "source_kind": "m",
+    "columns": [
+     "Название",
+     "Адрес",
+     "coordlat",
+     "coordlon",
+     "URL"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\_Адреса УИК.xls"
+    ],
+    "steps": [
+     "Source",
+     "Лист2",
+     "Changed Type",
+     "Promoted Headers",
+     "Changed Type1",
+     "Replaced Value",
+     "Replaced Value1",
+     "Changed Type2"
+    ],
+    "expression": "let\n    Source = Excel.Workbook(File.Contents(\"D:\\Power BI\\Q-stat\\voting2018\\_Адреса УИК.xls\"), null, true),\n    Лист2 = Source{[Name=\"Лист1\"]}[Data],\n    #\"Changed Type\" = Table.TransformColumnTypes(Лист2,{{\"Column1\", type text}, {\"Column2\", type text}, {\"Column3\", type text}, {\"Column4\", type text}, {\"Column5\", type text}}),\n    #\"Promoted Headers\" = Table.PromoteHeaders(#\"Changed Type\", [PromoteAllScalars=true]),\n    #\"Changed Type1\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Название\", type text}, {\"Адрес\", type text}, {\"coordlat\", type text}, {\"coordlon\", type text}, {\"URL\", type text}}),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Changed Type1\",\".\",\",\",Replacer.ReplaceText,{\"coordlat\"}),\n    #\"Replaced Value1\" = Table.ReplaceValue(#\"Replaced Value\",\".\",\",\",Replacer.ReplaceText,{\"coordlon\"}),\n    #\"Changed Type2\" = Table.TransformColumnTypes(#\"Replaced Value1\",{{\"coordlon\", type number}, {\"coordlat\", type number}})\nin\n    #\"Changed Type2\""
+   },
+   {
+    "name": "TIK_address",
+    "source_kind": "m",
+    "columns": [
+     "coordlat",
+     "coordlon",
+     "URL",
+     "NameTIK",
+     "District",
+     "DistrictForMap",
+     "Address",
+     "lat",
+     "lon"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\_Адреса ТИК.xls"
+    ],
+    "steps": [
+     "Source",
+     "Лист2",
+     "Promoted Headers",
+     "Replaced Value",
+     "Replaced Value1",
+     "Changed Type2"
+    ],
+    "expression": "let\n    Source = Excel.Workbook(File.Contents(\"D:\\Power BI\\Q-stat\\voting2018\\_Адреса ТИК.xls\"), null, true),\n    Лист2 = Source{[Name=\"Лист1\"]}[Data],\n    #\"Promoted Headers\" = Table.PromoteHeaders(Лист2, [PromoteAllScalars=true]),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Promoted Headers\",\".\",\",\",Replacer.ReplaceText,{\"coordlat\"}),\n    #\"Replaced Value1\" = Table.ReplaceValue(#\"Replaced Value\",\".\",\",\",Replacer.ReplaceText,{\"coordlon\"}),\n    #\"Changed Type2\" = Table.TransformColumnTypes(#\"Replaced Value1\",{{\"coordlat\", type number}, {\"coordlon\", type number}, {\"lon\", type number}, {\"lat\", type number}})\nin\n    #\"Changed Type2\""
+   },
+   {
+    "name": "Voting20180909",
+    "source_kind": "m",
+    "columns": [
+     "UIK",
+     "Избиратели 9",
+     "Всего бюллетеней 9",
+     "Число избирательных бюллетеней, выданных избирателям, проголосовавшим досрочно",
+     "Число избирательных бюллетеней, выданных избирателям в помещении для голосования в день голосования",
+     "Число избирательных бюллетеней, выданных избирателям, проголосовавшим вне помещения для голосования в день голосования",
+     "Погашенные бюллетени 9",
+     "Число избирательных бюллетеней, содержащихся в переносных ящиках для голосования",
+     "Число избирательных бюллетеней, содержащихся в стационарных ящиках для голосования",
+     "Недействительные бюллетени 9",
+     "Действительные бюллетени 9",
+     "Число утраченных избирательных бюллетеней",
+     "Число избирательных бюллетеней, не учтенных при получении",
+     "1.Андрейченко Андрей Валерьевич",
+     "2.Ищенко Андрей Сергеевич",
+     "3.Козицкий Алексей Анатольевич",
+     "4.Тарасенко Андрей Владимирович",
+     "5.Толмачева Юлия Валерьевна"
+    ],
+    "measures": {},
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180909\\Voting20180909.csv"
+    ],
+    "steps": [
+     "Source",
+     "Changed Type",
+     "Removed Columns",
+     "Promoted Headers",
+     "Changed Type1",
+     "Renamed Columns"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"D:\\Power BI\\Q-stat\\voting2018\\voting20180909\\Voting20180909.csv\"),[Delimiter=\",\", Columns=24, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Changed Type\" = Table.TransformColumnTypes(Source,{{\"Column1\", type text}, {\"Column2\", type text}, {\"Column3\", type text}, {\"Column4\", type text}, {\"Column5\", type text}, {\"Column6\", type text}, {\"Column7\", type text}, {\"Column8\", type text}, {\"Column9\", type text}, {\"Column10\", type text}, {\"Column11\", type text}, {\"Column12\", type text}, {\"Column13\", type text}, {\"Column14\", type text}, {\"Column15\", type text}, {\"Column16\", type text}, {\"Column17\", type text}, {\"Column18\", type text}, {\"Column19\", type text}, {\"Column20\", type text}, {\"Column21\", type text}, {\"Column22\", type text}, {\"Column23\", type text}, {\"Column24\", type text}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"Column14\", \"Column16\", \"Column18\", \"Column20\", \"Column22\", \"Column24\"}),\n    #\"Promoted Headers\" = Table.PromoteHeaders(#\"Removed Columns\", [PromoteAllScalars=true]),\n    #\"Changed Type1\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"\", type text}, {\"Число избирателей, внесенных в список на момент окончания голосования\", Int64.Type}, {\"Число избирательных бюллетеней, полученных участковой избирательной комиссией\", Int64.Type}, {\"Число избирательных бюллетеней, выданных избирателям, проголосовавшим досрочно\", Int64.Type}, {\"Число избирательных бюллетеней, выданных избирателям в помещении для голосования в день голосования\", Int64.Type}, {\"Число избирательных бюллетеней, выданных избирателям, проголосовавшим вне помещения для голосования в день голосования\", Int64.Type}, {\"Число  погашенных избирательных бюллетеней\", Int64.Type}, {\"Число избирательных бюллетеней, содержащихся в переносных ящиках для голосования\", Int64.Type}, {\"Число избирательных бюллетеней, содержащихся в стационарных ящиках для голосования\", Int64.Type}, {\"Число недействительных избирательных бюллетеней\", Int64.Type}, {\"Число действительных избирательных бюллетеней\", Int64.Type}, {\"Число утраченных избирательных бюллетеней\", Int64.Type}, {\"Число избирательных бюллетеней, не учтенных при получении\", Int64.Type}, {\"1.Андрейченко Андрей Валерьевич\", Int64.Type}, {\"2.Ищенко Андрей Сергеевич\", Int64.Type}, {\"3.Козицкий Алексей Анатольевич\", Int64.Type}, {\"4.Тарасенко Андрей Владимирович\", Int64.Type}, {\"5.Толмачева Юлия Валерьевна\", Int64.Type}}),\n    #\"Renamed Columns\" = Table.RenameColumns(#\"Changed Type1\",{{\"\", \"UIK\"}, {\"Число избирателей, внесенных в список на момент окончания голосования\", \"Избиратели 9\"}, {\"Число избирательных бюллетеней, полученных участковой избирательной комиссией\", \"Всего бюллетеней 9\"}, {\"Число действительных избирательных бюллетеней\", \"Действительные бюллетени 9\"}, {\"Число недействительных избирательных бюллетеней\", \"Недействительные бюллетени 9\"}, {\"Число  погашенных избирательных бюллетеней\", \"Погашенные бюллетени 9\"}})\nin\n    #\"Renamed Columns\""
+   },
+   {
+    "name": "VoteMode",
+    "source_kind": "m",
+    "columns": [
+     "Vote",
+     "VoteID"
+    ],
+    "measures": {},
+    "files": [],
+    "steps": [
+     "Source",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"DYq7CYAwEEBXCVen0XVChlGw0kYrsXUBQYJCzM3wbiOvfJ+UhM0GSuBGqajDJVE6ydHbSuEJ7pSPxmuji2oLzWabAic7h++95PwD\", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type text) meta [Serialized.Text = true]) in type table [Vote = _t, VoteID = _t]),\n    #\"Changed Type\" = Table.TransformColumnTypes(Source,{{\"Vote\", type text}, {\"VoteID\", Int64.Type}})\nin\n    #\"Changed Type\""
+   }
+  ],
+  "shared_expressions": [
+   {
+    "name": "Анучинский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Анучинский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Анучинский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Арсеньев",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Арсеньев.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Арсеньев"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Артем",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Артем.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Артем"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Большой камень",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Большой камень.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Большой камень"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Владивосток",
+    "files": [],
+    "skip_rows": [],
+    "region": [
+     "Владивосток"
+    ],
+    "candidates": []
+   },
+   {
+    "name": "Владивосток, Ленинский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Владивосток, Ленинский район.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Владивосток, Первомайский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Владивосток, Первомайский район.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Владивосток, Первореченский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Владивосток, Первореченский район.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Владивосток, Советский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Владивосток, Советский район.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Владивосток, Фрунзенский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Владивосток, Фрунзенский район.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Дальнегорск",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Дальнегорск.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Дальнегорск"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Дальнереченск",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Дальнереченск.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Дальнереченск"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Дальнереченский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Дальнереченский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Дальнереченский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Кавалеровский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Кавалеровский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Кавалеровский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Кировский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Кировский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Кировский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Красноармейский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Красноармейский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Красноармейский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Лазовский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Лазовский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Лазовский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Лесозаводск",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Лесозаводск.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Лесозаводск"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Михайловский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Михайловский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Михайловский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Надеждинский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Надеждинский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Надеждинский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Находка",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Находка.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Находка"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Октябрьский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Октябрьский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Октябрьский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Ольгинский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Ольгинский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Ольгинский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Партизанск",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Партизанск.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Партизанск"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Партизанский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Партизанский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Партизанский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Пограничный район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Пограничный.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Пограничный район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Пожарский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Пожарский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Пожарский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Спасск-дальний",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Спасск.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Спасск-дальний"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Спасский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Спасский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Спасский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Тернейский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Тернейский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Тернейский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Уссурийск",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Уссурийск.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Уссурийск"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Фокино",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Фокино.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Фокино"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Ханкайский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Ханкайский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Ханкайский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Хасанский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Хасанский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Хасанский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Хорольский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Хорольский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Хорольский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Черниговский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Черниговский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Черниговский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Чугуевский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Чугуевский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Чугуевский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Шкотовский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Шкотовский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Шкотовский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   },
+   {
+    "name": "Яковлевский район",
+    "files": [
+     "D:\\Power BI\\Q-stat\\voting2018\\voting20180916\\Яковлевский.xls"
+    ],
+    "skip_rows": [
+     "7"
+    ],
+    "region": [
+     "Яковлевский район"
+    ],
+    "candidates": [
+     "1.Ищенко Андрей Сергеевич",
+     "2.Тарасенко Андрей Владимирович"
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "UIK_address.Название",
+    "to": "Voting20180916.УИК",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "Voting20180916.Region",
+    "to": "TIK_address.District",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "Voting20180909.UIK",
+    "to": "Voting20180916.УИК",
+    "both": true,
+    "active": true
+   }
+  ],
+  "auto_date_tables": 0
+ },
+ "pages": [
+  {
+   "ordinal": 0,
+   "name": "Карта",
+   "visuals": [
+    {
+     "type": "image",
+     "title": "",
+     "roles": {},
+     "fields": [],
+     "text": "",
+     "size": [
+      100,
+      120
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Ищенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ИщенкоМод%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ИщенкоМод%"
+      }
+     ],
+     "text": "",
+     "size": [
+      130,
+      120
+     ]
+    },
+    {
+     "type": "image",
+     "title": "",
+     "roles": {},
+     "fields": [],
+     "text": "",
+     "size": [
+      100,
+      120
+     ]
+    },
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Voting20180916._ТарасенкоМод%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ТарасенкоМод%"
+      }
+     ],
+     "text": "",
+     "size": [
+      130,
+      120
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "VoteMode.Vote"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "VoteMode.Vote"
+      }
+     ],
+     "text": "",
+     "size": [
+      420,
+      100
+     ]
+    },
+    {
+     "type": "filledMap",
+     "title": "Победа по территориям",
+     "roles": {
+      "Category": [
+       "TIK_address.DistrictForMap"
+      ],
+      "Y": [
+       "CountNonNull(TIK_address.lat)"
+      ],
+      "X": [
+       "CountNonNull(TIK_address.lon)"
+      ],
+      "Tooltips": [
+       "Main._redBlueBalance%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Main._redBlueBalance%"
+      },
+      {
+       "ref": "TIK_address.DistrictForMap"
+      },
+      {
+       "ref": "CountNonNull(TIK_address.lat)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "CountNonNull(TIK_address.lon)",
+       "agg": "Avg"
+      }
+     ],
+     "text": "",
+     "size": [
+      510,
+      580
+     ]
+    },
+    {
+     "type": "map",
+     "title": "Победа по участкам",
+     "roles": {
+      "Y": [
+       "Avg(IK_address.coordlat)"
+      ],
+      "X": [
+       "Avg(IK_address.coordlon)"
+      ],
+      "Tooltips": [
+       "Min(Main.Region)",
+       "Min(IK_address.Название)",
+       "Sum(Main.Ищенко)",
+       "Sum(Main.Тарасенко)",
+       "Main._redBlueBalance%"
+      ],
+      "Size": [
+       "Sum(Main.Число действительных избирательных бюллетеней)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Avg(IK_address.coordlat)"
+      },
+      {
+       "ref": "Avg(IK_address.coordlon)"
+      },
+      {
+       "ref": "Min(IK_address.Название)",
+       "agg": "Min"
+      },
+      {
+       "ref": "Min(Main.Region)",
+       "agg": "Min"
+      },
+      {
+       "ref": "Main._redBlueBalance%"
+      },
+      {
+       "ref": "Sum(Main.Число действительных избирательных бюллетеней)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Main.Ищенко)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Main.Тарасенко)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      764,
+      580
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 1,
+   "name": "Таблица",
+   "visuals": [
+    {
+     "type": "card",
+     "title": "Ищенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ИщенкоМод"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ИщенкоМод"
+      }
+     ],
+     "text": "",
+     "size": [
+      230,
+      90
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Тарасенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ТарасенкоМод"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ТарасенкоМод"
+      }
+     ],
+     "text": "",
+     "size": [
+      230,
+      90
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "Т",
+     "roles": {
+      "Values": [
+       "Voting20180916.Region"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916.Region"
+      }
+     ],
+     "text": "",
+     "size": [
+      262,
+      100
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "VoteMode.Vote"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "VoteMode.Vote"
+      }
+     ],
+     "text": "",
+     "size": [
+      420,
+      100
+     ]
+    },
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "TIK_address._ТарасенкоМод%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "TIK_address._ТарасенкоМод%"
+      }
+     ],
+     "text": "",
+     "size": [
+      230,
+      45
+     ]
+    },
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Voting20180916._ИщенкоМод%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ИщенкоМод%"
+      }
+     ],
+     "text": "",
+     "size": [
+      230,
+      45
+     ]
+    },
+    {
+     "type": "pivotTable",
+     "title": "Сводная таблица",
+     "roles": {
+      "Rows": [
+       "Voting20180916.Region",
+       "Voting20180916.УИК"
+      ],
+      "Values": [
+       "Sum(Voting20180916.Всего бюллетеней)",
+       "Voting20180916._Явка",
+       "Sum(Voting20180916.Недействительные бюллетени)",
+       "Sum(Voting20180916.Действительные бюллетени)",
+       "Sum(Voting20180916.Ищенко)",
+       "Sum(Voting20180916.Тарасенко)",
+       "Sum(Voting20180916.ИщенкоКорр)",
+       "Sum(Voting20180916.ТарасенкоКорр)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916.Region"
+      },
+      {
+       "ref": "Sum(Voting20180916.Действительные бюллетени)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Voting20180916.Тарасенко)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Voting20180916.ТарасенкоКорр)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Voting20180916.Ищенко)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Voting20180916.ИщенкоКорр)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Voting20180916.УИК"
+      },
+      {
+       "ref": "Sum(Voting20180916.Всего бюллетеней)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(Voting20180916.Недействительные бюллетени)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Voting20180916._Явка"
+      }
+     ],
+     "text": "",
+     "size": [
+      1270,
+      544
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 2,
+   "name": "TooltipDistrict",
+   "visuals": [
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Min(Voting20180916.Region)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Min(Voting20180916.Region)",
+       "agg": "Min"
+      }
+     ],
+     "text": "",
+     "size": [
+      310,
+      45
+     ]
+    },
+    {
+     "type": "multiRowCard",
+     "title": "Ищенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ИщенкоМод",
+       "Voting20180916._ИщенкоМод%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ИщенкоМод%"
+      },
+      {
+       "ref": "Voting20180916._ИщенкоМод"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      150
+     ]
+    },
+    {
+     "type": "multiRowCard",
+     "title": "Тарасенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ТарасенкоМод",
+       "Voting20180916._ТарасенкоМод%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ТарасенкоМод"
+      },
+      {
+       "ref": "Voting20180916._ТарасенкоМод%"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      150
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 3,
+   "name": "TooltipUIK",
+   "visuals": [
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Min(Voting20180916.Region)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Min(Voting20180916.Region)",
+       "agg": "Min"
+      }
+     ],
+     "text": "",
+     "size": [
+      310,
+      40
+     ]
+    },
+    {
+     "type": "card",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Min(Voting20180916.УИК)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Min(Voting20180916.УИК)",
+       "agg": "Min"
+      }
+     ],
+     "text": "",
+     "size": [
+      310,
+      40
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Явка",
+     "roles": {
+      "Values": [
+       "Voting20180916._Явка"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._Явка"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      70
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Всего голосов",
+     "roles": {
+      "Values": [
+       "Sum(Voting20180916.Действительные бюллетени)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Sum(Voting20180916.Действительные бюллетени)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      70
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Ищенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ИщенкоМод"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ИщенкоМод"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      70
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Тарасенко",
+     "roles": {
+      "Values": [
+       "Voting20180916._ТарасенкоМод"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Voting20180916._ТарасенкоМод"
+      }
+     ],
+     "text": "",
+     "size": [
+      150,
+      70
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 4,
+   "name": "Duplicate of Карта",
+   "visuals": [
+    {
+     "type": "PBI_CV_EB3A4088_75C5_4746_9D8B_255A7B7ECD6C",
+     "title": "Победа по участкам",
+     "roles": {
+      "latitude": [
+       "UIK_address.coordlat"
+      ],
+      "longitude": [
+       "UIK_address.coordlon"
+      ],
+      "location": [
+       "Voting20180916.Region"
+      ],
+      "color": [
+       "Voting20180916._redBlueBalance"
+      ],
+      "size": [
+       "Voting20180916._votes%"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "UIK_address.coordlat"
+      },
+      {
+       "ref": "UIK_address.coordlon"
+      },
+      {
+       "ref": "Voting20180916.Region"
+      },
+      {
+       "ref": "Voting20180916._redBlueBalance"
+      },
+      {
+       "ref": "Voting20180916._votes%"
+      }
+     ],
+     "text": "",
+     "size": [
+      1280,
+      719
+     ]
+    }
+   ]
+  }
+ ],
+ "layout_pbit_equals_pbix": true,
+ "secrets": {
+  "token_properties_redacted_pbit": [
+   "string"
+  ],
+  "token_properties_redacted_pbix": [
+   "string"
+  ],
+  "note": "values not extracted; see SECURITY_AUDIT SEC-2"
+ }
+}
