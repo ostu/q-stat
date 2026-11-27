@@ -1,0 +1,551 @@
+old_url,new_url,type,handling,redirect_301,source_id,lang,live_status,live_location,note
+https://q-stat.ru/,https://q-stat.ru/,home,keep,no,,ru,200,,new home page (WordPress front = latest posts)
+https://q-stat.ru/en/,https://q-stat.ru/en/,home,keep,no,,en,200,,
+https://q-stat.ru/dtp-russia/,https://q-stat.ru/dtp-russia/,post,keep,no,1,ru,200,,add 2026 block -> /reports/dtp/
+https://q-stat.ru/en/dtp-russia/,https://q-stat.ru/en/dtp-russia/,post,keep,no,1,en,200,,
+https://q-stat.ru/hello-world/,https://q-stat.ru/dtp-russia/,post (old slug),redirect_301,yes,1,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=1,https://q-stat.ru/dtp-russia/,post (shortlink),redirect_301,yes,1,,,,query-string rule in .htaccess
+https://q-stat.ru/dtp-russia/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,1,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/open-data/,https://q-stat.ru/open-data/,page,keep,no,61,ru,200,,
+https://q-stat.ru/en/open-data/,https://q-stat.ru/en/open-data/,page,keep,no,61,en,200,,
+https://q-stat.ru/?page_id=61,https://q-stat.ru/open-data/,page (shortlink),redirect_301,yes,61,,,,query-string rule in .htaccess
+https://q-stat.ru/open-data/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,61,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/elections-and-rigging-2018/,https://q-stat.ru/elections-and-rigging-2018/,post,keep,no,66,ru,200,,add 2026 block -> /reports/voting2018/
+https://q-stat.ru/en/elections-and-rigging-2018/,https://q-stat.ru/en/elections-and-rigging-2018/,post,keep,no,66,en,200,,
+https://q-stat.ru/%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%D1%8B-%D0%B8-%D1%84%D0%B0%D0%BB%D1%8C%D1%81%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D1%80%D0%B8%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9-%D0%BA%D1%80/,https://q-stat.ru/elections-and-rigging-2018/,post (old slug),redirect_301,yes,66,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=66,https://q-stat.ru/elections-and-rigging-2018/,post (shortlink),redirect_301,yes,66,,,,query-string rule in .htaccess
+https://q-stat.ru/elections-and-rigging-2018/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,66,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/about/,https://q-stat.ru/about/,page,keep,no,74,ru,200,,
+https://q-stat.ru/en/about/,https://q-stat.ru/en/about/,page,keep,no,74,en,200,,
+https://q-stat.ru/?page_id=74,https://q-stat.ru/about/,page (shortlink),redirect_301,yes,74,,,,query-string rule in .htaccess
+https://q-stat.ru/about/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,74,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/waste-in-the-primorskiy-kray/,https://q-stat.ru/waste-in-the-primorskiy-kray/,post,keep,no,85,ru,200,,add 2026 block -> /reports/waste/
+https://q-stat.ru/en/waste-in-the-primorskiy-kray/,https://q-stat.ru/en/waste-in-the-primorskiy-kray/,post,keep,no,85,en,200,,
+https://q-stat.ru/%D0%BE%D1%82%D1%85%D0%BE%D0%B4%D1%8B-%D0%B2-%D0%BF%D1%80%D0%B8%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%BE%D0%BC-%D0%BA%D1%80%D0%B0%D0%B5/,https://q-stat.ru/waste-in-the-primorskiy-kray/,post (old slug),redirect_301,yes,85,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=85,https://q-stat.ru/waste-in-the-primorskiy-kray/,post (shortlink),redirect_301,yes,85,,,,query-string rule in .htaccess
+https://q-stat.ru/waste-in-the-primorskiy-kray/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,85,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/recycling-in-the-russian-federation/,https://q-stat.ru/recycling-in-the-russian-federation/,post,keep,no,123,ru,200,,add 2026 block -> /reports/wasteRussia/
+https://q-stat.ru/en/recycling-in-the-russian-federation/,https://q-stat.ru/en/recycling-in-the-russian-federation/,post,keep,no,123,en,200,,
+https://q-stat.ru/%D0%B3%D0%B4%D0%B5-%D1%81%D0%B4%D0%B0%D1%82%D1%8C-%D0%BC%D1%83%D1%81%D0%BE%D1%80-%D0%BD%D0%B0-%D0%BF%D0%B5%D1%80%D0%B5%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D1%83/,https://q-stat.ru/recycling-in-the-russian-federation/,post (old slug),redirect_301,yes,123,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=123,https://q-stat.ru/recycling-in-the-russian-federation/,post (shortlink),redirect_301,yes,123,,,,query-string rule in .htaccess
+https://q-stat.ru/recycling-in-the-russian-federation/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,123,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/unfinished-buildings-vladivostok/,https://q-stat.ru/unfinished-buildings-vladivostok/,post,keep,no,141,ru,200,,add 2026 block -> /reports/long-term/
+https://q-stat.ru/en/unfinished-buildings-vladivostok/,https://q-stat.ru/en/unfinished-buildings-vladivostok/,post,keep,no,141,en,200,,
+https://q-stat.ru/%D0%B4%D0%BE%D0%BB%D0%B3%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B8-%D0%B2%D0%BB%D0%B0%D0%B4%D0%B8%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D0%BA%D0%B0/,https://q-stat.ru/unfinished-buildings-vladivostok/,post (old slug),redirect_301,yes,141,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=141,https://q-stat.ru/unfinished-buildings-vladivostok/,post (shortlink),redirect_301,yes,141,,,,query-string rule in .htaccess
+https://q-stat.ru/unfinished-buildings-vladivostok/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,141,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/time-period-selection/,https://q-stat.ru/time-period-selection/,post,keep,no,148,ru,200,,
+https://q-stat.ru/en/time-period-selection/,https://q-stat.ru/en/time-period-selection/,post,keep,no,148,en,200,,
+https://q-stat.ru/%D0%B2%D1%8B%D0%B1%D0%BE%D1%80-%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%B0/,https://q-stat.ru/time-period-selection/,post (old slug),redirect_301,yes,148,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=148,https://q-stat.ru/time-period-selection/,post (shortlink),redirect_301,yes,148,,,,query-string rule in .htaccess
+https://q-stat.ru/time-period-selection/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,148,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/comparison-of-time-periods/,https://q-stat.ru/comparison-of-time-periods/,post,keep,no,162,ru,200,,
+https://q-stat.ru/en/comparison-of-time-periods/,https://q-stat.ru/en/comparison-of-time-periods/,post,keep,no,162,en,200,,
+https://q-stat.ru/%D1%81%D1%80%D0%B0%D0%B2%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%BE%D0%B2/,https://q-stat.ru/comparison-of-time-periods/,post (old slug),redirect_301,yes,162,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=162,https://q-stat.ru/comparison-of-time-periods/,post (shortlink),redirect_301,yes,162,,,,query-string rule in .htaccess
+https://q-stat.ru/comparison-of-time-periods/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,162,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/creating-multimeasure-in-power-bi/,https://q-stat.ru/creating-multimeasure-in-power-bi/,post,keep,no,172,ru,200,,
+https://q-stat.ru/en/creating-multimeasure-in-power-bi/,https://q-stat.ru/en/creating-multimeasure-in-power-bi/,post,keep,no,172,en,200,,
+https://q-stat.ru/%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D0%B8%D0%BC%D0%B5%D1%80-%D0%B2-power-bi/,https://q-stat.ru/creating-multimeasure-in-power-bi/,post (old slug),redirect_301,yes,172,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=172,https://q-stat.ru/creating-multimeasure-in-power-bi/,post (shortlink),redirect_301,yes,172,,,,query-string rule in .htaccess
+https://q-stat.ru/creating-multimeasure-in-power-bi/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,172,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/creating-a-table-using-multimeasures/,https://q-stat.ru/creating-a-table-using-multimeasures/,post,keep,no,177,ru,200,,
+https://q-stat.ru/en/creating-a-table-using-multimeasures/,https://q-stat.ru/en/creating-a-table-using-multimeasures/,post,keep,no,177,en,200,,
+https://q-stat.ru/%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D1%82%D0%B0%D0%B1%D0%BB%D0%B8%D1%86%D1%8B-%D1%81-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%D1%8E-%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D0%B8%D0%BC%D0%B5%D1%80/,https://q-stat.ru/creating-a-table-using-multimeasures/,post (old slug),redirect_301,yes,177,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=177,https://q-stat.ru/creating-a-table-using-multimeasures/,post (shortlink),redirect_301,yes,177,,,,query-string rule in .htaccess
+https://q-stat.ru/creating-a-table-using-multimeasures/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,177,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/coronavirus-2019-ncov/,https://q-stat.ru/coronavirus-2019-ncov/,post,keep,no,199,ru,200,,add 2026 block -> /reports/coronavirus/
+https://q-stat.ru/en/coronavirus-2019-ncov/,https://q-stat.ru/en/coronavirus-2019-ncov/,post,keep,no,199,en,200,,
+https://q-stat.ru/?p=199,https://q-stat.ru/coronavirus-2019-ncov/,post (shortlink),redirect_301,yes,199,,301,https://q-stat.ru/coronavirus-2019-ncov/,query-string rule in .htaccess
+https://q-stat.ru/coronavirus-2019-ncov/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,199,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/google-street-view-panoramas-statistics/,https://q-stat.ru/google-street-view-panoramas-statistics/,post,keep,no,250,ru,200,,add 2026 block -> /reports/panoramas/
+https://q-stat.ru/en/google-street-view-panoramas-statistics/,https://q-stat.ru/en/google-street-view-panoramas-statistics/,post,keep,no,250,en,200,,
+https://q-stat.ru/%D1%81%D1%82%D0%B0%D1%82%D0%B8%D1%81%D1%82%D0%B8%D0%BA%D0%B0-%D0%BF%D0%BE-%D0%BF%D0%B0%D0%BD%D0%BE%D1%80%D0%B0%D0%BC%D0%B0%D0%BC-google/,https://q-stat.ru/google-street-view-panoramas-statistics/,post (old slug),redirect_301,yes,250,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=250,https://q-stat.ru/google-street-view-panoramas-statistics/,post (shortlink),redirect_301,yes,250,,,,query-string rule in .htaccess
+https://q-stat.ru/google-street-view-panoramas-statistics/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,250,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/lod2020-gazprombank/,https://q-stat.ru/lod2020-gazprombank/,post,keep,no,270,ru,200,,
+https://q-stat.ru/en/lod2020-gazprombank/,https://q-stat.ru/en/lod2020-gazprombank/,post,keep,no,270,en,200,,
+https://q-stat.ru/%D0%B3%D0%B5%D0%BE%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81-%D0%B4%D0%BB%D1%8F-%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%D0%B0-%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%89%D0%B5%D0%BD/,https://q-stat.ru/lod2020-gazprombank/,post (old slug),redirect_301,yes,270,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=270,https://q-stat.ru/lod2020-gazprombank/,post (shortlink),redirect_301,yes,270,,,,query-string rule in .htaccess
+https://q-stat.ru/lod2020-gazprombank/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,270,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/lod2020-final/,https://q-stat.ru/lod2020-final/,post,keep,no,282,ru,200,,
+https://q-stat.ru/en/lod2020-final/,https://q-stat.ru/en/lod2020-final/,post,keep,no,282,en,200,,
+https://q-stat.ru/%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0-%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE-%D0%BF%D0%BE%D0%B8%D1%81%D0%BA%D0%B0-%D0%B3%D0%BE/,https://q-stat.ru/lod2020-final/,post (old slug),redirect_301,yes,282,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=282,https://q-stat.ru/lod2020-final/,post (shortlink),redirect_301,yes,282,,,,query-string rule in .htaccess
+https://q-stat.ru/lod2020-final/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,282,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/power-query-regexp/,https://q-stat.ru/power-query-regexp/,post,keep,no,287,ru,200,,
+https://q-stat.ru/en/power-query-regexp/,https://q-stat.ru/en/power-query-regexp/,post,keep,no,287,en,200,,
+https://q-stat.ru/%D1%80%D0%B5%D0%B3%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B5-%D0%B2%D1%8B%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2-power-query/,https://q-stat.ru/power-query-regexp/,post (old slug),redirect_301,yes,287,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=287,https://q-stat.ru/power-query-regexp/,post (shortlink),redirect_301,yes,287,,,,query-string rule in .htaccess
+https://q-stat.ru/power-query-regexp/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,287,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/date-total-vs-by-day/,https://q-stat.ru/date-total-vs-by-day/,post,keep,no,311,ru,200,,
+https://q-stat.ru/en/date-total-vs-by-day/,https://q-stat.ru/en/date-total-vs-by-day/,post,keep,no,311,en,200,,
+https://q-stat.ru/%D0%BD%D0%B0%D0%BA%D0%BE%D0%BF%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D0%B8%D1%82%D0%BE%D0%B3-vs-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5-%D0%BF%D0%BE-%D0%B4%D0%BD%D1%8F%D0%BC/,https://q-stat.ru/date-total-vs-by-day/,post (old slug),redirect_301,yes,311,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=311,https://q-stat.ru/date-total-vs-by-day/,post (shortlink),redirect_301,yes,311,,,,query-string rule in .htaccess
+https://q-stat.ru/date-total-vs-by-day/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,311,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/hearthstone-duels-analytics/,https://q-stat.ru/hearthstone-duels-analytics/,post,keep,no,348,ru,200,,add 2026 block -> /reports/hs-duels/
+https://q-stat.ru/en/hearthstone-duels-analytics/,https://q-stat.ru/en/hearthstone-duels-analytics/,post,keep,no,348,en,200,,
+https://q-stat.ru/hearthstone-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-%D1%80%D0%B5%D0%B6%D0%B8%D0%BC%D0%B0-%D0%B4%D1%83%D1%8D%D0%BB%D0%B8/,https://q-stat.ru/hearthstone-duels-analytics/,post (old slug),redirect_301,yes,348,ru,,,WordPress _wp_old_slug; today served by WordPress
+https://q-stat.ru/?p=348,https://q-stat.ru/hearthstone-duels-analytics/,post (shortlink),redirect_301,yes,348,,,,query-string rule in .htaccess
+https://q-stat.ru/hearthstone-duels-analytics/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,348,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,post,keep_rewrite,no,387,ru,200,,Cyrillic slug: canonical stays percent-encoded lower-case
+https://q-stat.ru/en/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,post (no EN text),redirect_301,yes,387,en,,,WPGlobus answers /en/ with RU fallback; not checked live
+https://q-stat.ru/?p=387,https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,post (shortlink),redirect_301,yes,387,,,,query-string rule in .htaccess
+https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,387,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,post,keep_rewrite,no,415,ru,200,,Cyrillic slug: canonical stays percent-encoded lower-case
+https://q-stat.ru/en/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,post (no EN text),redirect_301,yes,415,en,,,WPGlobus answers /en/ with RU fallback; not checked live
+https://q-stat.ru/?p=415,https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,post (shortlink),redirect_301,yes,415,,,,query-string rule in .htaccess
+https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/feed/,https://q-stat.ru/feed/,comment feed,redirect_301,yes,415,,,,per-post comment feed; comments are not migrated
+https://q-stat.ru/category/open-data/,https://q-stat.ru/category/open-data/,category,keep,no,,ru,200,,topic page
+https://q-stat.ru/en/category/open-data/,https://q-stat.ru/en/category/open-data/,category,keep,no,,en,200,,
+https://q-stat.ru/category/powerbi/,https://q-stat.ru/category/powerbi/,category,keep,no,,ru,200,,topic page
+https://q-stat.ru/en/category/powerbi/,https://q-stat.ru/en/category/powerbi/,category,keep,no,,en,,,
+https://q-stat.ru/category/primorskiy-krai/,https://q-stat.ru/category/primorskiy-krai/,category,keep,no,,ru,200,,topic page
+https://q-stat.ru/en/category/primorskiy-krai/,https://q-stat.ru/en/category/primorskiy-krai/,category,keep,no,,en,,,
+https://q-stat.ru/category/russia/,https://q-stat.ru/category/russia/,category,keep,no,,ru,200,,topic page
+https://q-stat.ru/en/category/russia/,https://q-stat.ru/en/category/russia/,category,keep,no,,en,,,
+https://q-stat.ru/category/uncategorized/,https://q-stat.ru/archive/,category,redirect_301,yes,,,200,,'Uncategorized' is not a topic
+https://q-stat.ru/en/category/uncategorized/,https://q-stat.ru/en/archive/,category,redirect_301,yes,,en,,,
+https://q-stat.ru/category/vladivostok/,https://q-stat.ru/category/vladivostok/,category,keep,no,,ru,200,,topic page
+https://q-stat.ru/en/category/vladivostok/,https://q-stat.ru/en/category/vladivostok/,category,keep,no,,en,,,
+https://q-stat.ru/2016/,https://q-stat.ru/2016/,year archive,keep,no,,,,,physical year page
+https://q-stat.ru/2018/,https://q-stat.ru/2018/,year archive,keep,no,,,,,physical year page
+https://q-stat.ru/2019/,https://q-stat.ru/2019/,year archive,keep,no,,,200,,physical year page
+https://q-stat.ru/2020/,https://q-stat.ru/2020/,year archive,keep,no,,,,,physical year page
+https://q-stat.ru/2021/,https://q-stat.ru/2021/,year archive,keep,no,,,,,physical year page
+https://q-stat.ru/2025/,https://q-stat.ru/2025/,year archive,keep,no,,,,,physical year page
+https://q-stat.ru/2026/,https://q-stat.ru/2026/,year archive,keep,no,,,,,physical year page
+https://q-stat.ru/2016/05/,https://q-stat.ru/2016/05/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2018/09/,https://q-stat.ru/2018/09/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2019/06/,https://q-stat.ru/2019/06/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2019/09/,https://q-stat.ru/2019/09/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2019/10/,https://q-stat.ru/2019/10/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2019/11/,https://q-stat.ru/2019/11/,month archive,keep,no,,,200,,linked from the WordPress Archives widget
+https://q-stat.ru/2020/01/,https://q-stat.ru/2020/01/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2020/08/,https://q-stat.ru/2020/08/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2020/10/,https://q-stat.ru/2020/10/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2020/11/,https://q-stat.ru/2020/11/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2021/05/,https://q-stat.ru/2021/05/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2021/06/,https://q-stat.ru/2021/06/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2021/07/,https://q-stat.ru/2021/07/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2025/12/,https://q-stat.ru/2025/12/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/2026/08/,https://q-stat.ru/2026/08/,month archive,keep,no,,,,,linked from the WordPress Archives widget
+https://q-stat.ru/author/admin/,https://q-stat.ru/about/,author archive,redirect_301,yes,,,200,,also removes login-name exposure
+https://q-stat.ru/feed/,https://q-stat.ru/feed/,rss,keep,no,,ru,200,,static RSS 2.0 (served via DirectoryIndex/rewrite)
+https://q-stat.ru/en/feed/,https://q-stat.ru/en/feed/,rss,keep,no,,en,200,,
+https://q-stat.ru/comments/feed/,,comments rss,gone_410,no,,,200,,no comments on the new site
+https://q-stat.ru/sitemap.xml,https://q-stat.ru/sitemap.xml,sitemap,keep,no,,,301,https://q-stat.ru/wp-sitemap.xml,today 301 -> /wp-sitemap.xml
+https://q-stat.ru/wp-sitemap.xml,https://q-stat.ru/sitemap.xml,sitemap,redirect_301,yes,,,200,,
+https://q-stat.ru/wp-sitemap-*.xml,https://q-stat.ru/sitemap.xml,sitemap,redirect_301,yes,,,,,pattern
+https://q-stat.ru/robots.txt,https://q-stat.ru/robots.txt,robots,keep,no,,,200,,rewritten for the static site
+https://q-stat.ru/?s=*,https://q-stat.ru/search/?q=*,search,redirect_301,yes,,,,,pattern; WordPress search -> local search
+https://q-stat.ru/page/*,https://q-stat.ru/archive/,pagination,redirect_301,yes,,,,,pattern; WP had 1 page (100 per page)
+https://q-stat.ru/?attachment_id=20,https://q-stat.ru/,attachment page,redirect_301,yes,20,,,,
+https://q-stat.ru/?attachment_id=24,https://q-stat.ru/,attachment page,redirect_301,yes,24,,,,
+https://q-stat.ru/?attachment_id=29,https://q-stat.ru/dtp-russia/,attachment page,redirect_301,yes,29,,301,https://q-stat.ru/dtp-russia/gen340x2_2718402/,
+https://q-stat.ru/dtp-russia/gen340x2_2718402/,https://q-stat.ru/dtp-russia/,attachment page,redirect_301,yes,29,,200,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=67,https://q-stat.ru/elections-and-rigging-2018/,attachment page,redirect_301,yes,67,,,,
+https://q-stat.ru/elections-and-rigging-2018/vybory/,https://q-stat.ru/elections-and-rigging-2018/,attachment page,redirect_301,yes,67,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=79,https://q-stat.ru/,attachment page,redirect_301,yes,79,,,,
+https://q-stat.ru/?attachment_id=80,https://q-stat.ru/,attachment page,redirect_301,yes,80,,,,
+https://q-stat.ru/?attachment_id=88,https://q-stat.ru/waste-in-the-primorskiy-kray/,attachment page,redirect_301,yes,88,,,,
+https://q-stat.ru/waste-in-the-primorskiy-kray/r5_213_2030_1357_w1200_h678_fmax/,https://q-stat.ru/waste-in-the-primorskiy-kray/,attachment page,redirect_301,yes,88,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=96,https://q-stat.ru/,attachment page,redirect_301,yes,96,,,,
+https://q-stat.ru/?attachment_id=100,https://q-stat.ru/,attachment page,redirect_301,yes,100,,,,
+https://q-stat.ru/?attachment_id=126,https://q-stat.ru/recycling-in-the-russian-federation/,attachment page,redirect_301,yes,126,,,,
+https://q-stat.ru/recycling-in-the-russian-federation/1516966401_gulflifestyle-15062017-business-01/,https://q-stat.ru/recycling-in-the-russian-federation/,attachment page,redirect_301,yes,126,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=134,https://q-stat.ru/,attachment page,redirect_301,yes,134,,,,
+https://q-stat.ru/?attachment_id=144,https://q-stat.ru/unfinished-buildings-vladivostok/,attachment page,redirect_301,yes,144,,,,
+https://q-stat.ru/unfinished-buildings-vladivostok/1525664528260_big_vlru/,https://q-stat.ru/unfinished-buildings-vladivostok/,attachment page,redirect_301,yes,144,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=151,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,151,,,,
+https://q-stat.ru/time-period-selection/s1/,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,151,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=153,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,153,,,,
+https://q-stat.ru/time-period-selection/pbi02_s2-1/,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,153,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=154,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,154,,,,
+https://q-stat.ru/time-period-selection/pbi02_s3/,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,154,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=160,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,160,,,,
+https://q-stat.ru/time-period-selection/mini_screen2/,https://q-stat.ru/time-period-selection/,attachment page,redirect_301,yes,160,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=163,https://q-stat.ru/comparison-of-time-periods/,attachment page,redirect_301,yes,163,,,,
+https://q-stat.ru/comparison-of-time-periods/pbi01_main/,https://q-stat.ru/comparison-of-time-periods/,attachment page,redirect_301,yes,163,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=173,https://q-stat.ru/creating-multimeasure-in-power-bi/,attachment page,redirect_301,yes,173,,,,
+https://q-stat.ru/creating-multimeasure-in-power-bi/pbi03_main/,https://q-stat.ru/creating-multimeasure-in-power-bi/,attachment page,redirect_301,yes,173,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=174,https://q-stat.ru/creating-multimeasure-in-power-bi/,attachment page,redirect_301,yes,174,,,,
+https://q-stat.ru/creating-multimeasure-in-power-bi/pbi03_s1/,https://q-stat.ru/creating-multimeasure-in-power-bi/,attachment page,redirect_301,yes,174,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=178,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,178,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_s1/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,178,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=179,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,179,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_s2/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,179,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=180,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,180,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_s3/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,180,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=182,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,182,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_s4/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,182,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=183,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,183,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_s5/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,183,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=184,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,184,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_main/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,184,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=192,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,192,,,,
+https://q-stat.ru/creating-a-table-using-multimeasures/pbi04_s6/,https://q-stat.ru/creating-a-table-using-multimeasures/,attachment page,redirect_301,yes,192,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=201,https://q-stat.ru/coronavirus-2019-ncov/,attachment page,redirect_301,yes,201,,,,
+https://q-stat.ru/coronavirus-2019-ncov/pbi_coronavirus_main/,https://q-stat.ru/coronavirus-2019-ncov/,attachment page,redirect_301,yes,201,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=211,https://q-stat.ru/coronavirus-2019-ncov/,attachment page,redirect_301,yes,211,,,,
+https://q-stat.ru/coronavirus-2019-ncov/pbi_coronavirus_main2/,https://q-stat.ru/coronavirus-2019-ncov/,attachment page,redirect_301,yes,211,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=253,https://q-stat.ru/google-street-view-panoramas-statistics/,attachment page,redirect_301,yes,253,,,,
+https://q-stat.ru/google-street-view-panoramas-statistics/main/,https://q-stat.ru/google-street-view-panoramas-statistics/,attachment page,redirect_301,yes,253,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=258,https://q-stat.ru/google-street-view-panoramas-statistics/,attachment page,redirect_301,yes,258,,,,
+https://q-stat.ru/google-street-view-panoramas-statistics/google_street_views_stats_example/,https://q-stat.ru/google-street-view-panoramas-statistics/,attachment page,redirect_301,yes,258,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=271,https://q-stat.ru/lod2020-gazprombank/,attachment page,redirect_301,yes,271,,,,
+https://q-stat.ru/lod2020-gazprombank/map/,https://q-stat.ru/lod2020-gazprombank/,attachment page,redirect_301,yes,271,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=277,https://q-stat.ru/lod2020-gazprombank/,attachment page,redirect_301,yes,277,,,,
+https://q-stat.ru/lod2020-gazprombank/map350_216/,https://q-stat.ru/lod2020-gazprombank/,attachment page,redirect_301,yes,277,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=283,https://q-stat.ru/lod2020-final/,attachment page,redirect_301,yes,283,,,,
+https://q-stat.ru/lod2020-final/screen_for_logo/,https://q-stat.ru/lod2020-final/,attachment page,redirect_301,yes,283,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=288,https://q-stat.ru/power-query-regexp/,attachment page,redirect_301,yes,288,,,,
+https://q-stat.ru/power-query-regexp/pbi05_main/,https://q-stat.ru/power-query-regexp/,attachment page,redirect_301,yes,288,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=316,https://q-stat.ru/date-total-vs-by-day/,attachment page,redirect_301,yes,316,,,,
+https://q-stat.ru/date-total-vs-by-day/pbi06_main/,https://q-stat.ru/date-total-vs-by-day/,attachment page,redirect_301,yes,316,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=356,https://q-stat.ru/hearthstone-duels-analytics/,attachment page,redirect_301,yes,356,,,,
+https://q-stat.ru/hearthstone-duels-analytics/hs-duels_main/,https://q-stat.ru/hearthstone-duels-analytics/,attachment page,redirect_301,yes,356,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=385,https://q-stat.ru/,attachment page,redirect_301,yes,385,,,,
+https://q-stat.ru/?attachment_id=389,https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,attachment page,redirect_301,yes,389,,,,
+https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/chatgpt-image-3-%d0%b4%d0%b5%d0%ba-2025-%d0%b3-17_34_34-2/,https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/,attachment page,redirect_301,yes,389,,,,WordPress attachment permalink
+https://q-stat.ru/?attachment_id=416,https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,attachment page,redirect_301,yes,416,,,,
+https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/main_image/,https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/,attachment page,redirect_301,yes,416,,,,WordPress attachment permalink
+https://q-stat.ru/wp-content/uploads/2016/05/gen340x2_2718402-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2016/05/gen340x2_2718402-300x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2016/05/gen340x2_2718402-300x200.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2016/05/gen340x2_2718402-480x300.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2016/05/gen340x2_2718402-640x400.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2016/05/gen340x2_2718402.jpg,,media/original,gone_410,no,29,,,,rights=third_party_unverified: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-1-150x150.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-1-165x105.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-1-198x121.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-1-86x86.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-1.png,https://q-stat.ru/wp-content/uploads/2018/08/q-logo-1.png,media/original,keep,no,24,,,,same path in public build; rights=owner_brand (owner confirms)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-150x150.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-165x105.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-198x121.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo-86x86.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/08/q-logo.png,https://q-stat.ru/wp-content/uploads/2018/08/q-logo.png,media/original,keep,no,20,,,,same path in public build; rights=owner_brand (owner confirms)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-150x150.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-180x180.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-192x192.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-270x250.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-270x270.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-300x300.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-32x32.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-510x510.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-512x235.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-512x297.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-512x350.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-512x444.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo-512x500.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo.png,https://q-stat.ru/wp-content/uploads/2018/09/cropped-q-logo.png,media/original,keep,no,80,,,,same path in public build; rights=owner_brand (owner confirms)
+https://q-stat.ru/wp-content/uploads/2018/09/q-logo-150x150.png,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_brand (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/q-logo.png,https://q-stat.ru/wp-content/uploads/2018/09/q-logo.png,media/original,keep,no,79,,,,same path in public build; rights=owner_brand (owner confirms)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-300x200.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-510x400.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2018/09/vybory.jpg,,media/original,gone_410,no,67,,,,rights=third_party_unverified: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2019/06/cropped-logo_w60-1.jpg,https://q-stat.ru/wp-content/uploads/2019/06/cropped-logo_w60-1.jpg,media/original,keep,no,100,,,,same path in public build; rights=owner_brand (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/06/cropped-logo_w60.jpg,https://q-stat.ru/wp-content/uploads/2019/06/cropped-logo_w60.jpg,media/original,keep,no,96,,,,same path in public build; rights=owner_brand (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-1024x578.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-1110x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-1110x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-1110x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-1200x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-300x169.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax-768x433.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/06/r5_213_2030_1357_w1200_h678_fmax.jpg,,media/original,gone_410,no,88,,,,rights=third_party_unverified: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-1024x512.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-1110x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-1110x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-1110x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-1600x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-300x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01-768x384.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/1516966401_gulflifestyle-15062017-business-01.jpg,,media/original,gone_410,no,126,,,,rights=third_party_unverified: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-1024x651.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-1110x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-1110x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-1110x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-1200x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-300x191.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279-768x488.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/09/5074279.jpg,,media/original,gone_410,no,134,,,,rights=third_party_unverified: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-1000x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-1000x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-1000x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-300x200.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru-768x512.jpg,,media/thumbnail,gone_410,no,,,,,rights=third_party_unverified: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/10/1525664528260_big_vlru.jpg,,media/original,gone_410,no,144,,,,rights=third_party_unverified: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2019/11/mini_screen2-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/mini_screen2-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/mini_screen2-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/mini_screen2.jpg,https://q-stat.ru/wp-content/uploads/2019/11/mini_screen2.jpg,media/original,keep,no,160,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi01_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi01_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi01_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi01_main.jpg,https://q-stat.ru/wp-content/uploads/2019/11/pbi01_main.jpg,media/original,keep,no,163,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-1024x314.jpg,https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-1024x314.jpg,media/thumbnail,keep,no,,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-1110x444.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-1110x500.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-1110x588.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-1920x500.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-300x92.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-510x510.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-570x350.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1-768x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1.jpg,https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s2-1.jpg,media/original,keep,no,153,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-300x272.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-510x510.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-570x350.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-768x444.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-768x500.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-768x624.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3-768x696.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3.jpg,https://q-stat.ru/wp-content/uploads/2019/11/pbi02_s3.jpg,media/original,keep,no,154,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_main.jpg,https://q-stat.ru/wp-content/uploads/2019/11/pbi03_main.jpg,media/original,keep,no,173,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-262x300.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-460x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-460x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-460x350.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-460x444.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-460x500.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1-460x510.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1.jpg,https://q-stat.ru/wp-content/uploads/2019/11/pbi03_s1.jpg,media/original,keep,no,174,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-1024x136.jpg,https://q-stat.ru/wp-content/uploads/2019/11/s1-1024x136.jpg,media/thumbnail,keep,no,,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-1110x188.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-270x188.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-300x40.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-510x188.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-517x188.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-528x188.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-570x188.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1-768x102.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2019/11/s1.jpg,https://q-stat.ru/wp-content/uploads/2019/11/s1.jpg,media/original,keep,no,151,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_main.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_main.jpg,media/original,keep,no,184,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-300x142.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-510x372.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-570x350.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1-768x364.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s1.jpg,media/original,keep,no,178,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-300x108.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-510x301.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-570x301.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2-768x277.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s2.jpg,media/original,keep,no,179,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-300x104.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-510x307.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-570x307.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3-768x266.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s3.jpg,media/original,keep,no,180,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4-270x227.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4-300x129.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4-510x227.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4-517x227.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s4.jpg,media/original,keep,no,182,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-270x219.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-300x96.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-510x219.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-517x219.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-528x219.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5-570x219.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s5.jpg,media/original,keep,no,183,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-300x132.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-510x308.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6-570x308.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi04_s6.jpg,media/original,keep,no,192,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main.jpg,media/original,keep,no,201,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main2-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main2-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main2-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main2.jpg,https://q-stat.ru/wp-content/uploads/2020/01/pbi_coronavirus_main2.jpg,media/original,keep,no,211,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-1009x444.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-1009x500.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-270x250.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-300x180.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-510x510.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-517x235.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-528x297.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-570x350.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example-768x461.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example.jpg,https://q-stat.ru/wp-content/uploads/2020/08/google_street_views_stats_example.jpg,media/original,keep,no,258,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2020/08/main-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/main-270x216.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/main-300x185.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/08/main.jpg,,media/original,gone_410,no,253,,,,rights=unknown: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2020/10/map-1024x574.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-1110x444.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-1110x500.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-1110x624.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-1318x500.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-150x150.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-270x250.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-300x168.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-510x510.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-517x235.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-528x297.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-570x350.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map-768x431.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map.png,,media/original,gone_410,no,271,,,,rights=team_screenshot: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2020/10/map350_216-150x150.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map350_216-270x216.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map350_216-300x188.png,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/10/map350_216.png,,media/original,gone_410,no,277,,,,rights=team_screenshot: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2020/11/screen_for_logo-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/11/screen_for_logo-270x216.jpg,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/11/screen_for_logo-300x185.jpg,,media/thumbnail,gone_410,no,,,,,rights=team_screenshot: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2020/11/screen_for_logo.jpg,,media/original,gone_410,no,283,,,,rights=team_screenshot: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2021/05/pbi05_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/05/pbi05_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/05/pbi05_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/05/pbi05_main.jpg,https://q-stat.ru/wp-content/uploads/2021/05/pbi05_main.jpg,media/original,keep,no,288,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2021/06/pbi06_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/06/pbi06_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/06/pbi06_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/06/pbi06_main.jpg,https://q-stat.ru/wp-content/uploads/2021/06/pbi06_main.jpg,media/original,keep,no,316,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2021/07/hs-duels_main-150x150.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/07/hs-duels_main-270x216.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/07/hs-duels_main-300x185.jpg,,media/thumbnail,drop_404,no,,,,,same path in public build; rights=owner_screenshot (owner confirms); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2021/07/hs-duels_main.jpg,https://q-stat.ru/wp-content/uploads/2021/07/hs-duels_main.jpg,media/original,keep,no,356,,,,same path in public build; rights=owner_screenshot (owner confirms)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-1024x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-1024x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-1024x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-300x185.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1-768x474.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1.jpg,,media/original,gone_410,no,389,,,,rights=ai_generated: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1024x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1024x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-1024x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-300x300.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34-768x768.jpg,,media/thumbnail,gone_410,no,,,,,rights=ai_generated: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2025/12/ChatGPT-Image-3-%D0%B4%D0%B5%D0%BA.-2025-%D0%B3.-17_34_34.jpg,,media/original,gone_410,no,385,,,,rights=ai_generated: excluded from public build (deny by default)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-1024x545.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-1110x444.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-1110x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-1110x624.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-1405x500.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-150x150.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-270x250.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-300x160.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-510x510.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-517x235.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-528x297.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-570x350.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image-768x409.jpg,,media/thumbnail,gone_410,no,,,,,rights=unknown: excluded from public build (deny by default); unreferenced thumbnail — not copied (404 acceptable)
+https://q-stat.ru/wp-content/uploads/2026/08/main_image.jpg,,media/original,gone_410,no,416,,,,rights=unknown: excluded from public build (deny by default)
+https://q-stat.ru/wp-admin/*,,wordpress internal,gone_410,no,,,,,pattern; 
+https://q-stat.ru/wp-login.php,,wordpress internal,gone_410,no,,,,,
+https://q-stat.ru/xmlrpc.php,,wordpress internal,gone_410,no,,,405,,
+https://q-stat.ru/wp-json/*,,wordpress internal,gone_410,no,,,,,pattern; REST API exposes the user list
+https://q-stat.ru/wp-includes/*,,wordpress internal,gone_410,no,,,,,pattern; 
+https://q-stat.ru/wp-content/plugins/*,,wordpress internal,gone_410,no,,,,,pattern; 
+https://q-stat.ru/wp-content/themes/*,,wordpress internal,gone_410,no,,,,,pattern; 
+https://q-stat.ru/wp-*.php,,wordpress internal,gone_410,no,,,,,pattern; 
+https://q-stat.ru/readme.html,,wordpress internal,gone_410,no,,,200,,reveals WordPress
+https://q-stat.ru/license.txt,,wordpress internal,gone_410,no,,,200,,
+https://q-stat.ru/error_log,,wordpress internal,gone_410,no,,,200,,must never be public
+https://q-stat.ru/u946446_q-stat.sql,,wordpress internal,gone_410,no,,,404,,must never be public
+https://q-stat.ru/wp-config.php,,wordpress internal,gone_410,no,,,200,,
+https://q-stat.ru/mailru-domainn7e4e9PdHARmFClH.html,https://q-stat.ru/mailru-domainn7e4e9PdHARmFClH.html,webmaster verification,keep,no,,,,,copy only if the owner still uses the service
+https://q-stat.ru/yandex_b4b41ffb885c80e3.html,https://q-stat.ru/yandex_b4b41ffb885c80e3.html,webmaster verification,keep,no,,,,,copy only if the owner still uses the service
+https://q-stat.ru/reports/cs2-tournament/,https://q-stat.ru/reports/cs2-tournament/,static report,keep,no,,,200,,already static; public build only after WEB-B6 (player nicknames)
+https://q-stat.ru/reports/cs2-tournament,https://q-stat.ru/reports/cs2-tournament/,static report,redirect_301,yes,,,301,http://q-stat.ru/reports/cs2-tournament/,trailing slash (Apache mod_dir)
+,https://q-stat.ru/reports/coronavirus/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/dtp/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/hs-duels/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/long-term/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/panoramas/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/voting2018/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/waste/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/wasteRussia/,interactive report,new,no,,,,,from web/reports; public build per QSTAT_PUBLICATION_BLOCKERS
+,https://q-stat.ru/reports/,site page,new,no,,,,,study catalogue
+,https://q-stat.ru/archive/,site page,new,no,,,,,archive by year
+,https://q-stat.ru/search/,site page,new,no,,,,,local search
+,https://q-stat.ru/methodology/,site page,new,no,,,,,sources & methodology hub
+,https://q-stat.ru/en/reports/,site page,new,no,,,,,
+,https://q-stat.ru/en/archive/,site page,new,no,,,,,
+,https://q-stat.ru/en/search/,site page,new,no,,,,,
+,https://q-stat.ru/en/methodology/,site page,new,no,,,,,
+,https://q-stat.ru/404.html,site page,new,no,,,,,ErrorDocument 404
+http://q-stat.ru/*,https://q-stat.ru/*,host,redirect_301,yes,,,,,today HTTP answers 200 (duplicate host)
+https://www.q-stat.ru/*,https://q-stat.ru/*,host,redirect_301,yes,,,,,already 301 today

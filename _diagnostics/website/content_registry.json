@@ -1,0 +1,1463 @@
+[
+ {
+  "source_id": 1,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "ДТП в России",
+   "en": "Accidents in Russia"
+  },
+  "slug": "dtp-russia",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/dtp-russia/",
+  "original_url_en": "https://q-stat.ru/en/dtp-russia/",
+  "published_local": "2016-05-10T03:48:21+10:00",
+  "published_gmt": "2016-05-10T03:48:21Z",
+  "modified_local": "2020-04-26T19:41:10+10:00",
+  "revisions": {
+   "count": 30,
+   "first": "2018-08-25 03:35:09",
+   "last": "2020-04-26 19:41:09"
+  },
+  "date_note": "post_date 2016-05-10 is inherited from the default 'hello-world' post (old slug); WordPress user registered 2018-08-24; see PROJECT_TIMELINE contradiction #1",
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "open-data",
+   "russia"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2206,
+   "en": 2366
+  },
+  "featured_image": "2016/05/gen340x2_2718402.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   29
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/dtp"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "hello-world"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "dtp",
+  "study_relation": "direct",
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/dtp/"
+ },
+ {
+  "source_id": 61,
+  "type": "page",
+  "status": "publish",
+  "title": {
+   "ru": "Открытые данные",
+   "en": "Open data"
+  },
+  "slug": "open-data",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/open-data/",
+  "original_url_en": "https://q-stat.ru/en/open-data/",
+  "published_local": "2018-09-01T01:45:18+10:00",
+  "published_gmt": "2018-09-01T01:45:18Z",
+  "modified_local": "2020-04-26T11:07:22+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2018-09-01 01:45:18",
+   "last": "2020-04-26 11:07:21"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 466,
+   "en": 366
+  },
+  "featured_image": null,
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/CSSEGISandData/COVID-19/"
+  ],
+  "internal_links": [],
+  "external_links": [
+   "https://coronavirus.jhu.edu/",
+   "https://ru.wikipedia.org",
+   "https://ru.wikipedia.org/wiki/%D0%A1%D1%83%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D1%8B_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8",
+   "https://безопасныедороги.рф/opendata"
+  ],
+  "old_slugs": [],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": "sources page for coronavirus/dtp",
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en"
+ },
+ {
+  "source_id": 66,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Выборы и фальсификация (Приморский край 2018)",
+   "en": "Elections and rigging (Primorsky Krai 2018)"
+  },
+  "slug": "elections-and-rigging-2018",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/elections-and-rigging-2018/",
+  "original_url_en": "https://q-stat.ru/en/elections-and-rigging-2018/",
+  "published_local": "2018-09-19T05:39:19+10:00",
+  "published_gmt": "2018-09-19T05:39:19Z",
+  "modified_local": "2020-04-26T19:10:38+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2018-09-19 05:39:19",
+   "last": "2020-04-26 19:10:19"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "open-data",
+   "primorskiy-krai"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2294,
+   "en": 2401
+  },
+  "featured_image": "2018/09/vybory.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   67
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [],
+  "internal_links": [],
+  "external_links": [
+   "http://www.primorsk.izbirkom.ru/"
+  ],
+  "old_slugs": [
+   "выборы-и-фальсификация-приморский-кр"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "voting2018",
+  "study_relation": "direct",
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/voting2018/"
+ },
+ {
+  "source_id": 74,
+  "type": "page",
+  "status": "publish",
+  "title": {
+   "ru": "О проекте",
+   "en": "About me"
+  },
+  "slug": "about",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/about/",
+  "original_url_en": "https://q-stat.ru/en/about/",
+  "published_local": "2018-09-19T05:53:20+10:00",
+  "published_gmt": "2018-09-19T05:53:20Z",
+  "modified_local": "2021-05-21T18:03:21+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2018-09-19 05:53:20",
+   "last": "2021-05-21 18:03:21"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 299,
+   "en": 309
+  },
+  "featured_image": null,
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [],
+  "internal_links": [],
+  "external_links": [
+   "https://vk.com/… (personal social profile)",
+   "https://www.facebook.com/… (personal social profile)"
+  ],
+  "old_slugs": [],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [
+   "personal_social_links"
+  ],
+  "migration": "migrate_text_ru_en"
+ },
+ {
+  "source_id": 85,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Отходы в Приморском крае",
+   "en": "Waste in the Primorskiy kray"
+  },
+  "slug": "waste-in-the-primorskiy-kray",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/waste-in-the-primorskiy-kray/",
+  "original_url_en": "https://q-stat.ru/en/waste-in-the-primorskiy-kray/",
+  "published_local": "2019-06-08T10:57:20+10:00",
+  "published_gmt": "2019-06-08T10:57:20Z",
+  "modified_local": "2020-04-26T13:32:49+10:00",
+  "revisions": {
+   "count": 19,
+   "first": "2019-06-08 10:57:20",
+   "last": "2020-04-26 13:32:23"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "open-data",
+   "primorskiy-krai"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2486,
+   "en": 2552
+  },
+  "featured_image": "2019/06/r5_213_2030_1357_w1200_h678_fmax.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   88
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/waste"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "отходы-в-приморском-крае"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "waste",
+  "study_relation": "direct",
+  "rights": "owner text; team project — consent needed for names/materials",
+  "publication_flags": [
+   "team_members_named_in_text (WS-10)"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/waste/"
+ },
+ {
+  "source_id": 90,
+  "type": "wpforms",
+  "status": "publish",
+  "title": {
+   "ru": "Специальный отчет"
+  },
+  "slug": "простая-контактная-форма",
+  "slug_percent_encoded": "%d0%bf%d1%80%d0%be%d1%81%d1%82%d0%b0%d1%8f-%d0%ba%d0%be%d0%bd%d1%82%d0%b0%d0%ba%d1%82%d0%bd%d0%b0%d1%8f-%d1%84%d0%be%d1%80%d0%bc%d0%b0",
+  "original_url": null,
+  "original_url_en": null,
+  "published_local": "2019-06-08T11:10:06+10:00",
+  "published_gmt": "2019-06-08T11:10:06Z",
+  "modified_local": "2019-06-08T11:13:37+10:00",
+  "revisions": {
+   "count": 0,
+   "first": null,
+   "last": null
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [],
+  "tags": [],
+  "languages": [
+   "ru"
+  ],
+  "wpglobus_language_meta": null,
+  "has_text": true,
+  "text_chars": {
+   "ru": 2646
+  },
+  "featured_image": null,
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "n/a",
+  "publication_flags": [],
+  "migration": "exclude (inactive WPForms form, never embedded)"
+ },
+ {
+  "source_id": 123,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Переработка мусора в РФ",
+   "en": "Recycling in the Russian Federation"
+  },
+  "slug": "recycling-in-the-russian-federation",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/recycling-in-the-russian-federation/",
+  "original_url_en": "https://q-stat.ru/en/recycling-in-the-russian-federation/",
+  "published_local": "2019-09-28T14:26:37+10:00",
+  "published_gmt": "2019-09-28T14:26:37Z",
+  "modified_local": "2020-04-26T13:26:47+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2019-09-28 14:26:37",
+   "last": "2020-04-26 13:26:46"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "uncategorized",
+   "russia"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 1223,
+   "en": 1215
+  },
+  "featured_image": "2019/09/1516966401_gulflifestyle-15062017-business-01.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   126
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/waste_russia"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "где-сдать-мусор-на-переработку"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "wasteRussia",
+  "study_relation": "direct",
+  "rights": "owner text; team project — consent needed for names/materials",
+  "publication_flags": [
+   "team_members_named_in_text (WR-11)"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/wasteRussia/"
+ },
+ {
+  "source_id": 141,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Долгострои Владивостока",
+   "en": "Unfinished buildings Vladivostok"
+  },
+  "slug": "unfinished-buildings-vladivostok",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/unfinished-buildings-vladivostok/",
+  "original_url_en": "https://q-stat.ru/en/unfinished-buildings-vladivostok/",
+  "published_local": "2019-10-23T17:21:47+10:00",
+  "published_gmt": "2019-10-23T07:21:47Z",
+  "modified_local": "2020-04-26T13:22:49+10:00",
+  "revisions": {
+   "count": 5,
+   "first": "2019-10-23 17:21:47",
+   "last": "2020-04-26 13:21:53"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "primorskiy-krai",
+   "vladivostok"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 421,
+   "en": 422
+  },
+  "featured_image": "2019/10/1525664528260_big_vlru.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   144
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/long-term"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "долгострои-владивостока"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "long-term",
+  "study_relation": "direct",
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/long-term/"
+ },
+ {
+  "source_id": 148,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Выбор временного периода",
+   "en": "Time period selection"
+  },
+  "slug": "time-period-selection",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/time-period-selection/",
+  "original_url_en": "https://q-stat.ru/en/time-period-selection/",
+  "published_local": "2019-11-07T14:27:41+10:00",
+  "published_gmt": "2019-11-07T04:27:41Z",
+  "modified_local": "2020-04-26T13:11:47+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2019-11-07 12:17:33",
+   "last": "2020-04-26 12:59:01"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2232,
+   "en": 2259
+  },
+  "featured_image": "2019/11/mini_screen2.jpg",
+  "inline_images": [
+   "2019/11/s1-1024x136.jpg",
+   "2019/11/pbi02_s2-1-1024x314.jpg",
+   "2019/11/pbi02_s3.jpg"
+  ],
+  "missing_local_images": [],
+  "attachments": [
+   151,
+   153,
+   154,
+   160
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/art02_pbi_time_range_selection"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "выбор-временного-периода"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note"
+ },
+ {
+  "source_id": 162,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Сравнение временных периодов",
+   "en": "Comparison of time periods"
+  },
+  "slug": "comparison-of-time-periods",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/comparison-of-time-periods/",
+  "original_url_en": "https://q-stat.ru/en/comparison-of-time-periods/",
+  "published_local": "2019-11-07T12:56:31+10:00",
+  "published_gmt": "2019-11-07T02:56:31Z",
+  "modified_local": "2020-04-26T13:18:10+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2019-11-07 16:29:37",
+   "last": "2020-04-26 13:17:12"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2174,
+   "en": 2246
+  },
+  "featured_image": "2019/11/pbi01_main.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   163
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/art01_pbi_compare"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "сравнение-периодов"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note"
+ },
+ {
+  "source_id": 172,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Создание мультимер в Power BI",
+   "en": "Creating Multimeasure in Power BI"
+  },
+  "slug": "creating-multimeasure-in-power-bi",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/creating-multimeasure-in-power-bi/",
+  "original_url_en": "https://q-stat.ru/en/creating-multimeasure-in-power-bi/",
+  "published_local": "2019-11-07T19:05:04+10:00",
+  "published_gmt": "2019-11-07T09:05:04Z",
+  "modified_local": "2020-04-26T12:48:19+10:00",
+  "revisions": {
+   "count": 3,
+   "first": "2019-11-07 19:05:04",
+   "last": "2020-04-26 12:48:18"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2204,
+   "en": 2324
+  },
+  "featured_image": "2019/11/pbi03_main.jpg",
+  "inline_images": [
+   "2019/11/pbi03_s1.jpg"
+  ],
+  "missing_local_images": [],
+  "attachments": [
+   173,
+   174
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/art03_pbi_multimeasure"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "создание-мультимер-в-power-bi"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note"
+ },
+ {
+  "source_id": 177,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Создание таблицы с помощью мультимер",
+   "en": "Creating a table using multimeasures"
+  },
+  "slug": "creating-a-table-using-multimeasures",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/creating-a-table-using-multimeasures/",
+  "original_url_en": "https://q-stat.ru/en/creating-a-table-using-multimeasures/",
+  "published_local": "2020-01-25T13:26:04+10:00",
+  "published_gmt": "2020-01-25T03:26:04Z",
+  "modified_local": "2020-04-26T12:40:26+10:00",
+  "revisions": {
+   "count": 14,
+   "first": "2020-01-24 18:41:16",
+   "last": "2020-04-26 12:39:44"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 3231,
+   "en": 3244
+  },
+  "featured_image": "2020/01/pbi04_main.jpg",
+  "inline_images": [
+   "2020/01/pbi04_s1.jpg",
+   "2020/01/pbi04_s2.jpg",
+   "2020/01/pbi04_s3.jpg",
+   "2020/01/pbi04_s6.jpg",
+   "2020/01/pbi04_s4.jpg",
+   "2020/01/pbi04_s5.jpg"
+  ],
+  "missing_local_images": [],
+  "attachments": [
+   178,
+   179,
+   180,
+   182,
+   183,
+   184,
+   192
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 2,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/art04_pbi_dynamic_table"
+  ],
+  "internal_links": [
+   "http://q-stat.ru/%d1%81%d0%be%d0%b7%d0%b4%d0%b0%d0%bd%d0%b8%d0%b5-%d0%bc%d1%83%d0%bb%d1%8c%d1%82%d0%b8%d0%bc%d0%b5%d1%80-%d0%b2-power-bi/"
+  ],
+  "external_links": [
+   "http://On the FORMAT team, you can write a separate large article, but this is somehow another time, but for now I’ll leave a link to the official documentation here.",
+   "https://docs.microsoft.com/en-us/dax/format-function-dax",
+   "https://docs.microsoft.com/ru-ru/power-bi/desktop-tooltips"
+  ],
+  "old_slugs": [
+   "создание-таблицы-с-помощью-мультимер"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note"
+ },
+ {
+  "source_id": 199,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Coronavirus (2019-nCoV)",
+   "en": "Coronavirus (2019-nCoV)"
+  },
+  "slug": "coronavirus-2019-ncov",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/coronavirus-2019-ncov/",
+  "original_url_en": "https://q-stat.ru/en/coronavirus-2019-ncov/",
+  "published_local": "2020-01-26T23:14:43+10:00",
+  "published_gmt": "2020-01-26T13:14:43Z",
+  "modified_local": "2020-04-25T17:48:02+10:00",
+  "revisions": {
+   "count": 8,
+   "first": "2020-01-26 23:14:43",
+   "last": "2020-04-25 17:48:00"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "open-data"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 1213,
+   "en": 1129
+  },
+  "featured_image": "2020/01/pbi_coronavirus_main2.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   201,
+   211
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/CSSEGISandData/COVID-19",
+   "https://github.com/q-stat-ru/coronavirus"
+  ],
+  "internal_links": [],
+  "external_links": [
+   "https://bnonews.com/index.php/2020/01/the-latest-coronavirus-cases/",
+   "https://coronavirus.jhu.edu/",
+   "https://www.google.com/maps/… (personal map/contributor link, id withheld)"
+  ],
+  "old_slugs": [],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "coronavirus",
+  "study_relation": "direct",
+  "rights": "owner text (single author account)",
+  "publication_flags": [
+   "personal_maps_contributor_link"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/coronavirus/"
+ },
+ {
+  "source_id": 250,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Статистика по панорамам Google Street View",
+   "en": "Google Street View Panoramas Statistics"
+  },
+  "slug": "google-street-view-panoramas-statistics",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/google-street-view-panoramas-statistics/",
+  "original_url_en": "https://q-stat.ru/en/google-street-view-panoramas-statistics/",
+  "published_local": "2020-08-09T09:53:38+10:00",
+  "published_gmt": "2020-08-08T23:53:38Z",
+  "modified_local": "2020-08-11T21:11:58+10:00",
+  "revisions": {
+   "count": 14,
+   "first": "2020-08-09 09:31:33",
+   "last": "2020-08-11 20:02:19"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "uncategorized"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2551,
+   "en": 2610
+  },
+  "featured_image": "2020/08/main.jpg",
+  "inline_images": [
+   "2020/08/google_street_views_stats_example.jpg"
+  ],
+  "missing_local_images": [],
+  "attachments": [
+   253,
+   258
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/panoramas"
+  ],
+  "internal_links": [],
+  "external_links": [
+   "https://www.google.ru/maps/… (personal map/contributor link, id withheld)"
+  ],
+  "old_slugs": [
+   "статистика-по-панорамам-google"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "panoramas",
+  "study_relation": "direct",
+  "rights": "owner text (single author account)",
+  "publication_flags": [
+   "personal_maps_contributor_link"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/panoramas/"
+ },
+ {
+  "source_id": 270,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "ГеоИнформСервис для размещения банкоматов Газпромбанк",
+   "en": "GeoInformService for ATM placement Gazprombank"
+  },
+  "slug": "lod2020-gazprombank",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/lod2020-gazprombank/",
+  "original_url_en": "https://q-stat.ru/en/lod2020-gazprombank/",
+  "published_local": "2020-10-04T17:21:31+10:00",
+  "published_gmt": "2020-10-04T07:21:31Z",
+  "modified_local": "2020-10-10T13:26:43+10:00",
+  "revisions": {
+   "count": 7,
+   "first": "2020-10-04 17:21:31",
+   "last": "2020-10-10 13:26:41"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "open-data",
+   "vladivostok",
+   "russia"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 944,
+   "en": 954
+  },
+  "featured_image": "2020/10/map350_216.png",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   271,
+   277
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 2,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/lod2020_bipro"
+  ],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [
+   "геоинформсервис-для-выбора-размещен"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text; team project — consent needed for names/materials",
+  "publication_flags": [
+   "team_members_named_in_text (WEB-B5)"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note"
+ },
+ {
+  "source_id": 282,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Система интеллектуального поиска государственных данных",
+   "en": "State Data Intelligent Search System"
+  },
+  "slug": "lod2020-final",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/lod2020-final/",
+  "original_url_en": "https://q-stat.ru/en/lod2020-final/",
+  "published_local": "2020-11-29T12:25:05+10:00",
+  "published_gmt": "2020-11-29T02:25:05Z",
+  "modified_local": "2021-05-21T18:10:47+10:00",
+  "revisions": {
+   "count": 5,
+   "first": "2020-11-29 12:25:05",
+   "last": "2021-07-26 17:57:29"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "open-data",
+   "russia"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2354,
+   "en": 2575
+  },
+  "featured_image": "2020/11/screen_for_logo.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   283
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 1,
+   "iframes": 1,
+   "code_blocks": 0,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/lod2020_final"
+  ],
+  "internal_links": [],
+  "external_links": [
+   "https://data.gov.ru/"
+  ],
+  "old_slugs": [
+   "система-интеллектуального-поиска-го"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text; team project — consent needed for names/materials",
+  "publication_flags": [
+   "team_members_named_in_text (WEB-B5)"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note"
+ },
+ {
+  "source_id": 287,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Регулярные выражения в Power Query",
+   "en": "Regular expressions in Power Query"
+  },
+  "slug": "power-query-regexp",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/power-query-regexp/",
+  "original_url_en": "https://q-stat.ru/en/power-query-regexp/",
+  "published_local": "2021-05-21T15:13:23+10:00",
+  "published_gmt": "2021-05-21T05:13:23Z",
+  "modified_local": "2021-05-21T17:27:08+10:00",
+  "revisions": {
+   "count": 14,
+   "first": "2021-05-21 15:13:23",
+   "last": "2021-05-21 17:27:06"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 3645,
+   "en": 3644
+  },
+  "featured_image": "2021/05/pbi05_main.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   288
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 8,
+   "tables": 2,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/art05_pbi_regexp"
+  ],
+  "internal_links": [],
+  "external_links": [
+   "https://docs.microsoft.com/ru-ru/power-bi/connect-data/desktop-python-scripts",
+   "https://docs.microsoft.com/ru-ru/power-bi/connect-data/desktop-r-scripts"
+  ],
+  "old_slugs": [
+   "регулярные-выражения-в-power-query"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en"
+ },
+ {
+  "source_id": 311,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Накопительный итог VS Данные по дням",
+   "en": "Cumulative total VS Data by day"
+  },
+  "slug": "date-total-vs-by-day",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/date-total-vs-by-day/",
+  "original_url_en": "https://q-stat.ru/en/date-total-vs-by-day/",
+  "published_local": "2021-06-01T21:25:55+10:00",
+  "published_gmt": "2021-06-01T11:25:55Z",
+  "modified_local": "2021-06-03T19:23:14+10:00",
+  "revisions": {
+   "count": 25,
+   "first": "2021-05-30 18:54:08",
+   "last": "2021-06-03 19:23:12"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "en",
+  "has_text": true,
+  "text_chars": {
+   "ru": 9038,
+   "en": 8938
+  },
+  "featured_image": "2021/06/pbi06_main.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   316
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 22,
+   "tables": 4,
+   "shortcodes": [
+    "views",
+    "views_d"
+   ]
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/art06_pbi_total_vs_by-day"
+  ],
+  "internal_links": [
+   "https://q-stat.ru/creating-multimeasure-in-power-bi/",
+   "https://q-stat.ru/google-street-view-panoramas-statistics/"
+  ],
+  "external_links": [],
+  "old_slugs": [
+   "накопительный-итог-vs-данные-по-дням"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "panoramas",
+  "study_relation": "related",
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru_en"
+ },
+ {
+  "source_id": 348,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Hearthstone. Аналитика режима дуэли.",
+   "en": "Hearthstone. Duel Mode Analytics."
+  },
+  "slug": "hearthstone-duels-analytics",
+  "slug_percent_encoded": null,
+  "original_url": "https://q-stat.ru/hearthstone-duels-analytics/",
+  "original_url_en": "https://q-stat.ru/en/hearthstone-duels-analytics/",
+  "published_local": "2021-07-30T12:44:22+10:00",
+  "published_gmt": "2021-07-30T02:44:22Z",
+  "modified_local": "2021-07-31T23:32:22+10:00",
+  "revisions": {
+   "count": 21,
+   "first": "2021-07-26 19:04:40",
+   "last": "2021-07-31 23:31:13"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "uncategorized"
+  ],
+  "tags": [],
+  "languages": [
+   "en",
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 11397,
+   "en": 11545
+  },
+  "featured_image": "2021/07/hs-duels_main.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   356
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 2,
+   "iframes": 2,
+   "code_blocks": 6,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/q-stat-ru/hs-duels"
+  ],
+  "internal_links": [],
+  "external_links": [
+   "http://hsreplay.net",
+   "https://docs.google.com/spreadsheets/d/17IyxM…",
+   "https://docs.google.com/spreadsheets/d/1YOesi…",
+   "https://hsreplay.net"
+  ],
+  "old_slugs": [
+   "hearthstone-аналитика-режима-дуэли"
+  ],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": "hs-duels",
+  "study_relation": "direct",
+  "rights": "owner text (single author account)",
+  "publication_flags": [
+   "links_to_published_google_sheets (A9)"
+  ],
+  "migration": "migrate_text_ru_en; replace Power BI iframe by archived screenshot + note; add dated block 'Updated interactive study, 2026' -> /reports/hs-duels/"
+ },
+ {
+  "source_id": 387,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Топ продвинутых DAX-приёмов в Power BI: VAR, TOPN, RANKX и другие лайфхаки для аналитиков"
+  },
+  "slug": "топ-продвинутых-dax-приёмов-в-power-bi-var-topn-rankx-и-друг",
+  "slug_percent_encoded": "%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3",
+  "original_url": "https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/",
+  "original_url_en": null,
+  "published_local": "2025-12-03T19:11:14+10:00",
+  "published_gmt": "2025-12-03T09:11:14Z",
+  "modified_local": "2025-12-03T19:29:29+10:00",
+  "revisions": {
+   "count": 21,
+   "first": "2025-12-03 19:11:14",
+   "last": "2025-12-03 19:29:29"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "powerbi"
+  ],
+  "tags": [],
+  "languages": [
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 4102
+  },
+  "featured_image": "2025/12/ChatGPT-Image-3-дек.-2025-г.-17_34_34-1.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   389
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 8,
+   "tables": 1,
+   "shortcodes": []
+  },
+  "github_links": [],
+  "internal_links": [],
+  "external_links": [],
+  "old_slugs": [],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [],
+  "migration": "migrate_text_ru"
+ },
+ {
+  "source_id": 415,
+  "type": "post",
+  "status": "publish",
+  "title": {
+   "ru": "Разработка интерактивного дашборда для анализа любительских турниров CS2"
+  },
+  "slug": "разработка-интерактивного-дашборда",
+  "slug_percent_encoded": "%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0",
+  "original_url": "https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/",
+  "original_url_en": null,
+  "published_local": "2026-08-09T09:54:53+10:00",
+  "published_gmt": "2026-08-08T23:54:53Z",
+  "modified_local": "2026-08-09T10:43:34+10:00",
+  "revisions": {
+   "count": 4,
+   "first": "2026-08-09 09:54:53",
+   "last": "2026-08-09 10:42:50"
+  },
+  "date_note": null,
+  "author": "site owner (single WordPress account)",
+  "categories": [
+   "uncategorized"
+  ],
+  "tags": [],
+  "languages": [
+   "ru"
+  ],
+  "wpglobus_language_meta": "ru",
+  "has_text": true,
+  "text_chars": {
+   "ru": 2659
+  },
+  "featured_image": "2026/08/main_image.jpg",
+  "inline_images": [],
+  "missing_local_images": [],
+  "attachments": [
+   416
+  ],
+  "embeds": {
+   "powerbi_publish_to_web": 0,
+   "iframes": 0,
+   "code_blocks": 1,
+   "tables": 0,
+   "shortcodes": []
+  },
+  "github_links": [
+   "https://github.com/ostu/cs2-tournament-analytics"
+  ],
+  "internal_links": [
+   "https://q-stat.ru/reports/cs2-tournament"
+  ],
+  "external_links": [],
+  "old_slugs": [],
+  "comments": {
+   "status": "closed",
+   "count_field": 0
+  },
+  "new_study": null,
+  "study_relation": null,
+  "rights": "owner text (single author account)",
+  "publication_flags": [
+   "links_to_static_report /reports/cs2-tournament/ (player nicknames — check)"
+  ],
+  "migration": "migrate_text_ru"
+ }
+]

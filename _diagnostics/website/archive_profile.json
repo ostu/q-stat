@@ -1,0 +1,202 @@
+{
+ "generated": "2026-11-27T20:40:20+05:00",
+ "archive_path": "data/q-stat.ru (outside Git; read-only)",
+ "total_bytes": 363698704,
+ "file_count": 13991,
+ "top_level_bytes": {
+  ".htaccess": 823,
+  "blogs": 0,
+  "error_log": 9775020,
+  "index.php": 405,
+  "license.txt": 19903,
+  "mailru-domainn7e4e9PdHARmFClH.html": 31,
+  "readme.html": 7425,
+  "reports": 3737395,
+  "tmp": 50648,
+  "u946446_q-stat.sql": 5902394,
+  "wp-activate.php": 7349,
+  "wp-admin": 10549029,
+  "wp-blog-header.php": 351,
+  "wp-comments-post.php": 2323,
+  "wp-config-sample.php": 3339,
+  "wp-config.php": 3125,
+  "wp-content": 270812231,
+  "wp-cron.php": 5617,
+  "wp-includes": 62680383,
+  "wp-links-opml.php": 2493,
+  "wp-load.php": 3937,
+  "wp-login.php": 51459,
+  "wp-mail.php": 8727,
+  "wp-settings.php": 31055,
+  "wp-signup.php": 34662,
+  "wp-trackback.php": 5214,
+  "xmlrpc.php": 3205,
+  "yandex_b4b41ffb885c80e3.html": 161
+ },
+ "cms": "WordPress",
+ "wordpress_version": "6.9.12",
+ "db_version": "60717",
+ "initial_db_version": "36686",
+ "locale": "ru_RU",
+ "gmt_offset": "10",
+ "permalink_structure": "/%postname%/",
+ "category_base": "(default: category)",
+ "show_on_front": "posts",
+ "posts_per_page": "100",
+ "default_comment_status": "closed",
+ "blog_public": "1",
+ "active_theme": "customizr",
+ "themes": {
+  "capeone": {
+   "version": "v1.0.8",
+   "active": false
+  },
+  "customizr": {
+   "version": "v4.4.24",
+   "active": true
+  },
+  "flash": {
+   "version": "v1.4.12",
+   "active": false
+  },
+  "gaga-corp": {
+   "version": "v1.0.8",
+   "active": false
+  },
+  "onepress": {
+   "version": "v2.3.16",
+   "active": false
+  },
+  "twentynineteen": {
+   "version": "v3.1",
+   "active": false
+  },
+  "twentytwenty": {
+   "version": "v2.9",
+   "active": false
+  },
+  "twentytwentyone": {
+   "version": "v2.6",
+   "active": false
+  }
+ },
+ "plugins": {
+  "akismet": {
+   "version": "v5.6",
+   "active": false
+  },
+  "hello-dolly": {
+   "version": "v1.7.2",
+   "active": false
+  },
+  "ninja-forms": {
+   "version": "v3.13.4",
+   "active": false
+  },
+  "wpforms-lite": {
+   "version": "v1.9.8.4",
+   "active": false
+  },
+  "wpglobus": {
+   "version": "v3.0.0",
+   "active": true
+  },
+  "yandex-metrika": {
+   "version": "v0.8.4",
+   "active": true
+  }
+ },
+ "multilingual": "WPGlobus — URL prefix /en/ for English, RU default without prefix",
+ "sidebar_widgets": [
+  "search-2",
+  "recent-posts-2",
+  "recent-comments-2",
+  "archives-2",
+  "categories-2",
+  "meta-2"
+ ],
+ "tables": {
+  "wp_actionscheduler_actions": 1252,
+  "wp_actionscheduler_claims": 0,
+  "wp_actionscheduler_groups": 2,
+  "wp_actionscheduler_logs": 3748,
+  "wp_commentmeta": 0,
+  "wp_comments": 217,
+  "wp_links": 0,
+  "wp_nf3_action_meta": 78,
+  "wp_nf3_actions": 4,
+  "wp_nf3_chunks": 0,
+  "wp_nf3_field_meta": 0,
+  "wp_nf3_fields": 4,
+  "wp_nf3_form_meta": 98,
+  "wp_nf3_forms": 1,
+  "wp_nf3_object_meta": 0,
+  "wp_nf3_objects": 0,
+  "wp_nf3_relationships": 0,
+  "wp_nf3_upgrades": 1,
+  "wp_options": 236,
+  "wp_postmeta": 262,
+  "wp_posts": 294,
+  "wp_term_relationships": 28,
+  "wp_term_taxonomy": 7,
+  "wp_termmeta": 0,
+  "wp_terms": 7,
+  "wp_usermeta": 30,
+  "wp_users": 1,
+  "wp_wpforms_tasks_meta": 61
+ },
+ "posts_by_type_status": {
+  "post:publish": 18,
+  "revision:inherit": 232,
+  "attachment:inherit": 39,
+  "page:publish": 2,
+  "nav_menu_item:publish": 2,
+  "wpforms:publish": 1
+ },
+ "comments": {
+  "comment:spam": 216,
+  "trackback:0": 1
+ },
+ "users": 1,
+ "sensitive_presence": {
+  "wp_config_php": true,
+  "wp_config_db_credentials": true,
+  "wp_config_salts_defined": 8,
+  "sql_dump": "u946446_q-stat.sql",
+  "sql_dump_contains": [
+   "wp_users (password hash, e-mail)",
+   "wp_usermeta (session tokens)",
+   "wp_comments (spam: author e-mail/IP)",
+   "wp_options secret-bearing keys: mailserver_pass, mailserver_login, ninja_forms_oauth_client_secret, admin_email"
+  ],
+  "error_log_bytes": 9775020,
+  "error_log_reveals": "server account path; PHP fatals from direct hits on wp-settings.php",
+  "htaccess_files": [
+   ".htaccess",
+   "reports/cs2-tournament/.htaccess",
+   "wp-content/uploads/wpforms/.htaccess"
+  ],
+  "verification_files": [
+   "mailru-domainn7e4e9PdHARmFClH.html",
+   "yandex_b4b41ffb885c80e3.html"
+  ],
+  "executables_outside_wp": [],
+  "backups_archives": [],
+  "other_dirs": {
+   "reports/cs2-tournament": "static HTML dashboard (2026), linked from post 415",
+   "blogs/media": "empty",
+   "tmp": "ava.jpg (unreferenced)"
+  }
+ },
+ "uploads": {
+  "files": 308,
+  "bytes": 16679373,
+  "by_kind": {
+   "thumbnail": 264,
+   "original": 39,
+   "plugin_cache": 5
+  },
+  "attachments": 39,
+  "missing_attachment_files": []
+ }
+}
