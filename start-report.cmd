@@ -1,7 +1,7 @@
 @echo off
 rem Q-Stat Revival: local preview of the static HTML reports.
 rem Starts a local web server on 127.0.0.1 only and opens a report in the default browser.
-rem Usage: start-report.cmd [port] [report]   report = coronavirus (default) | dtp | hs-duels | long-term | index
+rem Usage: start-report.cmd [port] [report]   report = coronavirus (default) | dtp | hs-duels | long-term | panoramas | index
 rem Requires Python 3 (the project .venv is used when present). Stop the server with Ctrl+C.
 setlocal
 cd /d "%~dp0"

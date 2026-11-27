@@ -296,3 +296,36 @@ data/raw/long_term/osm/        разовая выгрузка Overpass вне G
 ### 14.3 Запуск
 - `start-report.cmd 8848 long-term` → http://127.0.0.1:8848/reports/long-term/index.html
 - `python -m src.long_term.journal_rows` → `python -m src.long_term.build` → `python -m src.long_term.report_stats` → `python -m pytest`
+
+## 15. Решения Stage 10a — panoramas (2026-11-27)
+
+> Дополняет §11–14. Подробности — PANORAMAS_IMPLEMENTATION_REPORT и PANORAMAS_EXPORT_GUIDE.
+
+### 15.1 Новое в структуре
+```
+src/panoramas/                 history (чтение data.csv только на чтение + snapshots_new.csv, интервалы, округление, серии),
+                               build (→ data/{meta,history,manifest}.json), export_catalog (Stage 10b, запускает владелец)
+src/panoramas/snapshots_new.csv   новые фактические снимки счётчиков от владельца (сейчас только заголовок)
+web/reports/panoramas/         index.html, app.js, pan.css, sections/ (4 раздела + common.js), i18n/, data/
+tests/test_panoramas.py, tests/e2e/test_panoramas_ui.py
+data/private/panoramas/        OAuth-клиент владельца и (по ключу) токен — вне Git
+data/raw/panoramas/catalog/    photos.jsonl, state.json, catalog_<дата>.csv — сырая выгрузка каталога вне Git
+```
+`.gitignore` дополнительно исключает `client_secret*.json` и `**/token.json` в любом каталоге.
+
+### 15.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Аналитика только по наблюдениям: интервалы между снимками (изменение, длина, средний прирост за интервал), длинные перерывы, отрицательные изменения, годовые значения только при снимках у обеих границ; без интерполяции и без значений после последнего снимка | `src/panoramas/history.py` (`intervals`, `yearly`, `value_near`) | Любые ручные ряды накопленных счётчиков |
+| Определение режима округления по хвосту кратных значений и погрешность среднего за интервал | `history.precision_regime`, `_mark_precision` | Источники, которые начали округлять значения |
+| Прозрачное выявление «серий» по скачкам накопленного счётчика с датировкой скобкой наблюдений; сравнение «до / после» только при сопоставимых окнах | `history.detect_series`, `views_around` | Публикации, кампании, выпуски — без внешних меток событий |
+| Версионный файл новых фактических наблюдений с запретом дублей дат | `snapshots_new.csv`, `history.load` | Продолжение исторических рядов владельцем |
+| Локальная выгрузка из Google API от имени владельца: OAuth installed-app + PKCE + loopback, токен в памяти, постраничная выгрузка с возобновлением (`state.json`), повторы 429/5xx, обновление при 401, остановка при 403; HTTP подменяется в тестах | `src/panoramas/export_catalog.py` | Другие личные выгрузки владельца без передачи секретов ассистенту |
+| Интервальный график (отрезок на всю длину интервала, custom series `encode: {x: [0, 1], y: 2}`), ось времени с делениями по годам | `web/reports/panoramas/sections/views.js`, `common.timeAxis` | Разреженные ряды с неравными интервалами |
+
+**Расширение под Stage 10b:** разделы каталога добавляются в `SECTIONS`/`ORDER` в `app.js` при `meta.catalog === true` (появление `data/catalog.json`); исторические разделы от каталога не зависят.
+
+### 15.3 Запуск
+- `start-report.cmd 8848 panoramas` → http://127.0.0.1:8848/reports/panoramas/index.html
+- `python -m src.panoramas.build` → `python -m pytest`
+- Stage 10b (владелец): `python -m src.panoramas.export_catalog --client-secret data\private\panoramas\client_secret.json`

@@ -1,0 +1,7 @@
+/* Report-specific styles for «Google Street View: история моего вклада» (built on qstat.css tokens). */
+.pan-legend { font-size: 12px; color: var(--qs-text-2); margin: 0 0 6px; }
+.pan-history { margin: 0; padding-left: 20px; font-size: 13px; color: var(--qs-text-2); }
+.pan-history li { margin: 4px 0; }
+.qs-table td { white-space: normal; }
+.qs-table td:first-child { white-space: nowrap; }
+@media (max-width: 560px) { .pan-legend { font-size: 11px; } }

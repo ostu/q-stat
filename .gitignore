@@ -49,3 +49,7 @@ __pycache__/
 debug.log
 *.env
 .env*
+
+# OAuth client files and tokens must never be tracked, wherever they are placed (Panoramas Stage 10b export)
+client_secret*.json
+**/token.json
