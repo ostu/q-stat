@@ -1,0 +1,12 @@
+{
+ "status": "ok",
+ "path": "data/raw/osm/recycling_ru_2026-11-27.json",
+ "endpoint": "https://overpass-api.de/api/interpreter",
+ "query": "[out:json][timeout:900];\n(area[\"ISO3166-1\"=\"RU\"][\"admin_level\"=\"2\"];\n area[\"ISO3166-2\"=\"UA-43\"]; area[\"ISO3166-2\"=\"UA-40\"]; area[\"ISO3166-2\"=\"RU-CR\"]; area[\"ISO3166-2\"=\"RU-SEV\"];)->.a;\nnwr[\"amenity\"=\"recycling\"](area.a);\nout center tags;",
+ "osm_base_timestamp": "2026-11-27T13:21:34Z",
+ "retrieved": "2026-11-27T13:24:08+00:00",
+ "bytes": 1616458,
+ "sha256": "d02bfa4c454d80b6ca5ef2bf2690b1cd05226187821799c6b3d5ea663b243750",
+ "elements": 6166,
+ "licence": "ODbL 1.0 — © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)"
+}

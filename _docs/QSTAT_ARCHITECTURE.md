@@ -416,3 +416,38 @@ tests/test_waste.py, tests/e2e/test_waste_ui.py
 ### 18.3 Запуск
 - `python -m src.waste.rpn_fetch` (однократно) → `python -m src.waste.build` → `python -m pytest`
 - `start-report.cmd 8848 waste` → http://127.0.0.1:8848/reports/waste/index.html
+
+## 19. Решения Stage 16 — wasteRussia и общий слой Росприроднадзора (2026-11-27)
+
+> Подробности — WASTERUSSIA_IMPLEMENTATION_REPORT.
+
+### 19.1 Новое в структуре
+```
+src/common/rpn/                общий слой 2-ТП (отходы): registry (единый lock 21 файла, SHA-256, регистрация файлов прежних этапов
+                               без копий), fetch (только отсутствующие файлы), forms (раскладки 18/29 граф, показатели, версии формы,
+                               тождество баланса), subjects (unit_id + словарь вариантов названий), parse (разделы I, II, ФККО),
+                               checks (итог = сумма, тождества, разрывы, покрытие), lock.json
+src/wasteRussia/               osm_fetch (один запрос Overpass + osm_lock.json), population (импорт и проверка численности),
+                               build (→ data/*.json), i18n (RU/EN)
+data/raw/rpn/{section2,fkko}/  сырые файлы 2-ТП (вне Git); раздел I — в data/raw/waste/rpn/ (Stage 14)
+data/raw/osm/                  снимок OSM (вне Git)
+web/reports/wasteRussia/       index.html, app.js, wr.css, sections/ (9 разделов + common.js), i18n/, data/{meta,s1,s2,fkko,osm,percapita,manifest}.json
+tests/test_waste_russia.py, tests/e2e/test_waste_russia_ui.py
+```
+Карты: `ru-regions-ne10m.json` (85 субъектов, Natural Earth) + `geo-laea.js`; точки OSM — scatter на geo с атрибуцией ODbL.
+
+### 19.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Единый lock с регистрацией существующих файлов | `src/common/rpn/registry.py` | Повторное использование загрузок без копий |
+| Разбор ведомственных форм по номерам граф с проверкой заголовков и версий формы | `forms.py`, `parse.py` | Любая форма с меняющейся структурой |
+| Словарь вариантов названий субъектов → unit_id | `subjects.py` | Сопоставление таблиц «по субъектам» |
+| «Итог источника» и «сумма субъектов» как разные ряды | `parse.section2`, `sections/tko.js` | Таблицы с итогами, исключающими перемещения |
+| Концентрация (топ-N, накопленная доля, HHI) | `wasteRussia/build.concentration` | Региональные распределения |
+| Импорт данных владельца с проверкой и lock | `wasteRussia/population.py` | Данные, недоступные автоматически |
+| Один воспроизводимый запрос Overpass + дедупликация + point-in-polygon | `wasteRussia/osm_fetch.py`, `build.osm` | Объекты OSM по субъектам |
+| Строка метаданных с полем «Ограничение» | `wasteRussia/sections/common.js` | Перенос в `web/components` — вместе с рефакторингом waste (WR-15) |
+
+### 19.3 Запуск
+- `python -m src.common.rpn.registry` → `python -m src.wasteRussia.build` → `python -m pytest`
+- `start-report.cmd 8848 wasteRussia` → http://127.0.0.1:8848/reports/wasteRussia/index.html

@@ -1,0 +1,11 @@
+/* Report-specific styles for «Отходы России» (built on qstat.css tokens). */
+.qs-table td { white-space: normal; }
+.qs-table td:first-child { white-space: nowrap; }
+.wr-meta { font-size: 12px; margin: -4px 0 8px; line-height: 1.45; }
+.wr-callout { border: 1px solid var(--qs-border); border-left: 4px solid #d55e00; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.wr-scroll { max-height: 460px; overflow: auto; }
+.wr-timeline { margin: 0; padding-left: 18px; font-size: 13px; color: var(--qs-text-2); }
+.wr-timeline li { margin: 5px 0; }
+.wr-section-title { font-size: 15px; font-weight: 600; margin: 14px 0 0; color: var(--qs-text); }
+.wr-attrib { font-size: 11px; color: var(--qs-muted); text-align: right; margin-top: 2px; }
+.wr-pending { border-left: 4px solid #8c8c8c; }

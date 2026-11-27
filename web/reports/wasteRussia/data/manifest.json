@@ -1,0 +1,29 @@
+{
+ "built": "2026-11-27T13:24:36+00:00",
+ "files": {
+  "meta.json": {
+   "bytes": 26644,
+   "sha256": "897b9e5d2f0a16367a561d4402ea79507238e052fc50daea5bd473e96b9085e4"
+  },
+  "s1.json": {
+   "bytes": 139620,
+   "sha256": "778ac06adc6b02992cd92d5eff2b4f2982e2c7afc057793e319d067bb9c2901f"
+  },
+  "s2.json": {
+   "bytes": 49348,
+   "sha256": "ad8cc91624d1b6fcaf3c23b11ea8647e8c5aa957c5ab46785893c9644b2b18a5"
+  },
+  "fkko.json": {
+   "bytes": 92992,
+   "sha256": "6ae4aebf3419499ba8f1ff84efa7220a36ba1a86cbe16a8411dc7f5796f5cd7b"
+  },
+  "osm.json": {
+   "bytes": 161210,
+   "sha256": "390d7d471865b99e2db988047defb4fd9bba70e2cbb6a373f18cef9d450ab427"
+  },
+  "percapita.json": {
+   "bytes": 78,
+   "sha256": "e458d57263d70d58f90033bcef3fc4cdf58eb574371f649da31bf9d942e7ff04"
+  }
+ }
+}
