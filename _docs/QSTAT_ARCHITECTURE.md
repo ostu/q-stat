@@ -358,3 +358,32 @@ data/raw/geo/geonames/, data/raw/geo/ne_populated/   справочники (в�
 ### 16.3 Запуск
 - `python -m src.panoramas.catalog_build` → `python -m src.panoramas.build` → `python -m pytest`
 - `start-report.cmd 8848 panoramas` → http://127.0.0.1:8848/reports/panoramas/index.html
+
+## 17. Решения Stage 12 — voting2018 (2026-11-27)
+
+> Подробности — VOTING2018_IMPLEMENTATION_REPORT.
+
+### 17.1 Новое в структуре
+```
+src/common/xls.py              чтение BIFF8 .xls (стандартная библиотека; вынесено из диагностики hs-duels)
+src/voting2018/                protocols (разбор протоколов, контрольные соотношения), build (атрибуция ТИК, сопоставление дней,
+                               метрики, статистика, чувствительность → data/*.json), i18n (RU/EN), tik_reference.csv
+web/reports/voting2018/        index.html, app.js, v18.css, sections/ (6 разделов + common.js), i18n/, data/{meta,uik,stats,manifest}.json
+tests/test_voting2018.py, tests/e2e/test_voting2018_ui.py
+```
+Карты: контур края из `web/assets/geo/ru-regions-ne10m.json` (Natural Earth) и подложка Владивостока `vladivostok-osm.json` (из long-term). Тайлов и ключей нет.
+
+### 17.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Разбор протоколов по тексту строк + контрольные соотношения 67-ФЗ | `src/voting2018/protocols.py` | Другие выборы в формате «Сводная таблица» |
+| Сопоставление объектов между срезами по составному ключу (территория, номер) с допуском и категориями «сопоставлен / неопределённо / новый / отсутствует / отменён» | `build.correspond` | Любые панельные сравнения участков, объектов, точек |
+| Три явных знаменателя и «только отношения сумм» (тест: итог ≠ среднее процентов) | `build.summary`, `sections/common.js` | Любые доли |
+| Гистограммы с двумя весами в браузере по построчным данным | `sections/common.js` (`hist`, `filterRows`) | Распределения с фильтрами без пересборки |
+| Модели-ориентиры с фиксированным зерном (биномиальная, размытая, внутри группы) | `build.integer_pct` | Проверки «круглых» значений |
+| Робастный z внутри группы | `build.robust_z` | Поиск необычных объектов с учётом неоднородности |
+| Анализ чувствительности к критериям отбора с пересчётом знаменателей и видимым официальным итогом | `build.sensitivity`, `sections/statistics.js` | Любая «фильтрация выбросов» |
+
+### 17.3 Запуск
+- `python -m src.voting2018.build` → `python -m pytest`
+- `start-report.cmd 8848 voting2018` → http://127.0.0.1:8848/reports/voting2018/index.html

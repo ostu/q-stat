@@ -1,0 +1,13 @@
+/* Report-specific styles for «Выборы губернатора Приморья 2018» (built on qstat.css tokens). */
+.qs-table td { white-space: normal; }
+.qs-table td:first-child { white-space: nowrap; }
+.v18-alt { border-left: 3px solid var(--qs-border); padding-left: 8px; }
+.v18-badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 9px; background: var(--qs-surface-2, #eee); color: var(--qs-text-2); margin-left: 4px; }
+.v18-badge--warn { background: #fde7d9; color: #8a3b0a; }
+:root[data-theme="dark"] .v18-badge--warn { background: #4a2a14; color: #f5c7a6; }
+.v18-timeline { margin: 0; padding-left: 18px; font-size: 13px; color: var(--qs-text-2); }
+.v18-timeline li { margin: 5px 0; }
+.v18-section-title { font-size: 15px; font-weight: 600; margin: 18px 0 2px; color: var(--qs-text); }
+.v18-official { font-size: 13px; padding: 8px 10px; border: 1px solid var(--qs-border); border-radius: 8px; margin-bottom: 8px; }
+.v18-scroll { max-height: 460px; overflow: auto; }
+@media (max-width: 560px) { .v18-timeline { font-size: 12px; } }
