@@ -1,0 +1,832 @@
+{
+ "containers": {
+  "Waste.pbit": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 623,
+    "DataModelSchema": 108916,
+    "DiagramLayout": 2146,
+    "Report/Layout": 159364,
+    "Settings": 282,
+    "Metadata": 234,
+    "Report/LinguisticSchema": 2076,
+    "Report/StaticResources/SharedResources/BaseThemes/CY18SU07.json": 1126,
+    "SecurityBindings": 358
+   },
+   "zip_timestamp_max": "2026-11-26 05:35",
+   "version": "1.28",
+   "custom_visuals": [],
+   "has_datamodel_cache": false
+  },
+  "Waste.pbix": {
+   "parts": {
+    "Version": 8,
+    "[Content_Types].xml": 635,
+    "DataMashup": 33920,
+    "DiagramLayout": 2146,
+    "Report/Layout": 159016,
+    "Settings": 15,
+    "Metadata": 715,
+    "Report/LinguisticSchema": 2076,
+    "Report/StaticResources/SharedResources/BaseThemes/CY18SU07.json": 1126,
+    "SecurityBindings": 326,
+    "DataModel": 1006288
+   },
+   "zip_timestamp_max": "2019-06-09 16:22",
+   "version": "1.17",
+   "custom_visuals": [],
+   "has_datamodel_cache": true
+  }
+ },
+ "model": {
+  "culture": "en-US",
+  "tables": [
+   {
+    "name": "Category",
+    "source_kind": "m",
+    "columns": [
+     "CodeFKKO",
+     "WasteName",
+     "OriginWaste",
+     "TechnologicalProcess",
+     "CompositionWaste",
+     "CompositionMin",
+     "CompositionMax",
+     "StateOfAggregation",
+     "HazardClass",
+     "Note"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\Category.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Duplicates",
+     "Filtered Rows",
+     "Replaced Value1",
+     "Replaced Value4",
+     "Replaced Value3",
+     "Replaced Value5",
+     "Replaced Value6",
+     "Replaced Value",
+     "Replaced Value2",
+     "Changed Type1"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\Category.csv\"),[Delimiter=\",\", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"CodeFKKO\", Int64.Type}, {\"WasteName\", type text}, {\"OriginWaste\", type text}, {\"TechnologicalProcess\", type text}, {\"CompositionWaste\", type text}, {\"CompositionMin\", type text}, {\"CompositionMax\", type text}, {\"StateOfAggregation\", type text}, {\"HazardClass\", type text}, {\"Note\", type text}}),\n    #\"Removed Duplicates\" = Table.Distinct(#\"Changed Type\", {\"CodeFKKO\"}),\n    #\"Filtered Rows\" = Table.SelectRows(#\"Removed Duplicates\", each [CodeFKKO] <> null),\n    #\"Replaced Value1\" = Table.ReplaceValue(#\"Filtered Rows\",\"І\",\"I\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value4\" = Table.ReplaceValue(#\"Replaced Value1\",\"IV\",\"4\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value3\" = Table.ReplaceValue(#\"Replaced Value4\",\"V\",\"5\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value5\" = Table.ReplaceValue(#\"Replaced Value3\",\"III\",\"3\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value6\" = Table.ReplaceValue(#\"Replaced Value5\",\"II\",\"2\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Replaced Value6\",\"I\",\"1\",Replacer.ReplaceText,{\"HazardClass\"}),\n    #\"Replaced Value2\" = Table.ReplaceValue(#\"Replaced Value\",\"\",\"5\",Replacer.ReplaceValue,{\"HazardClass\"}),\n    #\"Changed Type1\" = Table.TransformColumnTypes(#\"Replaced Value2\",{{\"HazardClass\", Int64.Type}})\nin\n    #\"Changed Type1\""
+   },
+   {
+    "name": "EstimatedLocalWaste",
+    "source_kind": "m",
+    "columns": [
+     "LocalityName",
+     "EstimatedWaste",
+     "ProjectPower",
+     "FactPower",
+     "DeficitPowerBurial",
+     "DeficitPowerProcessing",
+     "DistrictForMap",
+     "lat",
+     "lon",
+     "Norm",
+     "pop2015",
+     "waste2015",
+     "NumLoc"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\EstimatedLocalWaste.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\EstimatedLocalWaste.csv\"),[Delimiter=\",\", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"LocalityName\", type text}, {\"EstimatedWaste\", type number}, {\"ProjectPower\", Int64.Type}, {\"FactPower\", Int64.Type}, {\"DeficitPowerBurial\", type number}, {\"DeficitPowerProcessing\", type number}, {\"lat\", type number}, {\"lon\", type number}, {\"pop2015\", Int64.Type}, {\"waste2015\", type number}, {\"NumLoc\", Int64.Type}})\nin\n    #\"Changed Type\""
+   },
+   {
+    "name": "data",
+    "source_kind": "m",
+    "columns": [
+     "NumLocality",
+     "FKKO",
+     "StatDate",
+     "Weight",
+     "Volume"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\data.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\data.csv\"),[Delimiter=\",\", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"NumLocality\", Int64.Type}, {\"FKKO\", Int64.Type}, {\"StatDate\", type date}, {\"Weight\", type number}, {\"Volume\", type number}})\nin\n    #\"Changed Type\""
+   },
+   {
+    "name": "dumps",
+    "source_kind": "m",
+    "columns": [
+     "NumDump",
+     "DumpName",
+     "DumpLocFull",
+     "AreaGA",
+     "DumpRegion",
+     "DumpLoc",
+     "latitude",
+     "longitude"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\dumps.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\dumps.csv\"),[Delimiter=\",\", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"NumDump\", Int64.Type}, {\"DumpName\", type text}, {\"DumpLocFull\", type text}, {\"AreaGA\", type number}, {\"DumpRegion\", type text}, {\"DumpLoc\", type text}, {\"latitude\", type number}, {\"longitude\", type number}})\nin\n    #\"Changed Type\""
+   },
+   {
+    "name": "facilities",
+    "source_kind": "m",
+    "columns": [
+     "Num",
+     "FactoryName",
+     "FactoryLoc",
+     "Latitude",
+     "Longitude"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\facilities.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Columns"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\facilities.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Num\", Int64.Type}, {\"FactoryName\", type text}, {\"FactoryLoc\", type text}, {\"Type\", type text}, {\"Металлолом\", type number}, {\"Отработанные аккумуляторы\", type number}, {\"Полимерные отходы\", type number}, {\"Резина\", type number}, {\"Стеклобой и стеклотара\", type number}, {\"Latitude\", type number}, {\"Longitude\", type number}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"Металлолом\", \"Отработанные аккумуляторы\", \"Полимерные отходы\", \"Резина\", \"Стеклобой и стеклотара\", \"Type\"})\nin\n    #\"Removed Columns\""
+   },
+   {
+    "name": "facilitiesType",
+    "source_kind": "m",
+    "columns": [
+     "Num",
+     "ServiceType"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\facilities.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Columns",
+     "Split Column by Delimiter",
+     "Changed Type1",
+     "Unpivoted Columns",
+     "Removed Columns1",
+     "Replaced Value",
+     "Filtered Rows",
+     "Renamed Columns",
+     "Capitalized Each Word"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\facilities.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Num\", Int64.Type}, {\"FactoryName\", type text}, {\"FactoryLoc\", type text}, {\"Type\", type text}, {\"Металлолом\", type number}, {\"Отработанные аккумуляторы\", type number}, {\"Полимерные отходы\", type number}, {\"Резина\", type number}, {\"Стеклобой и стеклотара\", type number}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"Металлолом\", \"Отработанные аккумуляторы\", \"Полимерные отходы\", \"Резина\", \"Стеклобой и стеклотара\", \"FactoryName\", \"FactoryLoc\", \"Latitude\", \"Longitude\"}),\n    #\"Split Column by Delimiter\" = Table.SplitColumn(#\"Removed Columns\", \"Type\", Splitter.SplitTextByDelimiter(\";\", QuoteStyle.Csv), {\"Type.1\", \"Type.2\", \"Type.3\", \"Type.4\", \"Type.5\", \"Type.6\"}),\n    #\"Changed Type1\" = Table.TransformColumnTypes(#\"Split Column by Delimiter\",{{\"Type.1\", type text}, {\"Type.2\", type text}, {\"Type.3\", type text}, {\"Type.4\", type text}, {\"Type.5\", type text}, {\"Type.6\", type text}}),\n    #\"Unpivoted Columns\" = Table.UnpivotOtherColumns(#\"Changed Type1\", {\"Num\"}, \"Attribute\", \"Value\"),\n    #\"Removed Columns1\" = Table.RemoveColumns(#\"Unpivoted Columns\",{\"Attribute\"}),\n    #\"Replaced Value\" = Table.ReplaceValue(#\"Removed Columns1\",\" \",\"\",Replacer.ReplaceText,{\"Value\"}),\n    #\"Filtered Rows\" = Table.SelectRows(#\"Replaced Value\", each [Value] <> \"\"),\n    #\"Renamed Columns\" = Table.RenameColumns(#\"Filtered Rows\",{{\"Value\", \"ServiceType\"}}),\n    #\"Capitalized Each Word\" = Table.TransformColumns(#\"Renamed Columns\",{{\"ServiceType\", Text.Proper, type text}})\nin\n    #\"Capitalized Each Word\""
+   },
+   {
+    "name": "facilitiesPrice",
+    "source_kind": "m",
+    "columns": [
+     "Num",
+     "Recyclables",
+     "Price"
+    ],
+    "measures": {},
+    "files": [
+     "<профиль пользователя>\\Desktop\\Отходы\\facilities.csv"
+    ],
+    "steps": [
+     "Source",
+     "Promoted Headers",
+     "Changed Type",
+     "Removed Columns",
+     "Unpivoted Columns",
+     "Renamed Columns"
+    ],
+    "expression": "let\n    Source = Csv.Document(File.Contents(\"<профиль пользователя>\\Desktop\\Отходы\\facilities.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Num\", Int64.Type}, {\"FactoryName\", type text}, {\"FactoryLoc\", type text}, {\"Type\", type text}, {\"Металлолом\", type number}, {\"Отработанные аккумуляторы\", type number}, {\"Полимерные отходы\", type number}, {\"Резина\", type number}, {\"Стеклобой и стеклотара\", type number}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"FactoryName\", \"FactoryLoc\", \"Type\", \"Latitude\", \"Longitude\"}),\n    #\"Unpivoted Columns\" = Table.UnpivotOtherColumns(#\"Removed Columns\", {\"Num\"}, \"Attribute\", \"Value\"),\n    #\"Renamed Columns\" = Table.RenameColumns(#\"Unpivoted Columns\",{{\"Value\", \"Price\"}, {\"Attribute\", \"Recyclables\"}})\nin\n    #\"Renamed Columns\""
+   }
+  ],
+  "shared_expressions": [],
+  "relationships": [
+   {
+    "from": "data.StatDate",
+    "to": "LocalDateTable_75e5ac0f-3763-490b-936e-ac06ac4c1d8d.Date",
+    "both": false,
+    "active": true
+   },
+   {
+    "from": "data.FKKO",
+    "to": "Category.CodeFKKO",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "data.NumLocality",
+    "to": "EstimatedLocalWaste.NumLoc",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "facilitiesType.Num",
+    "to": "facilities.Num",
+    "both": true,
+    "active": true
+   },
+   {
+    "from": "facilitiesPrice.Num",
+    "to": "facilities.Num",
+    "both": true,
+    "active": true
+   }
+  ],
+  "auto_date_tables": 1
+ },
+ "pages": [
+  {
+   "ordinal": 0,
+   "name": "Отходы_по_официальным_данным",
+   "visuals": [
+    {
+     "type": "filledMap",
+     "title": "",
+     "roles": {
+      "Category": [
+       "EstimatedLocalWaste.DistrictForMap"
+      ],
+      "X": [
+       "Avg(EstimatedLocalWaste.lon)"
+      ],
+      "Y": [
+       "Avg(EstimatedLocalWaste.lat)"
+      ],
+      "Tooltips": [
+       "CountNonNull(EstimatedLocalWaste.EstimatedWaste)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "EstimatedLocalWaste.DistrictForMap"
+      },
+      {
+       "ref": "Avg(EstimatedLocalWaste.lon)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "Avg(EstimatedLocalWaste.lat)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "CountNonNull(EstimatedLocalWaste.EstimatedWaste)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      1280,
+      720
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 1,
+   "name": "Отходы_по_типам (ген)",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.WasteName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.WasteName"
+      }
+     ],
+     "text": "",
+     "size": [
+      287,
+      70
+     ]
+    },
+    {
+     "type": "filledMap",
+     "title": "",
+     "roles": {
+      "Tooltips": [
+       "Sum(data.Volume)",
+       "Sum(data.Weight)"
+      ],
+      "Y": [
+       "CountNonNull(EstimatedLocalWaste.lat)"
+      ],
+      "X": [
+       "CountNonNull(EstimatedLocalWaste.lon)"
+      ],
+      "Category": [
+       "EstimatedLocalWaste.DistrictForMap"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Sum(data.Volume)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "CountNonNull(EstimatedLocalWaste.lat)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "CountNonNull(EstimatedLocalWaste.lon)",
+       "agg": "Avg"
+      },
+      {
+       "ref": "EstimatedLocalWaste.DistrictForMap"
+      }
+     ],
+     "text": "",
+     "size": [
+      981,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.HazardClass"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.HazardClass"
+      }
+     ],
+     "text": "",
+     "size": [
+      287,
+      79
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "data.StatDate"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "data.StatDate"
+      }
+     ],
+     "text": "",
+     "size": [
+      287,
+      76
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 2,
+   "name": "Отходы_таблица",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "EstimatedLocalWaste.LocalityName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "EstimatedLocalWaste.LocalityName"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      72
+     ]
+    },
+    {
+     "type": "pivotTable",
+     "title": "",
+     "roles": {
+      "Rows": [
+       "EstimatedLocalWaste.LocalityName",
+       "Category.WasteName"
+      ],
+      "Values": [
+       "Sum(data.Weight)",
+       "Sum(data.Volume)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "EstimatedLocalWaste.LocalityName"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Category.WasteName"
+      },
+      {
+       "ref": "Sum(data.Volume)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      944,
+      617
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.WasteName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.WasteName"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      75
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "Category.HazardClass"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.HazardClass"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      139
+     ]
+    },
+    {
+     "type": "pieChart",
+     "title": "",
+     "roles": {
+      "Category": [
+       "Category.HazardClass"
+      ],
+      "Y": [
+       "Sum(data.Weight)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.HazardClass"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      324,
+      197
+     ]
+    },
+    {
+     "type": "pivotTable",
+     "title": "",
+     "roles": {
+      "Rows": [
+       "Category.OriginWaste",
+       "Category.TechnologicalProcess"
+      ],
+      "Values": [
+       "Sum(data.Weight)",
+       "Sum(data.Volume)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Category.OriginWaste"
+      },
+      {
+       "ref": "Category.TechnologicalProcess"
+      },
+      {
+       "ref": "Sum(data.Weight)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "Sum(data.Volume)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      944,
+      93
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 3,
+   "name": "Свалки",
+   "visuals": [
+    {
+     "type": "map",
+     "title": "",
+     "roles": {
+      "Size": [
+       "Sum(dumps.AreaGA)"
+      ],
+      "Y": [
+       "dumps.latitude"
+      ],
+      "X": [
+       "dumps.longitude"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "Sum(dumps.AreaGA)",
+       "agg": "Sum"
+      },
+      {
+       "ref": "dumps.latitude"
+      },
+      {
+       "ref": "dumps.longitude"
+      }
+     ],
+     "text": "",
+     "size": [
+      1280,
+      720
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 4,
+   "name": "Заводы_карта",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesType.ServiceType"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesType.ServiceType"
+      }
+     ],
+     "text": "",
+     "size": [
+      253,
+      171
+     ]
+    },
+    {
+     "type": "map",
+     "title": "",
+     "roles": {
+      "X": [
+       "facilities.Longitude"
+      ],
+      "Y": [
+       "facilities.Latitude"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilities.Longitude"
+      },
+      {
+       "ref": "facilities.Latitude"
+      }
+     ],
+     "text": "",
+     "size": [
+      1011,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesPrice.Recyclables"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      }
+     ],
+     "text": "",
+     "size": [
+      253,
+      75
+     ]
+    }
+   ]
+  },
+  {
+   "ordinal": 5,
+   "name": "Заводы_таблица",
+   "visuals": [
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilities.FactoryName"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilities.FactoryName"
+      }
+     ],
+     "text": "",
+     "size": [
+      261,
+      77
+     ]
+    },
+    {
+     "type": "tableEx",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilities.FactoryName",
+       "facilitiesPrice.Recyclables",
+       "Sum(facilitiesPrice.Price)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilities.FactoryName"
+      },
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      },
+      {
+       "ref": "Sum(facilitiesPrice.Price)",
+       "agg": "Sum"
+      }
+     ],
+     "text": "",
+     "size": [
+      753,
+      720
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesPrice.Recyclables"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      }
+     ],
+     "text": "",
+     "size": [
+      261,
+      76
+     ]
+    },
+    {
+     "type": "slicer",
+     "title": "",
+     "roles": {
+      "Values": [
+       "facilitiesType.ServiceType"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesType.ServiceType"
+      }
+     ],
+     "text": "",
+     "size": [
+      261,
+      83
+     ]
+    },
+    {
+     "type": "pieChart",
+     "title": "",
+     "roles": {
+      "Category": [
+       "facilitiesPrice.Recyclables"
+      ],
+      "Y": [
+       "CountNonNull(facilitiesPrice.Num)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "facilitiesPrice.Recyclables"
+      },
+      {
+       "ref": "CountNonNull(facilitiesPrice.Num)",
+       "agg": "CountNonNull"
+      }
+     ],
+     "text": "",
+     "size": [
+      418,
+      149
+     ]
+    },
+    {
+     "type": "pieChart",
+     "title": "",
+     "roles": {
+      "Category": [
+       "facilitiesType.ServiceType"
+      ],
+      "Y": [
+       "CountNonNull(facilitiesPrice.Num)"
+      ]
+     },
+     "fields": [
+      {
+       "ref": "CountNonNull(facilitiesPrice.Num)",
+       "agg": "CountNonNull"
+      },
+      {
+       "ref": "facilitiesType.ServiceType"
+      }
+     ],
+     "text": "",
+     "size": [
+      418,
+      149
+     ]
+    }
+   ]
+  }
+ ],
+ "layout_pbit_equals_pbix": true,
+ "secrets": {
+  "token_properties_redacted_pbit": [],
+  "token_properties_redacted_pbix": [],
+  "note": "values not extracted; see SECURITY_AUDIT SEC-2"
+ }
+}
