@@ -5,3 +5,5 @@
 .qs-table td { white-space: normal; }
 .qs-table td:first-child { white-space: nowrap; }
 @media (max-width: 560px) { .pan-legend { font-size: 11px; } }
+.pan-section-title { font-size: 15px; font-weight: 600; margin: 18px 0 2px; color: var(--qs-text); border-top: 1px solid var(--qs-border); padding-top: 14px; }
+.qs-grid + .qs-grid { margin-top: 14px; }

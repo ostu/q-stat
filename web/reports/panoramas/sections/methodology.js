@@ -2,6 +2,7 @@
 // the 12 errors P1–P12 and fixes, interpolation and rounding, limits of interpretation, photos and reviews context
 // (Google and Yandex kept separate, never mixed with panorama views), Stage 10b plans.
 import { h } from '../../../components/core.js';
+import { renderCatalogMethodology } from './mecatalog.js';
 import { card, table } from './common.js';
 
 const ERRORS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12'];
@@ -29,4 +30,5 @@ export function render(main, ctx) {
       body: table([{ t: i18n.t('col_metric'), l: true }, i18n.t('col_last'), i18n.t('col_last_date'), i18n.t('col_obs')], ctxRows, 'context-table') }),
     card({ title: i18n.t('me_10b_title'), testid: 'me-7', body: h('div', { class: 'qs-prose', html: i18n.t('me_10b_html') }) }),
     card({ title: i18n.t('me_privacy_title'), testid: 'me-8', body: h('div', { class: 'qs-prose', html: i18n.t('me_privacy_html') }) })));
+  if (model.catalog) renderCatalogMethodology(main, ctx);     // Stage 10b catalogue methodology
 }

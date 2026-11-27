@@ -133,9 +133,14 @@ def geo_assign(rows: list[dict]) -> None:
     for ft in json.loads(NE_ADMIN0.read_text(encoding="utf-8"))["features"]:
         pr = ft["properties"]
         a0_names[pr.get("ADM0_A3") or pr.get("ISO_A3")] = pr.get("NAME_RU") or pr.get("NAME")
-    a1 = PolyIndex(NE_ADMIN1, lambda p: (p.get("adm0_a3"), p.get("name_ru") or p.get("name") or "?"))
+    a1 = PolyIndex(NE_ADMIN1, lambda p: (p.get("adm0_a3"), p.get("name_ru") or p.get("name") or "?", p.get("iso_a2"), p.get("name_en") or p.get("name") or "?", p.get("gn_id")))
+    a0_iso2, a0_en = {}, {}
+    for ft in json.loads(NE_ADMIN0.read_text(encoding="utf-8"))["features"]:
+        pr = ft["properties"]
+        a0_iso2[pr.get("ADM0_A3")] = pr.get("ISO_A2_EH") if pr.get("ISO_A2") in (None, "-99") else pr.get("ISO_A2")
+        a0_en[pr.get("ADM0_A3")] = pr.get("NAME_EN") or pr.get("NAME")
     for r in rows:
-        r["country"] = r["admin1"] = r["geo_method"] = None
+        r["country"] = r["admin1"] = r["geo_method"] = r["adm0"] = r["iso2"] = r["country_en"] = r["admin1_en"] = None
         if r["lat"] is None or r["lon"] is None:
             continue
         # admin-1 1:10m is the more detailed layer: its country code wins over admin-0 1:50m (border rivers, coasts)
@@ -147,6 +152,10 @@ def geo_assign(rows: list[dict]) -> None:
         c0 = c1[0] if c1 else a0.find(r["lon"], r["lat"])
         r["country"] = a0_names.get(c0) or (c0 if c0 else None)
         r["admin1"] = c1[1] if c1 else None
+        r["adm0"], r["country_en"] = c0, a0_en.get(c0) or c0
+        r["iso2"] = (c1[2] if c1 and c1[2] not in (None, "-99") else a0_iso2.get(c0))
+        r["admin1_en"] = c1[3] if c1 else None
+        r["admin1_gn"] = int(c1[4]) if c1 and c1[4] not in (None, -1, "-1") else None
         r["geo_method"] = method if c1 else ("admin0_only" if c0 else None)
 
 
@@ -215,7 +224,7 @@ def profile(rows: list[dict], manifest: dict | None = None) -> dict:
     cap = [r for r in rows if r["capture"]]
     upl = [r for r in rows if r["upload"]]
     geo = [r for r in rows if r["lat"] is not None]
-    lag = [(r["upload"] - r["capture"]).total_seconds() / 86400 for r in rows if r["capture"] and r["upload"]]
+    lag = [(r["upload"].date() - r["capture"].date()).days for r in rows if r["capture"] and r["upload"]]   # whole days: captureTime is day-precision
     export_date = dt.date.fromisoformat(rows[0]["export_date"]) if rows else None
     age_years = [(export_date - r["upload"].date()).days / 365.25 for r in rows if r["upload"]]
     vpy = [r["views"] / max(0.25, (export_date - r["upload"].date()).days / 365.25) for r in rows if r["upload"] and r["views"] is not None]

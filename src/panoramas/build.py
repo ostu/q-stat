@@ -4,7 +4,7 @@
 
 Outputs web/reports/panoramas/data/{meta,history,manifest}.json. Only observations and values derived from pairs of
 observations are exported: no interpolated or daily rows, no values after the last observation, no trips (P-L1).
-Stage 10b will add data/catalog.json (aggregated panorama catalogue); the report shows catalogue sections only when
+Stage 10b adds data/catalog.json (src.panoramas.catalog_build; run it first); the report shows catalogue sections only when
 that file exists, so the historical sections need no change.
 """
 from __future__ import annotations
@@ -58,6 +58,9 @@ def build(log=print) -> dict:
         p = OUT / name
         p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         man[name] = {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+    cat = OUT / "catalog.json"                       # Stage 10b aggregates (built by src.panoramas.catalog_build)
+    if cat.exists():
+        man["catalog.json"] = {"bytes": cat.stat().st_size, "sha256": hashlib.sha256(cat.read_bytes()).hexdigest()}
     (OUT / "manifest.json").write_text(json.dumps({"built": meta["built"], "files": man}, indent=1), encoding="utf-8")
     log(f"[panoramas] snapshots {len(all_dates)}, series {len(series)}, corrections {len(corrections)}, long gaps {len(gaps)}")
     return {"meta": meta, "history": hist}

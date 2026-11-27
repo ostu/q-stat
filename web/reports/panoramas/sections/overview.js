@@ -2,10 +2,12 @@
 // of observed snapshots (points) joined by thin dashed lines that are NOT data.
 import { h } from '../../../components/core.js';
 import { card, chartBox, t, fmtValue, roundNote, timeAxis, COLORS } from './common.js';
+import { renderCatalogOverview } from './ovcatalog.js';
 
 export function render(main, ctx) {
   const { i18n, model, host } = ctx;
   const M = model.meta, O = model.history.obs;
+  if (model.catalog) renderCatalogOverview(main, ctx);       // Stage 10b snapshot block (three sources, never summed)
   const kpi = (key, testid) => {
     const L = M.last[key];
     return h('div', { class: 'qs-card qs-col-3 qs-kpi', 'data-testid': testid },

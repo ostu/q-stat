@@ -3,6 +3,7 @@
 // observation density allows (association, not causation), and negative corrections of the counters.
 import { h } from '../../../components/core.js';
 import { card, chartBox, t, filters, inPeriod, overlaps, table, timeAxis, COLORS } from './common.js';
+import { renderCatalog } from './pubcatalog.js';
 
 export function render(main, ctx) {
   const { i18n, model, host } = ctx;
@@ -62,4 +63,5 @@ export function render(main, ctx) {
       body: corr.length ? table([i18n.t('col_metric'), i18n.t('col_bracket'), i18n.t('col_v0'), i18n.t('col_v1'), i18n.t('col_change'), i18n.t('col_days')], crows, 'corrections-table')
         : h('p', { class: 'qs-card__sub' }, i18n.t('none')) }),
     h('div', { class: 'qs-col-12 qs-note', 'data-testid': 'up-limits', html: i18n.t('up_limits') })));
+  if (model.catalog) renderCatalog(main, ctx);                // Stage 10b: actual upload dates of the catalogue
 }

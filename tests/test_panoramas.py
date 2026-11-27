@@ -165,7 +165,9 @@ def test_no_trip_information_anywhere():
     published = [p for p in list(DATA.glob("*.json")) + list(REPORT.rglob("*.js")) + list(REPORT.rglob("*.json")) + list(REPORT.rglob("*.html"))]
     for p in published:
         txt = p.read_text(encoding="utf-8")
-        for w in words:
+        # catalog.json (Stage 10b) legitimately names countries/cities in its GEOGRAPHIC aggregates (P-L3); there the
+        # check is structural (tests/test_panoramas_catalog.py: no place names in time aggregates, no trip dates)
+        for w in ([] if p.name == "catalog.json" else words):
             assert w.lower() not in txt.lower(), (p.name, w)
         for d in dates:
             assert d not in txt, (p.name, d)

@@ -1,13 +1,17 @@
 {
- "built": "2026-11-27T00:04:06+00:00",
+ "built": "2026-11-27T06:46:11+00:00",
  "files": {
   "meta.json": {
-   "bytes": 3070,
-   "sha256": "893d8fbf71695949fdc45e5d2909e86ab2f6b0a4d53e30d7e7257b6c749d3d7c"
+   "bytes": 3069,
+   "sha256": "1fb06d0001911ca984db86a2361910ef6c51dcd998d1f278bae9090f20531bf6"
   },
   "history.json": {
    "bytes": 502793,
    "sha256": "de02f02288e24966ac30d1aa573546a59a75515a00f8fb7ecf7711171e3e3409"
+  },
+  "catalog.json": {
+   "bytes": 83916,
+   "sha256": "4a6b6afe8e8baa7a0f567dd2b475f841bb78294483d09d5220ad093fa8564301"
   }
  }
 }

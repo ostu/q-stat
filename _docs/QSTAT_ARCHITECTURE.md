@@ -329,3 +329,32 @@ data/raw/panoramas/catalog/    photos.jsonl, state.json, catalog_<дата>.csv 
 - `start-report.cmd 8848 panoramas` → http://127.0.0.1:8848/reports/panoramas/index.html
 - `python -m src.panoramas.build` → `python -m pytest`
 - Stage 10b (владелец): `python -m src.panoramas.export_catalog --client-secret data\private\panoramas\client_secret.json`
+
+## 16. Решения Stage 10b — каталог panoramas (2026-11-27)
+
+> Дополняет §15. Подробности — PANORAMAS_EXTENDED_IMPLEMENTATION_REPORT.
+
+### 16.1 Новое в структуре
+```
+src/panoramas/catalog.py         загрузка каталога, офлайн-привязка к стране/региону (Natural Earth), профиль аудита
+src/panoramas/catalog_build.py   города (GeoNames + NE RU-названия), сетка, агрегаты → web/reports/panoramas/data/catalog.json;
+                                 локальные файлы владельца → data/private/panoramas/ (выборка статусов, кандидаты ссылок)
+src/panoramas/i18n_catalog.py    тексты RU/EN разделов каталога (слияние в i18n/*.json)
+web/reports/panoramas/sections/  geography, popularity, generations, statuses (новые вкладки);
+                                 ovcatalog, pubcatalog, mecatalog (блоки каталога в существующих разделах); catcommon
+data/raw/geo/geonames/, data/raw/geo/ne_populated/   справочники (вне Git, SHA-256 закреплены в catalog_build)
+```
+Разделы каталога включаются только при `meta.catalog === true`. Без `catalog.json` отчёт работает как в Stage 10a.
+
+### 16.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Офлайн-привязка точек к стране и региону (точка в полигоне с сеткой 1°, береговой резерв ≤ 30 км с пометкой) | `catalog.PolyIndex`, `geo_assign` | Любые точечные данные без геокодирования (voting2018, waste) |
+| Населённый пункт по GeoNames: та же страна и тот же регион (через `gn_id`), радиус по населению, «крупнейший в радиусе», RU-названия из NE или по транслитерации | `catalog_build.Cities` | Городская агрегация без внешних сервисов |
+| Иерархическая сетка 1 → 5 → 25 км с подавлением n < K и более грубым стартом в чувствительном регионе | `catalog_build.grid` | Карты плотности без раскрытия точек |
+| Раздельные наборы агрегатов «география» и «время» + тест, что в одном нет признаков другого | `catalog.json`, `tests/test_panoramas_catalog.py` | Данные о перемещениях людей |
+| Описательная концентрация: квантили по ближайшему рангу, Парето, кривая Лоренца, Джини, топ-доли | `catalog_build.quantiles/concentration/lorenz/log_bins` | Распределения с тяжёлым хвостом |
+
+### 16.3 Запуск
+- `python -m src.panoramas.catalog_build` → `python -m src.panoramas.build` → `python -m pytest`
+- `start-report.cmd 8848 panoramas` → http://127.0.0.1:8848/reports/panoramas/index.html
