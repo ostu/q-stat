@@ -1,0 +1,76 @@
+{
+ "source_page": "https://rpn.gov.ru/open-service/analytic-data/statistic-reports/production-consumption-waste/",
+ "files": {
+  "2019": {
+   "year": 2019,
+   "url": "https://rpn.gov.ru/upload/iblock/bc3/По_федеральным_округам_и_Субъектам_РФ на сайт.xlsx",
+   "file": "2tp_section1_subjects_2019.xlsx",
+   "bytes": 34130,
+   "sha256": "6960c002aca7de169d6acce8200fe71b1feabdf7affa1d41edca818adfb90399",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:02+00:00",
+   "status": "ok"
+  },
+  "2020": {
+   "year": 2020,
+   "url": "https://rpn.gov.ru/upload/iblock/ef6/1. 2ТП (отходы) - Раздел 1 - По федеральным округам и Субъектам РФ - корр.xlsx",
+   "file": "2tp_section1_subjects_2020.xlsx",
+   "bytes": 42354,
+   "sha256": "ecd8df718f9f4820e3357b76a5ba159f6f5e9cf75e43dbdd9055fa7a91a40a26",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:02+00:00",
+   "status": "ok"
+  },
+  "2021": {
+   "year": 2021,
+   "url": "https://rpn.gov.ru/upload/iblock/91c/sgrb1qoore78zgrjsd37l0vjggpejibz/2TP-_otkhody_-_-Razdel-1-_-Po-federalnym-okrugam-i-Subektam-RF.xlsx",
+   "file": "2tp_section1_subjects_2021.xlsx",
+   "bytes": 44092,
+   "sha256": "9a54d9069bcdd0ed4d58be688042d08a490294c47b7c671c03c6e702757fa64c",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:03+00:00",
+   "status": "ok"
+  },
+  "2022": {
+   "year": 2022,
+   "url": "https://rpn.gov.ru/upload/iblock/6c2/3oz7dkbqniqhhk08mgw6et8qo1x2rz5s/2TP-_otkhody_-_-Razdel-1-_-Po-federalnym-okrugam-i-Subektam-RF.xlsx",
+   "file": "2tp_section1_subjects_2022.xlsx",
+   "bytes": 44635,
+   "sha256": "4f7bb83372e0bbd7edae0772b9f56abd0688e0fff6e47bb94bb9f466bb040d49",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:03+00:00",
+   "status": "ok"
+  },
+  "2023": {
+   "year": 2023,
+   "url": "https://rpn.gov.ru/upload/iblock/9e5/765va5ajtxf8164j0g96pt6yidsyaqid/sistematizirovannye-po-federalnym-okrugam-i-subektam-Rossiyskoy-Federatsii.xlsx",
+   "file": "2tp_section1_subjects_2023.xlsx",
+   "bytes": 40372,
+   "sha256": "483ad74d8cdb3511b870f7c4655e841ba65995dc866a54090cf290031147d1a4",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:04+00:00",
+   "status": "ok"
+  },
+  "2024": {
+   "year": 2024,
+   "url": "https://rpn.gov.ru/upload/iblock/733/0zfq4w7chglkhki6c1wvwvguwck5al3k/sistematizirovannye-po-federalnym-okrugam-i-subektam-Rossiyskoy-Federatsii.xlsx",
+   "file": "2tp_section1_subjects_2024.xlsx",
+   "bytes": 42700,
+   "sha256": "1bfc7eb97a8b5ffe2f22c4979d7b789e50ba07e143ffe4bd93e1f4108af1c45b",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:04+00:00",
+   "status": "ok"
+  },
+  "2025": {
+   "year": 2025,
+   "url": "https://rpn.gov.ru/upload/iblock/15b/mbm7vhf2q9quveha53c0anybx6np3j67/Sistematizirovannye-po-federalnym-okrugam-i-subektam-RF.xlsx",
+   "file": "2tp_section1_subjects_2025.xlsx",
+   "bytes": 41924,
+   "sha256": "fa92021b7b94f3d2a7f958c3ddef4148dd0e069dc1041955de6cd84352747158",
+   "format": "xlsx (Office Open XML)",
+   "retrieved": "2026-11-27T12:12:05+00:00",
+   "status": "ok"
+  }
+ },
+ "terms": "Публикация Росприроднадзора (официальные статистические сведения формы 2-ТП (отходы)); формальной открытой лицензии на странице нет — использование со ссылкой на источник; публичный релиз — после проверки (WASTE_DATA_SOURCES §6)."
+}

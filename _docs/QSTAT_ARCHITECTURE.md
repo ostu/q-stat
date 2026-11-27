@@ -387,3 +387,32 @@ tests/test_voting2018.py, tests/e2e/test_voting2018_ui.py
 ### 17.3 Запуск
 - `python -m src.voting2018.build` → `python -m pytest`
 - `start-report.cmd 8848 voting2018` → http://127.0.0.1:8848/reports/voting2018/index.html
+
+## 18. Решения Stage 14 — waste (2026-11-27)
+
+> Подробности — WASTE_IMPLEMENTATION_REPORT.
+
+### 18.1 Новое в структуре
+```
+src/waste/                     pdf (текстовый слой PDF: FlateDecode + ToUnicode), scheme (таблицы 3.2, 4.1, 4.5, 6.3, 8.1),
+                               rpn_fetch (загрузка 7 файлов 2-ТП, lock), rpn (раскладки 2019/2020+, тождество баланса),
+                               build (→ data/*.json), i18n (RU/EN), rpn_lock.json
+data/raw/waste/rpn/            исходные xlsx 2-ТП (вне Git; SHA-256 в rpn_lock.json)
+web/reports/waste/             index.html, app.js, ws.css, sections/ (7 разделов + common.js), i18n/, data/{meta,historical,modern,manifest}.json
+tests/test_waste.py, tests/e2e/test_waste_ui.py
+```
+Карта: контур края `RU-PRI` из `web/assets/geo/ru-regions-ne10m.json` (Natural Earth), без подложек и ключей.
+
+### 18.2 Компоненты, пригодные для следующих отчётов
+| Компонент | Где | Для чего |
+|---|---|---|
+| Извлечение текста PDF стандартной библиотекой | `src/waste/pdf.py` | Официальные документы без внешних зависимостей |
+| Последовательный разбор таблиц по печатным номерам строк (переносы через страницы, разрывы цифр) | `scheme.table_4_1`, `table_6_3` | Длинные таблицы в PDF |
+| Загрузка с закреплением хешей и отказом при изменении файла | `rpn_fetch.py` | Любые повторяемые загрузки ограниченного набора файлов |
+| Сопоставление столбцов по номеру графы + проверка текста заголовка | `rpn.CHECK` | Ведомственные формы, меняющиеся по годам |
+| Таблица сопоставимости (статус + пояснение RU/EN) | `build.COMPARABILITY`, `sections/methodology.js` | Сравнение исторических и современных рядов без склейки |
+| Строка «Период · Источник · Единица · Категория» у каждой визуализации | `sections/common.js` (`metaLine`) + тест | Обязательная подпись графиков |
+
+### 18.3 Запуск
+- `python -m src.waste.rpn_fetch` (однократно) → `python -m src.waste.build` → `python -m pytest`
+- `start-report.cmd 8848 waste` → http://127.0.0.1:8848/reports/waste/index.html
