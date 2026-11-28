@@ -258,6 +258,7 @@ def test_team_history_without_names_and_ws10():
     ru = json.loads((REPORT / "i18n" / "ru.json").read_text(encoding="utf-8"))
     en = json.loads((REPORT / "i18n" / "en.json").read_text(encoding="utf-8"))
     assert "«Путёвка»" in ru["hist_h2"] and "4 участника" in ru["hist_h2"] and "q-stat-ru/waste" in ru["hist_h3"]
+    assert "призовое место" in ru["hist_h2"] and "точное место не уточнено" in ru["hist_h2"]
     assert "WS-10" in ru["me_rights_html"] and "WS-10" in en["me_rights_html"] and "1259" in ru["me_rights_html"]
     assert "не</b> означает" in ru["me_rights_html"] or "<b>не</b>" in ru["me_rights_html"]
 

@@ -5,6 +5,7 @@ theme = "elections"
 articles = [66]
 related_articles = []
 period = "09.09, 16.09, 16.12.2018"
+updated = "2026-11-27"
 cover_motif = "columns"
 
 [title]
@@ -19,9 +20,21 @@ en = "What the precinct protocols of the three 2018 voting days show."
 ru = "Приморский край"
 en = "Primorsky Krai"
 
+[data_period]
+ru = "09.09.2018, 16.09.2018, 16.12.2018 (протоколы УИК)"
+en = "9 Sep, 16 Sep and 16 Dec 2018 (precinct protocols)"
+
 [sources]
 ru = ["Протоколы участковых избирательных комиссий (избирательная комиссия Приморского края)"]
 en = ["Precinct election commission protocols (Primorsky Krai election commission)"]
+
+[kpis]
+ru = ["4 655 протоколов УИК", "3 дня голосования", "38 территориальных комиссий"]
+en = ["4,655 precinct protocols", "3 voting days", "38 territorial commissions"]
+
+[changes]
+ru = ["Все три дня голосования, включая повторные выборы 16.12.2018", "Нейтральная подача: статистические свойства без выводов о фальсификациях", "Итоги сверены с опубликованными (24 из 24 сверок)"]
+en = ["All three voting days, including the repeat election of 16 Dec 2018", "Neutral framing: statistical properties without claims of fraud", "Totals reconciled with published results (24 of 24 checks)"]
 
 [update]
 ru = "Нейтральное сравнение трёх дней голосования по протоколам УИК: явка, кандидаты, территории, статистические свойства."

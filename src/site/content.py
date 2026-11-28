@@ -105,7 +105,14 @@ class Policy:
     def effective_report_mode(self, rid: str) -> str:
         if self.production:
             return self.report_mode(rid)
+        if rid == "cs2-tournament":
+            from . import cs2
+            return "full" if cs2.available() else "card"
         return "full" if (C.WEB / "reports" / rid / "index.html").exists() else "card"
+
+    def study_kpis(self) -> bool:
+        """Key indicators on study cards: local always; production only when the policy allows (Stage 21)."""
+        return True if not self.production else bool(self.defaults.get("study_kpis", False))
 
     def update_blocks(self) -> bool:
         return True if not self.production else bool(self.defaults.get("update_blocks", False))

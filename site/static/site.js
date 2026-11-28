@@ -37,6 +37,8 @@
       });
     }
 
+    // the language of the page being read becomes the shared preference (reports read 'qstat-lang')
+    if (!document.querySelector('.nf[data-lang]') && (root.lang === 'ru' || root.lang === 'en')) store('qstat-lang', root.lang);
     // remember the chosen interface language (used by the bilingual 404 page)
     document.querySelectorAll('[data-lang-set]').forEach(function (a) {
       a.addEventListener('click', function () { store('qstat-lang', a.getAttribute('data-lang-set')); });

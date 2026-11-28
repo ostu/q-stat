@@ -5,6 +5,7 @@ theme = "city"
 articles = [141]
 related_articles = []
 period = "2019 → 26.11.2026"
+updated = "2026-11-26"
 cover_motif = "blocks"
 
 [title]
@@ -19,9 +20,21 @@ en = "What happened to the 31 buildings of the 2019 sample seven years later."
 ru = "Владивосток"
 en = "Vladivostok"
 
+[data_period]
+ru = "выборка 2019 года; состояние на 26.11.2026"
+en = "2019 sample; status as of 26 Nov 2026"
+
 [sources]
 ru = ["Выборка Q-Stat 2019 года", "Открытые сведения о состоянии объектов на 26.11.2026", "© участники OpenStreetMap (ODbL)"]
 en = ["The 2019 Q-Stat sample", "Open information on the status of the buildings as of 26.11.2026", "© OpenStreetMap contributors (ODbL)"]
+
+[kpis]
+ru = ["31 дом из выборки 2019 года", "15 введены в эксплуатацию", "87 записей журнала доказательств"]
+en = ["31 buildings from the 2019 sample", "15 commissioned", "87 evidence log entries"]
+
+[changes]
+ru = ["Повторная проверка всех домов статьи 2019 года спустя семь лет", "Каждый статус подтверждён записями журнала доказательств", "Карта на локальной подложке OpenStreetMap"]
+en = ["All buildings of the 2019 article re-checked seven years later", "Every status backed by evidence log entries", "Map on a local OpenStreetMap base layer"]
 
 [update]
 ru = "Повторная проверка 31 дома из статьи 2019 года: состояние на 26.11.2026, сроки, застройщики, карта."

@@ -205,18 +205,36 @@ class Renderer:
                 f'data-options="{E(json.dumps(opts, sort_keys=True))}"></script>')
 
     # ------------------------------------------------------------------ cards and lists
+    def study_articles(self, s, lang, related=True):
+        out = []
+        for pid in s.get("articles", []) + (s.get("related_articles", []) if related else []):
+            p = self.site.post(pid)
+            if p and self.post_mode(p) != "hidden":
+                link, badge = self.post_link(p, lang)
+                out.append((p, link, badge))
+        return out
+
     def study_card(self, s, lang, heading="h3"):
         target, mode = self.study_target(s, lang)
         status = self.status_label(s, mode, lang)
         cls = "is-full" if mode == "full" else ("is-historical" if s.get("kind") == "historical" else "is-limited")
         theme_label = self.site.i18n[lang]["theme_label_studies"].get(s["theme"], s["theme"])
-        return f"""<article class="study-card {cls}" data-theme-filter="{E(s["theme"])}">
+        kpis = ""
+        if self.site.policy.study_kpis() and s.get("kpis"):
+            kpis = '<ul class="study-card__kpis">' + "".join(f"<li>{E(k)}</li>" for k in s["kpis"][lang]) + "</ul>"
+        arts = self.study_articles(s, lang, related=False)
+        art_html = ""
+        if arts:
+            art_html = (f'<p class="study-card__articles">{E(self.t(lang, "study_article"))}: '
+                        + ", ".join(f'<a href="{link}">{E(p.title(lang))}</a> ({p.published.year})' for p, link, _ in arts) + "</p>")
+        updated = datetime.fromisoformat(s["updated"])
+        return f"""<article class="study-card {cls}" data-theme-filter="{E(s["theme"])}" data-study="{E(s["id"])}">
 <a class="study-card__link" href="{target}">
 <img class="study-card__cover" src="{self.cover("study-" + s["id"])}" alt="" width="800" height="450" loading="lazy" decoding="async">
 <{heading} class="study-card__title">{E(s["title"][lang])}</{heading}></a>
-<p class="study-card__q">{E(s["question"][lang])}</p>
-<p class="study-card__meta"><span>{E(theme_label)}</span> · <span>{E(s["period"])}</span> · <span>{E(s["geography"][lang])}</span></p>
-<p class="study-card__status"><span class="status-dot" aria-hidden="true"></span>{E(status)}</p>
+<p class="study-card__q">{E(s["question"][lang])}</p>{kpis}
+<p class="study-card__meta"><span>{E(theme_label)}</span> · <span>{E(self.t(lang, "study_period"))}: {E(s["period"])}</span> · <span>{E(self.t(lang, "study_updated"))} {short_date(updated, lang)}</span></p>
+{art_html}<p class="study-card__status"><span class="status-dot" aria-hidden="true"></span>{E(status)}</p>
 </article>"""
 
     def post_item(self, p, lang, with_cover=True, heading="h3"):
@@ -477,10 +495,15 @@ class Renderer:
             title = self.t(lang, "update_title" if direct else "update_related")
             draft = f'<p class="update__draft">{E(self.t(lang, "update_draft"))}</p>' if site.texts.get("text_status") != "approved" else ""
             method = (f' <a class="btn" href="{target}#methodology">{E(self.t(lang, "study_method"))}</a>'
-                      if mode == "full" else "")
+                      if mode == "full" and s["id"] in C.REPORT_IDS else "")
             status = "" if mode == "full" else f'<p class="muted">{E(self.status_label(s, mode, lang))}</p>'
-            body = f"<p>{E(s['update'][lang])}</p>" if direct else ""
-            blocks.append(f"""<section class="update" aria-label="{E(title)}">
+            body = ""
+            if direct:
+                changes = "".join(f"<li>{E(c)}</li>" for c in s.get("changes", {}).get(lang, []))
+                body = (f"<p>{E(s['update'][lang])}</p>"
+                        f'<p class="update__period"><strong>{E(self.t(lang, "study_period"))}:</strong> {E(s["data_period"][lang])}</p>'
+                        + (f'<p class="update__changes-title"><strong>{E(self.t(lang, "update_changes"))}</strong></p><ul class="update__changes">{changes}</ul>' if changes else ""))
+            blocks.append(f"""<section class="update" aria-label="{E(title)}" data-study="{E(s["id"])}">
 <p class="update__label">{E(title)} · {E(self.t(lang, "update_added"))} <time datetime="2026-11-28">{short_date(datetime(2026, 11, 28), lang)}</time></p>
 <h2 class="update__title">{E(s["title"][lang])}</h2>{body}{status}
 <p class="update__actions"><a class="btn btn--primary" href="{target}">{E(self.t(lang, "open_study" if mode == "full" else "open_card"))} →</a>{method}</p>
@@ -581,6 +604,32 @@ class Renderer:
                   alternates={l: C.lang_path("/search/", l) for l in C.LANGS}, active="search", noindex=True,
                   extra_head=f'<script src="/assets/site/search.js" defer data-index="/assets/site/search-index.{lang}.json"></script>',
                   body_class="search")
+
+    def owner_images(self):
+        """Local-only page: the images whose rights need the owner's confirmation (WEB-M1)."""
+        import tomllib
+        review = tomllib.loads((C.CONTENT / "media_review.toml").read_text(encoding="utf-8"))["files"]
+        rows = []
+        for path, rv in sorted(review.items()):
+            if rv.get("recommendation") != "ok-after-owner-confirms":
+                continue
+            entry = self.site.media.get(path, {})
+            used = []
+            for pid in entry.get("used_by", []):
+                p = self.site.post(pid)
+                if p:
+                    used.append(f'<a href="{href(p.path("ru"))}">{E(p.title("ru"))}</a> ({p.published.year})')
+            if (C.UPLOADS / path).exists():
+                self.uploads[path] = "owner review page"
+            rows.append(f"""<tr><td><a href="{href("/wp-content/uploads/" + path)}"><img src="{href("/wp-content/uploads/" + path)}" alt="" width="240" loading="lazy"></a></td>
+<td><code>{E(path.rsplit("/", 1)[-1])}</code><br><span class="muted">{E(path)} · {E(entry.get("rights", ""))} · {entry.get("bytes", 0) // 1024} КБ</span></td>
+<td>{"<br>".join(used) or "—"}<br><span class="muted">{E(entry.get("use", ""))}</span></td>
+<td>{E(rv.get("origin", rv.get("review", "")))}</td><td>{E(rv.get("reason", ""))}</td></tr>""")
+        main = f"""<header class="page-head"><p class="eyebrow">Только локальная сборка · не публикуется</p><h1>Изображения: нужно подтверждение прав</h1>
+<p class="lead">Пять изображений из старого сайта, которые по визуальной проверке выглядят допустимыми, но требуют подтверждения владельца (WEB-B4 / WEB-M1). До решения они не попадают в публичную сборку. Решение записывается в <code>site/publication_policy.toml</code> (<code>media_files</code>).</p></header>
+<div class="table-scroll"><table class="owner-table"><thead><tr><th>Миниатюра</th><th>Файл</th><th>Публикация</th><th>Предполагаемое происхождение</th><th>Что подтвердить</th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table></div>"""
+        self.page("ru", "/_owner/images/", "Изображения: подтверждение прав", "Локальная страница владельца", main, noindex=True, body_class="owner")
 
     def not_found(self):
         blocks = "".join(

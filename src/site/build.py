@@ -20,7 +20,7 @@ from html import escape as E
 from pathlib import Path
 
 from . import config as C
-from . import covers, redirects
+from . import covers, redirects, reports
 from .content import load
 from .htmlclean import plain_text
 from .render import Renderer, excerpt
@@ -126,12 +126,13 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
             if site.policy.effective_report_mode(s["id"]) != "full":
                 r.study_card_page(s, lang)
     r.not_found()
+    if r.local:
+        r.owner_images()   # local-only page for the owner (WEB-M1); never in production
 
     files = dict(r.files)
     for lang in C.LANGS:
         files[C.lang_path("/feed/", lang).lstrip("/") + "index.xml"] = rss(r, lang)
         files[f"assets/site/search-index.{lang}.json"] = json.dumps(search_index(r, lang), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    files["sitemap.xml"] = sitemap(r)
     files["robots.txt"] = robots(r)
     R = redirects.rules()
     files[".htaccess"] = redirects.htaccess(R, base_url)
@@ -160,7 +161,8 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
     files["components/theme-boot.js"] = (C.WEB / "components" / "theme-boot.js").read_bytes()
     copies: dict[str, Path] = {}
     full_reports = [rid for rid in C.REPORT_IDS if site.policy.effective_report_mode(rid) == "full"]
-    if full_reports:
+    cs2_full = site.policy.effective_report_mode("cs2-tournament") == "full"
+    if full_reports or cs2_full:
         for sub in ("assets", "components"):
             for f in sorted((C.WEB / sub).rglob("*")):
                 if f.is_file():
@@ -169,8 +171,24 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
             for f in sorted((C.WEB / "reports" / rid).rglob("*")):
                 if f.is_file():
                     copies[f.relative_to(C.WEB).as_posix()] = f
+    for rid in full_reports:   # the report page itself: a copy of index.html with site metadata (sources unchanged)
+        st = site.study(rid)
+        files[f"reports/{rid}/index.html"] = reports.report_index(r, st)
+        r.pages.append({"path": st["report"], "lang": "ru", "title": st["title"]["ru"], "description": st["question"]["ru"],
+                        "alternates": {"ru": st["report"]}, "indexable": not r.local, "kind": "report"})
+    if cs2_full:
+        st = site.study("cs2-tournament")
+        files.update(reports.cs2_files(r, st))
+        full_reports = full_reports + ["cs2-tournament"]
+        r.pages.append({"path": st["report"], "lang": "ru", "title": st["title"]["ru"], "description": st["question"]["ru"],
+                        "alternates": {"ru": st["report"]}, "indexable": not r.local, "kind": "report"})
+    for name in site.policy.defaults.get("verification_files", []):   # webmaster verification (owner decision)
+        if "/" not in name and (C.ARCHIVE / name).is_file():
+            copies[name] = C.ARCHIVE / name
     for up in sorted(r.uploads):
         copies["wp-content/uploads/" + up] = C.UPLOADS / up
+
+    files["sitemap.xml"] = sitemap(r)
 
     # write (clean output dir first: the build is the only writer of dist/<profile>)
     if out.exists():

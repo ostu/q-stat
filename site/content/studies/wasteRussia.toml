@@ -5,6 +5,7 @@ theme = "waste"
 articles = [123]
 related_articles = []
 period = "2019–2025"
+updated = "2026-11-27"
 cover_motif = "map"
 
 [title]
@@ -19,9 +20,21 @@ en = "How waste is generated and handled in Russia's 85 regions and where recycl
 ru = "Россия, 85 субъектов"
 en = "Russia, 85 regions"
 
+[data_period]
+ru = "2-ТП (отходы) 2019–2025; OpenStreetMap — снимок 2026 года"
+en = "2-TP (waste) 2019–2025; OpenStreetMap snapshot of 2026"
+
 [sources]
 ru = ["Росприроднадзор, 2-ТП (отходы), 2019–2025", "© участники OpenStreetMap (ODbL)"]
 en = ["Rosprirodnadzor, 2-TP (waste), 2019–2025", "© OpenStreetMap contributors (ODbL)"]
+
+[kpis]
+ru = ["85 субъектов", "7 лет официальной статистики", "6 159 объектов приёма вторсырья (OSM)"]
+en = ["85 regions", "7 years of official statistics", "6,159 recycling objects (OSM)"]
+
+[changes]
+ru = ["Вместо смоделированных данных 2019 года — официальная отчётность 2-ТП", "Инфраструктура приёма вторсырья по OpenStreetMap", "История командного проекта «Экосеть» вынесена в отдельный раздел"]
+en = ["Official 2-TP reporting instead of the simulated 2019 data", "Recycling infrastructure from OpenStreetMap", "The history of the “Ekoset” team project is a separate section"]
 
 [update]
 ru = "Официальная статистика 2-ТП за 2019–2025 годы по 85 субъектам и инфраструктура приёма вторсырья по OpenStreetMap. Смоделированные данные 2019 года не используются."

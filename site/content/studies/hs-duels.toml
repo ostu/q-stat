@@ -5,6 +5,7 @@ theme = "games"
 articles = [348]
 related_articles = []
 period = "2021–2022"
+updated = "2026-11-26"
 cover_motif = "grid"
 
 [title]
@@ -19,9 +20,21 @@ en = "What the author's own run records in Duels mode show: classes, choices, pr
 ru = "—"
 en = "—"
 
+[data_period]
+ru = "2021–2022 (записи забегов автора)"
+en = "2021–2022 (the author's run records)"
+
 [sources]
 ru = ["Собственные записи забегов автора Q-Stat"]
 en = ["The Q-Stat author's own run records"]
+
+[kpis]
+ru = ["260 героических забегов автора", "Классы, выборы, патчи", "Модель хода забега"]
+en = ["260 heroic runs by the author", "Classes, choices, patches", "A run-progress model"]
+
+[changes]
+ru = ["Только собственные забеги автора, без записей других игроков", "Состояния записей вместо молчаливых исправлений", "Экономика забегов раздельно: золото, пыль, пак"]
+en = ["The author's own runs only, no records of other players", "Record states instead of silent corrections", "Run economy split into gold, dust and packs"]
 
 [update]
 ru = "Ретроспектива героических забегов автора за 2021–2022 годы. В отличие от статьи 2021 года, записи других игроков в отчёт не входят."

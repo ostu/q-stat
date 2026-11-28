@@ -5,6 +5,7 @@ theme = "personal"
 articles = [250]
 related_articles = [311]
 period = "2013–2023"
+updated = "2026-11-27"
 cover_motif = "dots"
 
 [title]
@@ -19,9 +20,21 @@ en = "How views and the number of the author's published panoramas grew on Googl
 ru = "—"
 en = "—"
 
+[data_period]
+ru = "снимки статистики 31.03.2013 – 12.12.2023; каталог на 27.11.2026"
+en = "statistics snapshots 31 Mar 2013 – 12 Dec 2023; catalogue as of 27 Nov 2026"
+
 [sources]
 ru = ["Снимки статистики профиля автора в Google Картах"]
 en = ["Snapshots of the author's Google Maps profile statistics"]
+
+[kpis]
+ru = ["762 ручных снимка счётчиков", "Каталог 18 915 панорам", "География и время — раздельно"]
+en = ["762 manual counter snapshots", "Catalogue of 18,915 panoramas", "Geography and time kept apart"]
+
+[changes]
+ru = ["Только наблюдения, без интерполяции между снимками", "Каталог собственных панорам автора на 27.11.2026", "Место и время съёмки не публикуются вместе"]
+en = ["Observations only, no interpolation between snapshots", "Catalogue of the author's own panoramas as of 27 Nov 2026", "Place and time of capture never shown together"]
 
 [update]
 ru = "Исторический профиль вклада по снимкам статистики 2013–2023 годов. Место и время съёмки вместе не публикуются."

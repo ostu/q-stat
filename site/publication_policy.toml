@@ -9,6 +9,8 @@ production_ready = false     # Stage 18: preliminary build, NOT for upload to q-
 post_mode = "hidden"         # text | card | hidden
 report_mode = "unavailable"  # full | card | unavailable   (full = copy the HTML report)
 update_blocks = false        # "Updated interactive study, 2026" blocks (WEB-B10)
+study_kpis = false           # key indicators on study cards (Stage 19; texts await approval with WEB-B10)
+verification_files = []      # webmaster verification files to copy from the archive (owner decides; WEBSITE_REPORTS_INTEGRATION §8)
 media_rights = []            # rights classes allowed in production (WEB-B4) — none confirmed yet
 media_files = []             # individual upload paths allowed in production
 legacy_embeds = false        # historical Power BI iframes are never loaded (WEB-B2)

@@ -2,12 +2,13 @@ id = "cs2-tournament"
 order = 9
 report = "/reports/cs2-tournament/"
 theme = "games"
+kind = "ninth"
+github = "https://github.com/ostu/cs2-tournament-analytics"
 articles = [415]
 related_articles = []
 period = "2022–2026"
+updated = "2026-08-09"
 cover_motif = "ladder"
-kind = "historical"
-github = "https://github.com/ostu/cs2-tournament-analytics"
 
 [title]
 ru = "Любительские турниры CS2: интерактивный дашборд"
@@ -21,10 +22,22 @@ en = "Team and player ratings and map statistics of seven amateur tournaments."
 ru = "—"
 en = "—"
 
+[data_period]
+ru = "7 любительских турниров 2022–2026; данные на 05.04.2026"
+en = "7 amateur tournaments 2022–2026; data as of 5 Apr 2026"
+
 [sources]
-ru = ["Собственные таблицы организатора турниров (имена игроков заменены псевдонимами)"]
-en = ["The tournament organiser's own tables (player names replaced by pseudonyms)"]
+ru = ["Таблицы организатора турниров (имена и аккаунты игроков заменены сгенерированными псевдонимами)", "Проект владельца ostu/cs2-tournament-analytics"]
+en = ["The tournament organiser's tables (player names and accounts replaced by generated pseudonyms)", "The owner's project ostu/cs2-tournament-analytics"]
+
+[kpis]
+ru = ["7 турниров", "84 игрока (псевдонимы)", "43 команды"]
+en = ["7 tournaments", "84 players (pseudonyms)", "43 teams"]
+
+[changes]
+ru = ["Пересборка дашборда Power BI в воспроизводимое веб-приложение (2026)", "Имена и аккаунты игроков заменены сгенерированными псевдонимами", "Подключение к сайту Q-Stat: локальная ECharts вместо CDN"]
+en = ["The Power BI dashboard rebuilt as a reproducible web application (2026)", "Player names and accounts replaced by generated pseudonyms", "Joined to the Q-Stat site: local ECharts instead of a CDN"]
 
 [update]
-ru = "Исторический отчёт 2026 года сохранён в архиве. Его интеграция в новый сайт будет согласована отдельно: отчёт содержит псевдонимы игроков и реальные названия команд, загружает ECharts с внешнего CDN и рассчитан на экран шириной от 1100 пикселей."
-en = "The 2026 historical report is kept in the archive. Its integration into the new site will be agreed separately: it contains player pseudonyms and real team names, loads ECharts from an external CDN and needs a screen at least 1100 pixels wide."
+ru = "Интерактивный дашборд семи любительских турниров CS2: рейтинги команд и игроков, статистика по картам. Подключён к сайту с локальной библиотекой ECharts; данные и расчёты не менялись."
+en = "An interactive dashboard of seven amateur CS2 tournaments: team and player ratings, map statistics. Joined to the site with a local ECharts library; data and calculations unchanged."

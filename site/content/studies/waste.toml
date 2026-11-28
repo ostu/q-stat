@@ -5,6 +5,7 @@ theme = "waste"
 articles = [85]
 related_articles = []
 period = "2013–2017; 2019–2025"
+updated = "2026-11-27"
 cover_motif = "stack"
 
 [title]
@@ -19,9 +20,21 @@ en = "How much waste Primorsky Krai generates and how it is handled — from the
 ru = "Приморский край"
 en = "Primorsky Krai"
 
+[data_period]
+ru = "схема 2019 года (данные 2013–2017); 2-ТП (отходы) 2019–2025"
+en = "2019 scheme (data 2013–2017); 2-TP (waste) 2019–2025"
+
 [sources]
 ru = ["Территориальная схема обращения с отходами Приморского края (2019)", "Росприроднадзор, 2-ТП (отходы), 2019–2025"]
 en = ["Territorial waste management scheme of Primorsky Krai (2019)", "Rosprirodnadzor, 2-TP (waste), 2019–2025"]
+
+[kpis]
+ru = ["Приморский край", "7 годовых файлов 2-ТП", "Исторические и современные ряды не склеиваются"]
+en = ["Primorsky Krai", "7 annual 2-TP files", "Historical and modern series are kept apart"]
+
+[changes]
+ru = ["Только официальные данные; смоделированные данные хакатона 2019 года исключены", "Добавлена отчётность Росприроднадзора за 2019–2025 годы", "Показатели на душу населения не считаются: знаменатель не подтверждён"]
+en = ["Official data only; the simulated 2019 hackathon data are excluded", "Rosprirodnadzor reporting for 2019–2025 added", "No per-capita figures: the denominator is not confirmed"]
 
 [update]
 ru = "Только официальные данные: территориальная схема 2019 года и отчётность 2-ТП за 2019–2025 годы. Демонстрационные данные хакатона 2019 года в исследовании не используются."

@@ -5,6 +5,7 @@ theme = "roads"
 articles = [1]
 related_articles = [61]
 period = "2015–2025"
+updated = "2026-11-26"
 cover_motif = "bars"
 
 [title]
@@ -19,9 +20,21 @@ en = "How the number and severity of road traffic crashes changed in Russia and 
 ru = "Россия, регионы"
 en = "Russia, regions"
 
+[data_period]
+ru = "2015–2025 (итоги МВД 2014–2025; карточки ДТП 2015–2025)"
+en = "2015–2025 (Interior Ministry totals 2014–2025; crash cards 2015–2025)"
+
 [sources]
 ru = ["МВД России: официальные итоги", "Карточки ДТП Госавтоинспекции (только агрегаты)", "Natural Earth"]
 en = ["Russian Interior Ministry: official totals", "Traffic police crash cards (aggregates only)", "Natural Earth"]
+
+[kpis]
+ru = ["85 субъектов России", "1 657 662 карточки ДТП (только агрегаты)", "11 лет данных"]
+en = ["85 Russian regions", "1,657,662 crash cards (aggregates only)", "11 years of data"]
+
+[changes]
+ru = ["Ряд продлён до 2025 года по официальным итогам МВД", "Карточки ДТП — только агрегаты с порогами защиты персональных данных", "Неправдоподобные значения источника скрыты и описаны в методологии"]
+en = ["Series extended to 2025 using official Interior Ministry totals", "Crash cards in aggregated form only, with privacy thresholds", "Implausible source values hidden and documented"]
 
 [update]
 ru = "Исследование пересобрано по официальным данным за 2015–2025 годы: динамика, регионы, типы происшествий, география. Карточки ДТП используются только в виде агрегатов."

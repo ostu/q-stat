@@ -5,6 +5,7 @@ theme = "health"
 articles = [199]
 related_articles = [61]
 period = "22.01.2020 – 09.03.2023"
+updated = "2026-11-26"
 cover_motif = "waves"
 
 [title]
@@ -19,9 +20,21 @@ en = "How the COVID-19 pandemic developed across countries and world regions: wa
 ru = "Мир"
 en = "World"
 
+[data_period]
+ru = "22.01.2020 – 09.03.2023 (финальный архив JHU CSSE, недельная агрегация)"
+en = "22 Jan 2020 – 9 Mar 2023 (final JHU CSSE archive, weekly)"
+
 [sources]
 ru = ["JHU CSSE COVID-19 Data (CC BY 4.0), финальный архив", "UN World Population Prospects 2024", "Our World in Data"]
 en = ["JHU CSSE COVID-19 Data (CC BY 4.0), final archive", "UN World Population Prospects 2024", "Our World in Data"]
+
+[kpis]
+ru = ["Мир: страны и регионы ООН", "13 источников зафиксированы по SHA-256", "Ряд завершён 09.03.2023"]
+en = ["World: countries and UN regions", "13 sources pinned by SHA-256", "Series closed on 9 Mar 2023"]
+
+[changes]
+ru = ["Вместо ежедневно обновлявшегося отчёта Power BI — зафиксированная ретроспектива по завершённому ряду", "Смертность на 100 тыс. жителей по данным ООН, волны и сравнение стран", "Исправлены 13 ошибок исторического отчёта"]
+en = ["A frozen retrospective of the completed series instead of a daily-updated Power BI report", "Deaths per 100k (UN population), waves and country comparison", "13 errors of the historical report fixed"]
 
 [update]
 ru = "Ретроспектива по финальному архиву JHU CSSE с недельной агрегацией: волны, смертность на 100 тыс. жителей, сравнение стран. В отличие от статьи 2020 года, которая обновлялась вместе с отчётом Power BI, это зафиксированный срез завершённого ряда данных."

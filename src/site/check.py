@@ -136,13 +136,13 @@ def check(profile: str) -> dict:
         text = p.read_text(encoding="utf-8")
         if len(text.encode()) > PAGE_BUDGET and not r.startswith("reports/"):
             warnings.append(f"page over {PAGE_BUDGET} bytes: {r}")
-        if r.startswith("reports/") and not prod and r.count("/") >= 2 and not text.count('class="site-header"'):
-            continue  # the interactive reports themselves (Stage 19 integration)
         lp = _Links()
         lp.feed(text)
         ids_cache[p] = lp.ids
         canon = next((l.get("href") for l in lp.links if l.get("rel") == "canonical"), None)
-        is_page = 'class="site-header"' in text
+        is_page = 'class="site-header"' in text or 'id="qs-site"' in text   # site pages and integrated reports
+        if prod and "<!--" in text:
+            errors.append(f"HTML comment in production page: {r}")
         if prod and is_page and "noindex" in text and r not in ("404.html", "search/index.html", "en/search/index.html"):
             errors.append(f"noindex on a public page: {r}")
         if is_page:
@@ -190,13 +190,32 @@ def check(profile: str) -> dict:
     # hreflang reciprocity
     for canon, alts in alt_map.items():
         for l, h in alts.items():
-            if h == canon:
+            if h == canon or h.split("?")[0] == canon:   # reports: one URL, English via ?lang=en
                 continue
             back = alt_map.get(h)
             if back is None or canon not in back.values():
                 errors.append(f"hreflang not reciprocal: {canon} -> {h}")
         if "x-default" not in alts:
             errors.append(f"hreflang without x-default: {canon}")
+
+    # owner-only and blocked material must not be reachable in production
+    if prod:
+        for bad in ("_owner", "reports/cs2-tournament/data.js", "reports/cs2-tournament/app.js"):
+            if (root / bad).exists():
+                errors.append(f"local-only path in production: {bad}")
+        for rep in (root / "reports").glob("*/data"):
+            errors.append(f"report data in production without a 'full' policy: {rep.relative_to(root).as_posix()}")
+    # search index and Open Graph images point to files of this build
+    for lang in C.LANGS:
+        idx = root / "assets" / "site" / f"search-index.{lang}.json"
+        if idx.exists():
+            for it in json.loads(idx.read_text(encoding="utf-8")):
+                if _target_file(root, urlsplit(it["u"]).path) is None:
+                    errors.append(f"search index URL without a page: {it['u']}")
+    for p in pages:
+        m = re.search(r'property="og:image" content="https?://[^/]+(/[^"]+)"', p.read_text(encoding="utf-8"))
+        if m and _target_file(root, m.group(1)) is None:
+            errors.append(f"og:image file missing: {rel[p]}")
 
     # 5: sitemap / robots / feeds
     try:

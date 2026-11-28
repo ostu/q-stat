@@ -1,0 +1,9 @@
+{
+ "source": "data/q-stat.ru/reports/cs2-tournament/index.html (archive of q-stat.ru, read-only)",
+ "identical_to": "ostu/cs2-tournament-analytics: dashboard.html (git blob a75f8400589c…, Stage 18 audit)",
+ "sha256": "916a9a4488f7e357426e8e6dfb94e68e34e64831e546bc5889a7121cc7d7887d",
+ "bytes": 3737370,
+ "data_as_of": "2026-04-05",
+ "echarts": "6.1.0",
+ "note": "data are not stored in this repository; the local build reads the archive"
+}

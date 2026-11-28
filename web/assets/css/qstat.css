@@ -58,6 +58,10 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- shell ---------- */
 .qs-header { background: var(--qs-surface); border-bottom: 1px solid var(--qs-border); position: sticky; top: 0; z-index: 20; }
+.qs-sitebar { max-width: 1440px; margin: 0 auto; padding: 6px 20px 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
+.qs-sitebar a { color: var(--qs-text-2); text-decoration: none; }
+.qs-sitebar a:hover, .qs-sitebar a:focus-visible { color: var(--qs-accent); text-decoration: underline; }
+.qs-sitebar a:first-child { font-weight: 600; color: var(--qs-accent); }
 .qs-header__row { display: flex; align-items: center; gap: 12px; padding: 10px 20px; max-width: 1440px; margin: 0 auto; }
 .qs-logo { width: 30px; height: 30px; border-radius: 7px; background: var(--qs-accent); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
 .qs-brand { display: flex; flex-direction: column; min-width: 0; }
@@ -138,6 +142,9 @@ table.qs-table { border-collapse: collapse; width: 100%; font-size: 13px; font-v
 .qs-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--qs-text-2); }
 .qs-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .qs-loading { padding: 60px 20px; text-align: center; color: var(--qs-muted); }
+.qs-static { max-width: 52rem; margin: 32px auto; padding: 0 20px; font-size: 15px; }
+.qs-static h1 { font-size: 26px; line-height: 1.25; }
+.qs-static .qs-loading { padding: 24px 0; text-align: left; }
 .qs-error { padding: 20px; color: var(--qs-danger); }
 
 /* ---------- small-screen refinements ---------- */

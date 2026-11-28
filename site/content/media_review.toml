@@ -54,21 +54,33 @@ recommendation = "ok-own-content"
 [files."2020/01/pbi_coronavirus_main.jpg"]
 review = "dark world map with bubbles; base-map tiles (provider credit not visible)"
 recommendation = "ok-after-owner-confirms"
+origin = "скриншот собственного отчёта Power BI (2020) с картой мира; подложка карты — встроенная картографическая служба Power BI (вероятно, Bing)"
+reason = "подложка карты третьего лица: допускают ли её условия публикацию скриншота; нужна ли подпись поставщика"
+
 [files."2020/01/pbi_coronavirus_main2.jpg"]
 review = "dark world map with dense bubbles; base-map tiles (provider credit not visible)"
 recommendation = "ok-after-owner-confirms"
+origin = "то же, вторая версия скриншота (используется как обложка статьи 2020 г.)"
+reason = "то же: условия поставщика подложки и подпись"
+
 [files."2020/08/google_street_views_stats_example.jpg"]
 review = "screenshot of the Google contributor statistics interface"
 recommendation = "exclude-third-party"
 [files."2020/08/main.jpg"]
 review = "360-degree panorama of a church with a view counter overlay; authorship of the panorama to be confirmed"
 recommendation = "ok-after-owner-confirms"
+origin = "сферическая панорама церкви со счётчиком просмотров в стиле Google; вероятно, собственная панорама владельца"
+reason = "что панорама снята владельцем и что элементы интерфейса Google на изображении допустимы"
+
 [files."2020/10/map350_216.png"]
 review = "coastal city map with bubble clusters on Bing base-map tiles (credit visible); hackathon team product"
 recommendation = "exclude-third-party"
 [files."2020/11/screen_for_logo.jpg"]
 review = "Power BI bubble chart and table by organisation; hackathon team product"
 recommendation = "ok-after-owner-confirms"
+origin = "скриншот командного продукта хакатона 2020 г. (Power BI): пузырьковая диаграмма и таблица организаций"
+reason = "согласие команды (WEB-B5) и отсутствие персональных данных в полноразмерном изображении"
+
 [files."2021/05/pbi05_main.jpg"]
 review = "Power Query 'Run R script' dialog with regex code"
 recommendation = "ok-own-content"
@@ -81,6 +93,9 @@ recommendation = "exclude-third-party"
 [files."2025/12/ChatGPT-Image-3-дек.-2025-г.-17_34_34-1.jpg"]
 review = "AI-generated cover with a Power BI trademark logo"
 recommendation = "ok-after-owner-confirms"
+origin = "иллюстрация, созданная генератором изображений (ChatGPT), с логотипом Power BI"
+reason = "условия использования сгенерированного изображения и допустимость товарного знака Microsoft Power BI"
+
 [files."2026/08/main_image.jpg"]
 review = "CS2 report table: about 14 player pseudonyms and about 10 team names visible"
 recommendation = "exclude-personal-data"

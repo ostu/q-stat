@@ -234,7 +234,9 @@ def test_local_build_flags_and_full_text(builds):
     assert (root / "wp-content" / "uploads" / "2020" / "01" / "pbi04_s1.jpg").exists()
     copied = {p.relative_to(root / "wp-content" / "uploads").as_posix() for p in (root / "wp-content" / "uploads").rglob("*") if p.is_file()}
     reg = {m["path"]: m for m in json.loads((C.CONTENT / "media_registry.json").read_text(encoding="utf-8"))}
-    assert copied <= {p for p, m in reg.items() if m["copy_local"]}   # only images used in texts, never the whole uploads
+    review = tomllib.loads((C.CONTENT / "media_review.toml").read_text(encoding="utf-8"))["files"]
+    owner_page = {p for p, v in review.items() if v["recommendation"] == "ok-after-owner-confirms"}   # local review page (Stage 19)
+    assert copied <= {p for p, m in reg.items() if m["copy_local"]} | owner_page   # never the whole uploads
 
 
 def test_media_registry_covers_all_uploads():

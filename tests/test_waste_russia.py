@@ -274,7 +274,8 @@ def test_history_is_team_work_without_claims():
     ru = json.loads((REPORT / "i18n" / "ru.json").read_text(encoding="utf-8"))
     hist = " ".join(v for k, v in ru.items() if k.startswith(("hist_", "hi_")))
     assert "«Экосеть»" in hist and "«Путёвка»" in hist and "Казан" in hist and "27–29.09.2019" in hist and "Владивосток" in hist
-    assert "командная работа" in ru["hi_open_html"] and "не утверждаются" in ru["hi_open_html"]
+    assert "командная работа" in ru["hi_open_html"] and "единоличное авторство" in ru["hi_open_html"]
+    assert "27.11.2026" in ru["hi_open_html"] and "финалистом в Казани без призового места" in ru["hi_open_html"] and "WR-11" in ru["hi_open_html"]
     assert not re.search(r"побед|призёр|призер|1 место|первое место|награжд", hist, re.I)
 
 

@@ -1,9 +1,10 @@
 # Q-Stat Revival — Roadmap
 
-Обновлено: 2026-11-28 (Stage 18).
-**Текущий статус: Stage 18 (Static Website Implementation & Content Migration) → OWNER-HOLD (визуальная приёмка сайта WEB-U1; утверждение текстов 2026 и политики публикации §2.0s; блокеры WEB-B1–B10 и блокеры отчётов открыты; действия владельца WEB-O1–O8, WEB-S1). Stage 19 не начат.**
+Обновлено: 2026-11-28 (Stage 19).
+**Текущий статус: Stage 19 (Interactive Reports Integration) → OWNER-HOLD (визуальная приёмка сайта с отчётами WEB-U1 по матрице QSTAT_REVIEW_PLAN §3; решения по CS2 WEB-C1 / CS2-R1…R4, изображениям WEB-M1, текстам 2026 WEB-T1, файлам верификации; блокеры публикации сохраняются). Stage 20 не начат.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
+- **Stage 19 — отчёты интегрированы в сайт** (WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN): 8 основных отчётов и CS2 (девятый) работают в `dist/local` как разделы сайта — строка навигации «← Q-Stat / Исследования / Историческая статья», общие язык (`qstat-lang`) и тема (`qstat-theme`), метаданные, canonical, Open Graph, hreflang, описание без JavaScript; блоки 2026 с периодом данных и отличиями; каталог с показателями и датами; CS2 — на общей ECharts 6.1.0 без CDN, данные и расчёты не менялись, найдены CS2-R1…R4; «Экосеть» в waste/wasteRussia; страница владельца `/_owner/images/`; production — без интерактивных отчётов (политика).
 - **Stage 18 — статический сайт реализован** (WEBSITE_IMPLEMENTATION_REPORT, WEBSITE_CONTENT_MIGRATION_REPORT, WEBSITE_VALIDATION_REPORT; `src/site/`, `site/`): генератор на стандартной библиотеке Python; перенесены 20 из 20 материалов (38 языковых версий, текст совпадает с базой); `dist/local` — полная версия для владельца, `dist/production` — предварительная deny-by-default сборка (не для загрузки); главная, каталоги исследований и статей, рубрики, архивы, поиск, «О проекте», методология, 404, sitemap, RSS; все 550 строк карты URL покрыты, `.htaccess` — проверяемый шаблон; Метрика выключена; аудит архивного отчёта CS2; WR-1/WR-2 подтверждены владельцем. Запуск: `.\start-site.cmd 8848`.
 - **Stage 17 — аудит и проект сайта** (QSTAT_WEBSITE_AUDIT, QSTAT_CONTENT_INVENTORY, QSTAT_CONTENT_MIGRATION_PLAN, QSTAT_WEBSITE_DESIGN, QSTAT_WEBSITE_ARCHITECTURE, QSTAT_SEO_MIGRATION_PLAN, QSTAT_WEBHOST1_DEPLOYMENT_PLAN, QSTAT_PUBLICATION_BLOCKERS; `_diagnostics/website/`): архив `data/q-stat.ru` полный (файлы + SQL-дамп + uploads), WordPress v6.9.12; 18 записей + 2 страницы RU/EN, 39 вложений (308 файлов uploads), комментариев нет (216 спам); реестр контента и карта 550 URL; предложен статический сайт на Python-генераторе с сохранением всех URL. ⚠ На действующем сайте публично открыт `/error_log` (WEB-S1) — действие владельца. Во время аудита BitNinja WAF заблокировал IP этого компьютера после проверки чувствительных путей (QSTAT_WEBSITE_AUDIT §4.5; WEB-O7).
 - **Stage 16 закрыт в OWNER-HOLD** (§−0.1a ниже): 8 из 8 отчётов реализованы; 411 тестов проходят (повторный прогон 2026-11-27 на Stage 17); WS-13 исправлен; общий слой `src/common/rpn` реализован; визуальная приёмка не завершена; независимое ревью не проводилось; лицензионные блокеры открыты.
@@ -64,8 +65,8 @@
 | Stage 15 — wasteRussia: Audit & Report Design | ✅ **предварительно принят по результатам аудита** (`409df64`; решения — задание Stage 16) | WASTERUSSIA_AUDIT, WASTERUSSIA_DATA_SOURCES, WASTERUSSIA_REPORT_DESIGN, WASTE_RPN_SECTION2_AUDIT; `_diagnostics/wasteRussia/` (модель PBI, профиль данных, загрузка и профиль 2-ТП разделов 1 и 2) |
 | Stage 12 — voting2018 HTML MVP | ✅ **предварительно принят по техническому отчёту** (2026-11-27, `a09a294`); ⏸ визуальная приёмка U1 — за владельцем; V-12, V-13 — открыты; ⏳ независимое ревью отложено до комплексной проверки Q-Stat | `web/reports/voting2018/` (6 разделов), `src/voting2018/` (протоколы, сопоставление, статистика, чувствительность), `src/common/xls.py`, 17 + 21 тест, 11 скриншотов, VOTING2018_IMPLEMENTATION_REPORT, VOTING2018_VALIDATION_REPORT |
 | Stage 17 — Website Migration Audit & Design | ✅ **принят по техническому отчёту** (`f4b2165`; WEB-D1 утверждён заданием Stage 18) | QSTAT_WEBSITE_AUDIT, QSTAT_CONTENT_INVENTORY, QSTAT_CONTENT_MIGRATION_PLAN, QSTAT_WEBSITE_DESIGN, QSTAT_WEBSITE_ARCHITECTURE, QSTAT_SEO_MIGRATION_PLAN, QSTAT_WEBHOST1_DEPLOYMENT_PLAN, QSTAT_PUBLICATION_BLOCKERS; `_diagnostics/website/` (парсер дампа, инвентаризация, аудит живого сайта, реестр `content_registry.json`, медиа, карта `url_map.csv`) |
-| Stage 18 — Static Website Implementation & Content Migration | ⏸ **OWNER-HOLD** (визуальная приёмка WEB-U1, тексты 2026, политика публикации — §2.0s); production-сборка предварительная | `src/site/`, `site/` (20 материалов, 9 исследований, реестр медиа, политика), `build-site.cmd`, `start-site.cmd`, `check-site.cmd`, `dist/local`, `dist/production`, 26 + 53 теста, 21 скриншот, WEBSITE_IMPLEMENTATION_REPORT, WEBSITE_CONTENT_MIGRATION_REPORT, WEBSITE_VALIDATION_REPORT |
-| Stage 19 — Interactive Reports Integration | ⬜ | 8 отчётов в сборке сайта (`/reports/<id>/`), ссылка «← Q-Stat», язык, метаданные, CS2 на общей ECharts; блоки «Обновлённое исследование, 2026» |
+| Stage 18 — Static Website Implementation & Content Migration | ✅ **предварительно принят по техническому отчёту** (`df5811a`); визуальная приёмка — вместе с Stage 19 | `src/site/`, `site/` (20 материалов, 9 исследований, реестр медиа, политика), `build-site.cmd`, `start-site.cmd`, `check-site.cmd`, `dist/local`, `dist/production`, 26 + 53 теста, 21 скриншот, WEBSITE_IMPLEMENTATION_REPORT, WEBSITE_CONTENT_MIGRATION_REPORT, WEBSITE_VALIDATION_REPORT |
+| Stage 19 — Interactive Reports Integration | ⏸ **OWNER-HOLD** (WEB-U1 по матрице QSTAT_REVIEW_PLAN; §2.0t) | `src/site/reports.py`, `src/site/cs2.py`, общие компоненты (`core.js` — язык, `widgets.js` — навигация), 9 отчётов в `dist/local`, блоки 2026, каталог, «Экосеть», `/_owner/images/`, 19 + 31 тест, 8 + 4 скриншота, WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN |
 | Stage 20 — Owner Acceptance & Independent Review | ⬜ | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
 | Stage 21 — Licensing, Security & Production Build | ⬜ | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd public` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
@@ -73,6 +74,14 @@
 | Stage 24 — Master Resume Update | ⬜ | обновление резюме владельца по итогам проекта |
 
 Прежде отдельного Stage 17 не было: последующие этапы в §4 («Showcase») согласованы с новым планом — Showcase стал Stage 23.
+
+### −0.5 Итоги Stage 19 (отчёты в сайте)
+- **Интеграция:** исходники отчётов не менялись; сборка пишет копию `index.html` с метаданными, JSON-блоком ссылок на сайт и статическим описанием (виден без JS). Общий `shell()` показывает строку «← Q-Stat · Исследования · Историческая статья»; язык и тема общие для сайта и отчётов; с английских страниц отчёты открываются по-английски, обратная ссылка ведёт на `/en/`.
+- **Статьи ↔ отчёты:** блок «Обновлённое интерактивное исследование, 2026» у 9 статей (+ 2 связанные) — период данных, отличия от исторической версии, ссылки на отчёт и методологию; в отчётах — ссылки на исторические статьи. Production — блоки выключены (WEB-B10).
+- **CS2 (девятый отчёт):** проверены происхождение данных, структура, флаги качества, псевдонимы (случайные, без связи с реальными никами), реальные названия команд, авторство, зависимости, внешние запросы; сверка расчётов — основные цепочки совпадают, **найдены CS2-R1…R4** (турнир 6 — недокументированные веса ADR; 20 строк W/L против счёта; 1 непомеченное расхождение калибровки; неаддитивные командные рейтинги). ECharts 5.5.1 получена из npm и проверена; отчёт без изменений кода работает на общей 6.1.0 → используется она. Данные CS2 в Git не хранятся.
+- **«Экосеть»:** подтверждённые факты внесены в waste и wasteRussia (RU/EN); WS-10 и WR-11 открыты.
+- **Сборки:** local — 356 файлов, 14,6 МБ (9 отчётов); production — 195 файлов, 1,7 МБ; `check-site.cmd` — 0 ошибок; проверка утечек через JS/JSON/индекс/RSS/sitemap/OG/комментарии/скрытые страницы.
+- **Верификация домена:** файлы Яндекс.Вебмастера и Mail.ru — не удалять с хостинга; в сборки — по решению владельца.
 
 ### −0.4 Итоги Stage 18 (сайт)
 - **Перенос:** 20 из 20 материалов, 38 языковых версий; видимый текст полной версии совпадает с базой (38/38); EN для двух RU-статей не создавался; даты и рубрики из базы; dtp — 25.08.2018 (первая ревизия) с пояснением о дате CMS (WEB-D3).
@@ -462,6 +471,7 @@
 - [x] **WR-12** География: 85 субъектов, как в источнике.
 - [x] **WR-13** = WS-13 (выполнено).
 - [ ] **WR-14** = WS-14 (ряд ТКО Приморья в waste) — не выполнялось.
+- [x] **WR-1/WR-2 в отчётах** — исторические разделы waste и wasteRussia обновлены на Stage 19.
 - [ ] **WR-15** Общий слой `src/common/rpn` создан; перевод waste — отдельным этапом.
 
 ### 2.0q Приёмка Stage 16 (wasteRussia)
@@ -485,8 +495,16 @@
 - [ ] **WEB-P1** Просмотреть `site/publication_policy.toml` (режимы 20 материалов и 9 исследований) — окончательно на Stage 21.
 - [ ] **WEB-M1** Права на изображения (WEB-B4): по визуальной проверке 19 файлов — собственный контент, 5 — подтвердить, 4 — исключить (WEBSITE_CONTENT_MIGRATION_REPORT §6).
 - [ ] **WEB-C1** CS2 (WEB-B6): псевдонимы игроков, реальные названия команд, лицензия `ostu/cs2-tournament-analytics`, вариант интеграции (WEBSITE_IMPLEMENTATION_REPORT §10).
-- [ ] **WEB-R1** Политика 410: подтвердить, что 132 медиафайла получают 404 (а не 410) до решения о правах.
-- [ ] Stage 19 — только после решения владельца.
+- [x] **WEB-R1** 404 вместо 410 для медиа без подтверждённых прав — утверждено владельцем (задание Stage 19).
+- [x] Stage 19 — выполнен (задание владельца).
+
+### 2.0t Приёмка Stage 19 (отчёты в сайте)
+- [ ] **WEB-U1** ⏸ Визуальная приёмка сайта вместе с 9 отчётами — матрица QSTAT_REVIEW_PLAN §3.
+- [ ] **WEB-C1** CS2: публикация реальных названий команд, лицензия `ostu/cs2-tournament-analytics`, согласия/правила турнира; находки **CS2-R1** (турнир 6, веса ADR), **CS2-R2** (20 строк W/L против счёта), **CS2-R3** (непомеченное расхождение калибровки), **CS2-R4** (командные рейтинги) — исправлять ли в проекте владельца (WEBSITE_REPORTS_INTEGRATION §5.2).
+- [ ] **WEB-M1** 5 изображений — страница `/_owner/images/` в локальной сборке.
+- [ ] **WEB-V1** Файлы верификации Яндекс.Вебмастера и Mail.ru: используются ли сервисы; при «да» — `verification_files` в политике и перенос при переключении корня.
+- [ ] **WEB-K1** Показатели в карточках каталога для production (`study_kpis`) — вместе с WEB-T1.
+- [ ] Stage 20 — только после решения владельца.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.

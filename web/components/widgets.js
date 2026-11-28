@@ -1,12 +1,33 @@
 // Q-Stat reusable widgets: shell, segmented toggle, select, week slider, country picker, sortable table, drawer.
 import { h, clear } from './core.js';
 
+/** Links to the Q-Stat site, written by the site build into <script type="application/json" id="qs-site">.
+ *  Absent when a report is opened from web/ with start-report.cmd. */
+export function siteLinks() {
+  const el = document.getElementById('qs-site');
+  if (!el) return null;
+  try { return JSON.parse(el.textContent); } catch (e) { return null; }
+}
+
+function siteBar(site, lang) {
+  const L = site.labels[lang] || site.labels.ru;
+  const items = [h('a', { href: site.home[lang], 'data-testid': 'site-home' }, '← ' + L.home),
+    h('a', { href: site.studies[lang], 'data-testid': 'site-studies' }, L.studies)];
+  for (const a of site.articles || []) {
+    const t = a[lang] || a.ru;
+    items.push(h('a', { href: t.url, 'data-testid': 'site-article', hreflang: a[lang] ? lang : 'ru' }, `${L.article}: ${t.title} (${a.year})`));
+  }
+  return h('nav', { class: 'qs-sitebar', 'aria-label': L.nav }, items);
+}
+
 export function shell({ i18n, title, periodHtml, tabs, current, onLang, onTheme, themeMode }) {
   const toggle = (items, value, onChange, label) => h('div', { class: 'qs-toggle', role: 'group', 'aria-label': label },
     items.map(([v, text]) => h('button', { type: 'button', 'aria-pressed': String(v === value), 'data-value': v, onclick: () => onChange(v) }, text)));
+  const site = siteLinks();
   return h('header', { class: 'qs-header' },
+    site ? siteBar(site, i18n.lang) : null,
     h('div', { class: 'qs-header__row' },
-      h('a', { class: 'qs-logo', href: '../../index.html', title: 'Q-Stat', 'aria-label': 'Q-Stat' }, 'Q'),
+      h('a', { class: 'qs-logo', href: site ? site.home[i18n.lang] : '../../index.html', title: 'Q-Stat', 'aria-label': 'Q-Stat' }, 'Q'),
       h('div', { class: 'qs-brand' }, h('span', { class: 'qs-brand__name' }, 'Q-Stat'), h('span', { class: 'qs-brand__title' }, title)),
       h('div', { class: 'qs-header__spacer' }),
       toggle([['ru', 'RU'], ['en', 'EN']], i18n.lang, onLang, i18n.t('language')),

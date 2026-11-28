@@ -57,11 +57,14 @@ export class UrlState {
     this.defaults = defaults; this.listeners = [];
     const p = new URLSearchParams(location.search);
     this.values = { ...defaults };
+    // language chosen on the Q-Stat site or in another report (shared key, like 'qstat-theme')
+    if ('lang' in defaults && !p.has('lang')) { const l = storedLang(); if (l) this.values.lang = l; }
     for (const k of Object.keys(defaults)) if (p.has(k)) this.values[k] = p.get(k);
   }
   get(k) { return this.values[k]; }
   set(patch, { silent = false } = {}) {
     Object.assign(this.values, patch);
+    if ('lang' in patch) storeLang(patch.lang);
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(this.values)) if (v !== '' && v != null && String(v) !== String(this.defaults[k])) p.set(k, v);
     const qs = p.toString();
@@ -70,6 +73,12 @@ export class UrlState {
   }
   on(fn) { this.listeners.push(fn); }
 }
+
+// ---------------------------------------------------------------- language (shared with the site)
+export function storedLang() {
+  try { const l = localStorage.getItem('qstat-lang'); return l === 'ru' || l === 'en' ? l : null; } catch (e) { return null; }
+}
+export function storeLang(l) { try { if (l === 'ru' || l === 'en') localStorage.setItem('qstat-lang', l); } catch (e) { /* storage may be unavailable */ } }
 
 // ---------------------------------------------------------------- theme
 export function resolveTheme(mode) {
