@@ -117,6 +117,8 @@ def _analytics(site, profile: str) -> dict:
 
 def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> dict:
     site = published_view(load(profile))   # every output is generated from the allowed view (S20-04)
+    if site.policy.production:   # one permission check before anything is generated or written (Stage 20e, S20-01)
+        assets.ensure_permissions(assets.load())
     site.texts["_analytics"] = _analytics(site, profile)
     r = Renderer(site, base_url)
     out = out or C.PROFILES[profile]

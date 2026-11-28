@@ -22,6 +22,14 @@ LOCK = C.CONTENT / "cs2_source.json"
 SHARED_ECHARTS = C.WEB / "assets" / "vendor" / "echarts" / "echarts.min.js"
 BUNDLE_ECHARTS = "vendor/echarts/echarts.min.js"
 PUBLIC_VARIANTS = ("teams-pseudonymized", "aggregated")   # "full" is local only
+# The one trusted rule for the bundle's vendor files (Stage 20e, S20-06): vendor/<x> of the pinned bundle is served
+# from /assets/vendor/<x> of the site, and the page loads ECharts from exactly this address.
+ECHARTS_SRC = "../../assets/vendor/echarts/echarts.min.js"
+
+
+def shared_target(rel: str) -> str:
+    """Site address of a vendor file of the bundle (never read from an installed manifest)."""
+    return "/assets/" + rel
 
 
 class BundleError(SystemExit):
@@ -87,7 +95,7 @@ def files(head_extra: str, title: str, variant: str | None = None, public: bool 
             continue   # the shared ECharts and its licence files are already in /assets/vendor/echarts/
         out[rel] = (d / rel).read_bytes()
     html = out["index.html"].decode("utf-8")
-    html = html.replace('<script src="vendor/echarts/echarts.min.js"></script>', '<script src="../../assets/vendor/echarts/echarts.min.js"></script>', 1)
+    html = html.replace('<script src="vendor/echarts/echarts.min.js"></script>', f'<script src="{ECHARTS_SRC}"></script>', 1)
     html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>\n?', "", html, count=1)
     html = html.replace("</head>", head_extra + "\n</head>", 1)
@@ -95,7 +103,7 @@ def files(head_extra: str, title: str, variant: str | None = None, public: bool 
     out["index.html"] = html.encode("utf-8")
     upstream = (d / "manifest.json").read_bytes()
     out["upstream-manifest.json"] = upstream
-    shared = {rel: {"replaced_by": "/assets/" + rel, "sha256": m["files"][rel]} for rel in m["files"] if rel.startswith("vendor/")}
+    shared = {rel: {"replaced_by": shared_target(rel), "sha256": m["files"][rel]} for rel in m["files"] if rel.startswith("vendor/")}
     integrated = {
         "name": "cs2-tournament-analytics (integrated in Q-Stat)", "variant": m["variant"],
         "bundle_version": m["bundle_version"], "source_commit": m["source_commit"],
@@ -110,52 +118,81 @@ def files(head_extra: str, title: str, variant: str | None = None, public: bool 
     return out
 
 
-def verify_integrated(directory: Path, site_root: Path | None = None) -> list[str]:
-    """Check an installed, integrated CS2 folder (empty list = consistent). Stage 20c (S20-06) — every actual
-    dependency of the page, not only the files inside the folder:
-      * every file listed in manifest.json, and no unlisted file in the folder;
-      * every shared file the page loads instead of the bundle's own copy (shared_files -> replaced_by, resolved
-        against the site root = two levels above reports/cs2-tournament), by SHA-256;
-      * the kept upstream manifest against the provenance hash AND against the trusted pin of its variant in
-        site/content/cs2_source.json; the upstream hash of every shared file and of every file Q-Stat copies
-        unchanged must equal the hash in that pinned upstream manifest."""
+def verify_integrated(directory: Path, site_root: Path | None = None, expected_variant: str | None = None) -> list[str]:
+    """Check an installed, integrated CS2 folder (empty list = consistent). Stage 20c/20e (S20-06).
+
+    Trust comes only from the pin (site/content/cs2_source.json) and from Q-Stat's own rules, never from the
+    manifest being checked:
+      * the integrated manifest.json is mandatory (its absence is an error, not a skip);
+      * the kept upstream manifest must hash to the pin of the expected variant (expected_variant: the variant
+        the policy / lock prescribes for this profile; if omitted, the variant named in the manifest);
+      * every required file = every non-vendor file of the PINNED upstream manifest: present, and with the pinned
+        SHA-256 unless it is the file Q-Stat transforms (index.html);
+      * every shared file is looked up at the address given by shared_target() (resolved against the site root,
+        two levels above reports/cs2-tournament), must exist there with the pinned SHA-256, and shared_files in
+        the installed manifest must equal that trusted map exactly (a repointed address is an error);
+      * index.html loads ECharts from ECHARTS_SRC and nothing from the bundle's vendor/ folder;
+      * every file listed in manifest.json matches its hash and no unlisted file is present."""
     site_root = site_root if site_root is not None else directory.parent.parent
-    m = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    mf = directory / "manifest.json"
+    if not mf.is_file():
+        return ["integrated manifest.json missing"]
+    try:
+        m = json.loads(mf.read_text(encoding="utf-8"))
+        files, provenance = dict(m["files"]), dict(m["provenance"])
+    except (ValueError, KeyError, TypeError):
+        return ["integrated manifest.json unreadable"]
     problems = []
-    for rel, h in m["files"].items():
+    variant = expected_variant if expected_variant is not None else m.get("variant")
+    if m.get("variant") != variant:
+        problems.append(f"variant {m.get('variant')!r} installed, {variant!r} expected")
+    for rel, h in files.items():
         p = directory / rel
         if not p.is_file() or _sha(p.read_bytes()) != h:
             problems.append(f"file {rel}")
     extra = sorted(p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file())
-    extra = [x for x in extra if x not in m["files"] and x != "manifest.json"]
+    extra = [x for x in extra if x not in files and x != "manifest.json"]
     problems += [f"unlisted {x}" for x in extra]
-    shared = m.get("shared_files", {})
-    for rel, info in sorted(shared.items()):
-        target = site_root / info["replaced_by"].lstrip("/")
-        if not target.is_file() or _sha(target.read_bytes()) != info["sha256"]:
-            problems.append(f"shared {info['replaced_by']}")
-    up = directory / m["provenance"]["upstream_manifest"]
-    if not up.is_file() or _sha(up.read_bytes()) != m["provenance"]["upstream_manifest_sha256"]:
+    up = directory / "upstream-manifest.json"
+    if provenance.get("upstream_manifest") != "upstream-manifest.json":
+        problems.append("provenance points to another upstream manifest")
+    if not up.is_file() or _sha(up.read_bytes()) != provenance.get("upstream_manifest_sha256"):
         problems.append("upstream manifest")
         return problems
     raw = up.read_bytes()
-    pin = lock()["manifests"].get(m.get("variant"))
+    pin = lock()["manifests"].get(variant)
     if pin is None or _sha(raw) != pin:
-        problems.append(f"upstream manifest does not match the trusted pin of variant {m.get('variant')!r}")
+        problems.append(f"upstream manifest does not match the trusted pin of variant {variant!r}")
         return problems
     upstream = json.loads(raw)
-    if upstream.get("variant") != m.get("variant"):
+    if upstream.get("variant") != variant:
         problems.append("variant differs from the pinned upstream manifest")
-    for rel, info in sorted(shared.items()):
-        if upstream["files"].get(rel) != info["sha256"]:
-            problems.append(f"shared {rel}: hash differs from the pinned upstream manifest")
-    if set(shared) != {r for r in upstream["files"] if r.startswith("vendor/")}:
-        problems.append("shared_files do not cover the upstream vendor files")
-    transformed = {"index.html", "manifest.json", "upstream-manifest.json"}
-    for rel, h in sorted(m["files"].items()):
-        if rel not in transformed and upstream["files"].get(rel) != h:
+    vendor = {rel: h for rel, h in upstream["files"].items() if rel.startswith("vendor/")}
+    for rel, h in sorted(vendor.items()):           # shared files: trusted address, pinned hash
+        target = site_root / shared_target(rel).lstrip("/")
+        if not target.is_file() or _sha(target.read_bytes()) != h:
+            problems.append(f"shared {shared_target(rel)}")
+    trusted = {rel: {"replaced_by": shared_target(rel), "sha256": h} for rel, h in vendor.items()}
+    installed = m.get("shared_files") or {}
+    if installed != trusted:
+        bad = sorted(set(trusted) ^ set(installed)) or sorted(rel for rel in trusted if installed.get(rel) != trusted[rel])
+        problems.append(f"shared_files differ from the trusted map (pin + shared_target): {bad}")
+    for rel, h in sorted(upstream["files"].items()):  # required files of the pinned build
+        if rel.startswith("vendor/"):
+            continue
+        p = directory / rel
+        if not p.is_file():
+            problems.append(f"missing required file {rel}")
+        elif rel != "index.html" and _sha(p.read_bytes()) != h:
             problems.append(f"file {rel}: hash differs from the pinned upstream manifest")
-    for rel in sorted(upstream["files"]):
-        if not rel.startswith("vendor/") and rel not in m["files"]:
+        if rel not in files:
             problems.append(f"upstream file {rel} missing from the integrated manifest")
+    for rel in sorted(files):
+        if rel not in upstream["files"] and rel != "upstream-manifest.json":
+            problems.append(f"file {rel} is not part of the pinned build")
+    page = directory / "index.html"
+    if page.is_file():
+        html = page.read_text(encoding="utf-8", errors="replace")
+        if f'<script src="{ECHARTS_SRC}"></script>' not in html or 'src="vendor/' in html:
+            problems.append("index.html does not load ECharts from the trusted shared address")
     return problems

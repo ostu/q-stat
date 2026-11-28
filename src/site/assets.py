@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import posixpath
 import re
 import sys
 import tomllib
@@ -37,8 +38,15 @@ FILE = C.SITE / "release_assets.toml"
 DEPS_FILE = C.SITE / "report_dependencies.toml"
 PARTS = ("technical", "materials")
 TECHNICAL_SUFFIXES = {".html", ".js", ".mjs", ".css"}
+# Stage 20e (S20-01): the global sections may hold ONLY these files (exact paths). Everything else a page needs is
+# approved per report from site/report_dependencies.toml; a global approval can never reach a report's files.
+GLOBAL_SCOPE = {
+    "shared": ("assets/css/qstat.css", "components/theme-boot.js"),
+    "interactive": ("assets/vendor/echarts/echarts.min.js", "assets/vendor/echarts/LICENSE", "assets/vendor/echarts/NOTICE"),
+}
+SECTIONS = ("static", "shared", "interactive", "reports")
 # site-wide files approved in [shared] / [interactive]; a report uses them but does not approve them
-SITE_WIDE = {"assets/css/qstat.css", "components/theme-boot.js"}
+SITE_WIDE = set(GLOBAL_SCOPE["shared"])
 SHARED_ROOTS = ("components/", "assets/")
 
 
@@ -182,6 +190,105 @@ def references(rid: str) -> tuple[set[str], list[str]]:
     return files, notes
 
 
+# ------------------------------------------------------------------ one permission check (Stage 20e, S20-01)
+def path_problem(rel) -> str | None:
+    """None for a canonical relative path; otherwise why it is refused (no normalisation is ever applied: a path
+    that is not already canonical is rejected, so '..', './', '//', '\\', absolute or drive paths cannot reach a
+    file by another spelling)."""
+    if not isinstance(rel, str) or not rel or rel != rel.strip() or any(ord(ch) < 32 for ch in rel):
+        return "empty, padded or control-character path"
+    if "\\" in rel or rel.startswith("/") or ":" in rel or "//" in rel or rel.endswith("/"):
+        return "not a canonical relative path"
+    if rel != posixpath.normpath(rel) or any(part in (".", "..", "") for part in rel.split("/")):
+        return "not a canonical relative path"
+    return None
+
+
+def permission_errors(approved: dict | None = None, decls: dict | None = None) -> list[str]:
+    """Every conflict between the approvals (site/release_assets.toml) and the declarations
+    (site/report_dependencies.toml), whatever command wrote them. Rules, in order of precedence:
+      1. an explicit prohibition (not_published of any report) wins over every approval — global or per report;
+         paths are compared exactly and case-insensitively (Windows file systems), never normalised;
+      2. the global sections are closed lists: [shared] and [interactive] only the files of GLOBAL_SCOPE,
+         [static] only canonical files inside site/static; a global approval never covers a report file;
+      3. a per-report approval holds only that report's declared files, in the declared part; a technical
+         approval never covers a file declared as a material (by any report) — materials need their own approval;
+      4. unknown sections, parts or reports are refused (deny by default).
+    Empty list = consistent. Used by every approval command, by the public build before anything is generated,
+    and by check-site."""
+    approved = approved if approved is not None else load()
+    decls = decls if decls is not None else declarations()
+    errors = []
+    deny, material_of, technical_of = {}, {}, {}
+    for rid, d in decls.items():
+        for rel in d.get("not_published", []):
+            deny.setdefault(str(rel).casefold(), []).append(f"not_published of report '{rid}'")
+        for rel in d.get("materials", []):
+            material_of.setdefault(str(rel).casefold(), []).append(rid)
+        for rel in d.get("technical", []):
+            technical_of.setdefault(str(rel).casefold(), []).append(rid)
+    for key in material_of.keys() & technical_of.keys():
+        errors.append(f"{key}: declared as technical ({technical_of[key]}) and as a material ({material_of[key]})")
+    for key in (material_of.keys() | technical_of.keys()) & deny.keys():
+        errors.append(f"{key}: declared publishable and {deny[key][0]} — the explicit prohibition wins")
+
+    def check_entry(where: str, rel, allowed_part: str | None = None, rid: str | None = None):
+        why = path_problem(rel)
+        if why:
+            errors.append(f"{rel!r}: {why} ({where})")
+            return
+        key = rel.casefold()
+        if key in deny:
+            errors.append(f"{rel}: approved in {where} but {deny[key][0]} — the explicit prohibition wins; "
+                          f"remove it from site/release_assets.toml")
+        if where.startswith("[shared]") or where.startswith("[interactive]"):
+            section = where[1:].split("]")[0]
+            if rel not in GLOBAL_SCOPE[section]:
+                errors.append(f"{rel}: outside the closed list of {where} (allowed: {', '.join(GLOBAL_SCOPE[section])})")
+            if key in material_of:
+                errors.append(f"{rel}: a global approval cannot cover a material of report(s) {material_of[key]}")
+        if rid is not None:
+            if rel.startswith("reports/") and not rel.startswith(f"reports/{rid}/"):
+                errors.append(f"{rel}: approved for report '{rid}' but belongs to another report")
+            if allowed_part == "technical" and key in material_of:
+                errors.append(f"{rel}: technical approval of report '{rid}' cannot cover a material of {material_of[key]}")
+            if allowed_part == "materials" and key in technical_of:
+                errors.append(f"{rel}: material approval of report '{rid}' for a technical file of {technical_of[key]}")
+            declared = {str(x) for x in decls.get(rid, {}).get(allowed_part, [])}
+            if rel not in declared:
+                errors.append(f"{rel}: approved in [reports.{rid}.{allowed_part}] but not declared there")
+
+    for section in approved:
+        if section not in SECTIONS:
+            errors.append(f"[{section}]: unknown section in site/release_assets.toml (deny by default)")
+    for rel in approved.get("static", {}):
+        why = path_problem(rel)
+        if why:
+            errors.append(f"{rel!r}: {why} ([static])")
+        elif not (C.STATIC / rel).resolve().is_relative_to(C.STATIC.resolve()):
+            errors.append(f"{rel}: outside site/static ([static])")
+    for section in ("shared", "interactive"):
+        for rel in approved.get(section, {}):
+            check_entry(f"[{section}]", rel)
+    for rid, table in approved.get("reports", {}).items():
+        if rid not in C.REPORT_IDS:
+            errors.append(f"[reports.{rid}]: unknown report (deny by default)")
+            continue
+        for part, entries in (table or {}).items():
+            if part not in PARTS or not isinstance(entries, dict):
+                errors.append(f"[reports.{rid}.{part}]: unknown part (deny by default)")
+                continue
+            for rel in entries:
+                check_entry(f"[reports.{rid}.{part}]", rel, part, rid)
+    return errors
+
+
+def ensure_permissions(approved: dict | None = None, context: str = "public build") -> None:
+    errs = permission_errors(approved)
+    if errs:
+        raise AssetError(f"{context}: {len(errs)} permission conflict(s), nothing written: " + "; ".join(errs[:10]))
+
+
 def report_files(rid: str, approved: dict | None = None) -> dict[str, bytes]:
     """The approved files of one interactive report (web-relative path -> bytes), verified against its declaration:
     both parts approved, approved set == declared set, every hash unchanged, no undeclared file in its folder."""
@@ -291,6 +398,8 @@ def approve_report(rid: str, confirm: list[str], approved: dict | None = None) -
         entry = dict(d["reports"].get(rid) or {})
         for part in confirm:
             entry[part] = pr["diff"][part]["new_table"]
+        candidate = {**d, "reports": {**d["reports"], rid: entry}}
+        ensure_permissions(candidate, f"approval of report '{rid}' refused")   # same rules as the build (S20-01)
         d["reports"][rid] = entry
         _write(d)
     return pr
@@ -310,9 +419,14 @@ def main(argv=None) -> int:
         section, rel = a.approve
         if section not in ("static", "shared", "interactive"):
             raise SystemExit("section: static | shared | interactive (reports: --approve-report)")
+        why = path_problem(rel)
+        if why:
+            raise AssetError(f"approval of {section}/{rel!r} refused: {why}")
         if not source(section, rel).is_file():
             raise SystemExit(f"no such file: {section}/{rel}")
-        d[section][rel] = sha(source(section, rel))
+        candidate = {**d, section: {**d[section], rel: sha(source(section, rel))}}
+        ensure_permissions(candidate, f"approval of {section}/{rel} refused")   # same rules as the build (S20-01)
+        d[section][rel] = candidate[section][rel]
         _write(d)
         print(f"approved {section}/{rel}")
     elif a.approve_report:
@@ -336,6 +450,8 @@ def main(argv=None) -> int:
             source("static", r).is_file() for r in d["static"]) else ({}, [])
         for rel in excluded:
             print(f"{'static':12} {'UNAPPROVED':8} {rel}")
+        for err in permission_errors(d):
+            print(f"{'CONFLICT':12} {err}")
         for rid in C.REPORT_IDS:
             t = d["reports"].get(rid) or {}
             _, problems = declaration(rid)

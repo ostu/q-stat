@@ -1,7 +1,7 @@
 # Q-Stat Revival — Roadmap
 
 Обновлено: 2026-11-28 (Stage 19b).
-**Текущий статус: Stage 19b (CS2 Modernization Implementation) → OWNER-HOLD (визуальная приёмка CS2 v2 — CS2-M5; открытые решения CS2-D2…D4 (приёмка реализации), D7 (разрешение организации), D8a, D8b, D11, D12 — §2.0u; WEB-U1 и §2.0t ожидают владельца). Stage 20 (ревью Codex) и Stage 20b (повторное ревью) выполнены; исправления Stage 20c → FIXES-COMPLETE / OWNER-HOLD, следующий шаг — Stage 20d (независимая проверка, §2.0w). push не выполнялся.**
+**Текущий статус: Stage 19b (CS2 Modernization Implementation) → OWNER-HOLD (визуальная приёмка CS2 v2 — CS2-M5; открытые решения CS2-D2…D4 (приёмка реализации), D7 (разрешение организации), D8a, D8b, D11, D12 — §2.0u; WEB-U1 и §2.0t ожидают владельца). Stage 20 (ревью Codex) и Stage 20b (повторное ревью) выполнены; исправления Stage 20c проверены Codex на Stage 20d (3 дефекта остались); исправления Stage 20e → FIXES-COMPLETE / OWNER-HOLD, следующий шаг — повторная независимая проверка (§2.0x). push не выполнялся.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
 - **Stage 19b — CS2 модернизирован** (CS2_MODERNIZATION_IMPLEMENTATION, CS2_MODERNIZATION_VALIDATION): в репозитории CS2 ветка `feature/qstat-modernization` (коммит `ee917ac`, без push) — отчёт v2.0.0 (RU/EN, темы, мобильная вёрстка, локальная ECharts 6.1.0, разделы о рейтинговой системе, версиях формулы, качестве данных, ограничениях), производный слой без пересчёта исторических рейтингов (R1 — версии формулы подтверждены владельцем 28.11.2026, R2 — 20 строк, R3 — 36 флагов, R4 — сумма по составу 43/43), воспроизводимый экспорт `full` / `teams-pseudonymized` / `aggregated` с manifest, Apache-2.0 для кода и `DATA_USAGE.md` для данных; Q-Stat принимает закреплённую сборку (`cs2_source.json`, проверка хешей) только в локальную версию; production — карточка.
@@ -71,7 +71,7 @@
 | Stage 19 — Interactive Reports Integration | ✅ **предварительно принят по техническому отчёту** (`f708420`); ⏸ WEB-U1 и решения §2.0t — за владельцем | `src/site/reports.py`, `src/site/cs2.py`, общие компоненты (`core.js` — язык, `widgets.js` — навигация), 9 отчётов в `dist/local`, блоки 2026, каталог, «Экосеть», `/_owner/images/`, 19 + 31 тест, 8 + 4 скриншота, WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN |
 | Stage 19a — CS2 Modernization Audit | ✅ **предварительно принят** (`8b41014`) | CS2_MODERNIZATION_AUDIT, CS2_METHODOLOGY_REVIEW, CS2_MODERNIZATION_PLAN |
 | Stage 19b — CS2 Modernization Implementation | ⏸ **OWNER-HOLD** (CS2-M5 визуальная приёмка; §2.0u) | CS2: `dashboard/v2/`, `pipeline/modernize.py`, `export_report.py`, `reid_audit.py`, LICENSE/NOTICE/DATA_USAGE, тесты 51; Q-Stat: `src/site/cs2.py` (закреплённая сборка), `cs2_source.json`, тесты; CS2_MODERNIZATION_IMPLEMENTATION, CS2_MODERNIZATION_VALIDATION |
-| Stage 20 — Owner Acceptance & Independent Review | 🔄 ревью Codex 20 и 20b выполнены; исправления 20a и 20c — FIXES-COMPLETE / OWNER-HOLD; следующий — 20d; визуальная приёмка владельцем не выполнена | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
+| Stage 20 — Owner Acceptance & Independent Review | 🔄 ревью Codex 20, 20b, 20d выполнены; исправления 20a, 20c, 20e — FIXES-COMPLETE / OWNER-HOLD; следующий — повторная проверка 20e; визуальная приёмка владельцем не выполнена | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
 | Stage 21 — Licensing, Security & Production Build | ⬜ | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
 | Stage 23 — GitHub Portfolio & Showcase | ⬜ (бывший этап «Showcase») | README `ostu/q-stat`, showcase, карточка в профиле `ostu/ostu`; push и публичный репозиторий — только по решению владельца (I2) |
@@ -547,10 +547,17 @@
 - [x] S20-01 (High), S20-04, S20-06, S20-07 (Medium), S20B-01, S20B-02 (Low) исправлены — **FIXED_PENDING_INDEPENDENT_REVIEW** (не закрыты); матрица — `qstat_stage20c_remediation_matrix.json`. Репозиторий CS2 не менялся.
 - [x] Отчёты утверждаются по явной декларации `site/report_dependencies.toml` (technical / materials / not_published); `--approve-report <id>` — пробный прогон с разницей по ресурсам; запись — `--confirm technical` и `--confirm materials` отдельно.
 - [x] Единое разрешённое представление исследования (`content.study_view`): закрытые поля WEB-B10 не попадают ни в один выход, в том числе в заголовок интерактива.
-- [ ] **R20-2** Stage 20d — независимая проверка Codex по контрольным коммитам Stage 20c — следующий шаг.
-- [ ] **O-3** Собственные словари panoramas и CS2 содержат текст закрытого поля `kpis` — решить вместе с режимами отчётов (Stage 21).
-- [ ] **O-4** `data/manifest.json` семи отчётов объявлен `not_published` — владелец может перевести в материалы.
-- [ ] Stage 21 — только после Stage 20d и решения владельца.
+- [x] **R20-2** Stage 20d — проверка Codex (28.11.2026): S20-04, S20-07, S20B-01 — CLOSED; S20-01, S20-06, S20B-02 — PARTIALLY_FIXED.
+- [ ] **O-3** Собственные словари panoramas и CS2 содержат текст закрытого поля `kpis` — решение владельца: оставить для Stage 21.
+- [x] **O-4** `data/manifest.json` семи отчётов — `not_published`; решение владельца: штатное исключение непубликуемых манифестов.
+
+### 2.0x Stage 20e — финальные целевые исправления (QSTAT_STAGE20E_REMEDIATION)
+- [x] S20-01 (High), S20-06 (Medium), S20B-02 (Low) исправлены — **FIXED_PENDING_INDEPENDENT_REVIEW** (не закрыты); матрица — `qstat_stage20e_remediation_matrix.json`. Репозиторий CS2 не менялся.
+- [x] Одна проверка разрешений (`assets.permission_errors`) для всех команд утверждения, публичной сборки (до генерации) и `check-site`: `not_published` имеет приоритет над любым разрешением; `[shared]` и `[interactive]` — закрытые списки; неканонические пути отклоняются.
+- [x] Целостность CS2: манифест обязателен везде, где публикуется интерактив; адреса общих файлов — из пина и правила Q-Stat, а не из проверяемого манифеста; вариант — из политики.
+- [x] Служебные файлы и каталоги `.git/.svn/.hg` закрыты и без mod_alias (mod_rewrite); без mod_rewrite конфигурация отказывает (500); стенд: `python -m src.site.apache_check --modules standard|no-alias|no-rewrite`.
+- [ ] **R20-3** Повторная независимая проверка Codex по контрольным коммитам Stage 20e — следующий шаг.
+- [ ] Stage 21 — только после повторной проверки и решения владельца; O-3 — на Stage 21.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.

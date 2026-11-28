@@ -4,6 +4,8 @@
     python -m src.site.apache_check --profile staging
     python -m src.site.apache_check --keep             # leave the container running (http://127.0.0.1:8890/)
     python -m src.site.apache_check --profile staging --auth   # Basic Auth switched on in the copy (Stage 20c, S20-07)
+    python -m src.site.apache_check --modules no-alias         # httpd without mod_alias (Stage 20e, S20B-02)
+    python -m src.site.apache_check --modules no-rewrite       # httpd without mod_rewrite: must fail closed (500)
 
 Runs the official image httpd:2.4 (pinned by digest below) in Docker, with dist/<profile> mounted read-only as the
 document root and the generated .htaccess active, plus a canary .sql file mounted read-only to prove that such a
@@ -40,12 +42,27 @@ def docker(*args, check=True, capture=True):
     return subprocess.run(["docker", *args], check=check, capture_output=capture, text=True)
 
 
-def start(root: Path, port: int, auth_dir: Path | None = None) -> None:
+# Module sets of the stand (Stage 20e, S20B-02): the image loads mod_alias by default and the stand config loads
+# mod_rewrite. no-alias comments mod_alias out of httpd.conf; no-rewrite includes the stand config without its
+# LoadModule rewrite_module line. The set that actually ran is read back with `httpd -M`.
+MODULE_SETS = {
+    "standard": "",
+    "no-alias": "sed -i '/^LoadModule alias_module /s/^/#/' conf/httpd.conf && ",
+    "no-rewrite": "",
+}
+
+
+def start(root: Path, port: int, auth_dir: Path | None = None, modules: str = "standard") -> None:
     docker("rm", "-f", NAME, check=False)
     extra = ["-v", f"{auth_dir}:/srv/auth:ro"] if auth_dir else []
+    conf = "conf/extra/qstat.conf"
+    prep = MODULE_SETS[modules]
+    if modules == "no-rewrite":
+        prep = "grep -v '^LoadModule rewrite_module' conf/extra/qstat.conf > conf/extra/qstat-norewrite.conf && "
+        conf = "conf/extra/qstat-norewrite.conf"
     docker("run", "-d", "--name", NAME, "-p", f"127.0.0.1:{port}:80", *extra,
            "-v", f"{root}:/srv/site:ro", "-v", f"{CONF}:/usr/local/apache2/conf/extra/qstat.conf:ro", IMAGE, "sh", "-c",
-           "echo 'Include conf/extra/qstat.conf' >> conf/httpd.conf && "
+           prep + f"echo 'Include {conf}' >> conf/httpd.conf && "
            "httpd -t -D QSTAT_HOST_RULES && exec httpd-foreground -D QSTAT_HOST_RULES")
     for _ in range(60):
         try:
@@ -56,6 +73,11 @@ def start(root: Path, port: int, auth_dir: Path | None = None) -> None:
         except OSError:
             time.sleep(0.5)
     raise SystemExit("Apache stand did not start: " + docker("logs", NAME, check=False).stdout[-2000:])
+
+
+def loaded_modules() -> list[str]:
+    out = docker("exec", NAME, "httpd", "-M", check=False).stdout.splitlines()
+    return sorted(x.split()[0] for x in out if x.strip().endswith(")") and x.strip().split()[0].endswith("_module"))
 
 
 def stop() -> None:
@@ -144,7 +166,12 @@ SERVICE_CANARIES = ["error_log", "assets/error_log", "reports/coronavirus/data/e
                     "php_errorlog", "assets/php_error_log", "reports/debug.log", ".env", "assets/.env.local",
                     "assets/site/site.css.bak", "assets/site/site.css~", "index.html.orig", "reports/index.html.old",
                     "assets/.index.html.swp", "backup.tar", "assets/site/dump.sqlite", "assets/x.yml", "wp-config.php.save",
-                    "assets/.DS_Store", ".git/config"]
+                    "assets/.DS_Store", ".git/config",
+                    # Stage 20e: version-control folders at depth and the remaining names of the Codex 20d scenario
+                    "assets/.git/config", "assets/a/.git/HEAD", ".svn/entries", "assets/.svn/entries", ".hg/requires",
+                    "assets/.hg/requires", "assets/a/b/c/ERROR_LOG", "assets/a/copy.backup", "assets/a/old.tmp",
+                    "assets/a/note.txt~", "assets/a/db.sqlite3", "assets/a/.user.ini", "assets/a/Thumbs.db",
+                    "assets/a/sample.pbit", "assets/a/test.log", "assets/a/old.SQL"]
 
 
 def service_checks(port: int) -> dict:
@@ -219,6 +246,8 @@ def main(argv=None) -> int:
     ap.add_argument("--port", type=int, default=8890)
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--out", default=None, help="write the full JSON result here")
+    ap.add_argument("--modules", choices=sorted(MODULE_SETS), default="standard",
+                    help="httpd module set: standard | no-alias | no-rewrite (no-rewrite must fail closed with 500)")
     ap.add_argument("--auth", action="store_true", help="staging: switch the documented Basic Auth on in the copy "
                     "(random one-time test credentials) and check anonymous / authenticated access instead of the URL map")
     a = ap.parse_args(argv)
@@ -255,9 +284,21 @@ def main(argv=None) -> int:
             ht = ht.replace("#   Require valid-user", "Require valid-user")
             assert "\nAuthType Basic" in ht and "\nRequire valid-user" in ht, "staging .htaccess has no Basic Auth template"
             (work / ".htaccess").write_text(ht, encoding="utf-8")
-        start(work.resolve(), a.port, auth_dir)
+        start(work.resolve(), a.port, auth_dir, a.modules)
         try:
-            if a.auth:
+            modules = loaded_modules()
+            if a.modules == "no-rewrite":
+                # unsupported configuration: the .htaccess needs mod_rewrite, so every request must fail (500)
+                # and nothing — page, data or canary — may be served
+                probes = ["/", "/reports/", "/assets/site/search-index.ru.json", "/u946446_q-stat.sql"] + \
+                         ["/" + quote(x) for x in SERVICE_CANARIES]
+                got = {u: get(a.port, u) for u in probes}
+                fc = {u: {"status": r["status"], "body_leak": CANARY_BODY in r["body"] or b"STAGE20A-CANARY" in r["body"]}
+                      for u, r in got.items()}
+                res = {"rows": 0, "ok": 0, "matrix": {}, "results": [], "extra": {},
+                       "fail_closed": fc, "service_files": {},
+                       "failures": [u for u, v in fc.items() if v["status"] != 500 or v["body_leak"]]}
+            elif a.auth:
                 res = {"rows": 0, "ok": 0, "matrix": {}, "failures": [], "results": [],
                        "auth": auth_checks(a.port, root, user, one_time_secret)}
                 res["service_files"] = service_checks(a.port)
@@ -268,6 +309,8 @@ def main(argv=None) -> int:
                 res["service_files"] = service_checks(a.port)
                 res["x_robots_by_resource"] = header_checks(a.port, root)
             res["image"] = IMAGE
+            res["modules"] = a.modules
+            res["loaded_modules"] = modules
             res["profile"] = a.profile
             res["host"] = HOST
         finally:
@@ -280,6 +323,13 @@ def main(argv=None) -> int:
             print(f"container kept: http://127.0.0.1:{a.port}/ (document root copy: {tmp}); stop: docker rm -f {NAME}")
     if a.out:
         Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[{a.profile}] modules={a.modules} (alias_module {'loaded' if 'alias_module' in res['loaded_modules'] else 'absent'}, "
+          f"rewrite_module {'loaded' if 'rewrite_module' in res['loaded_modules'] else 'absent'})")
+    if a.modules == "no-rewrite":
+        ok = not res["failures"]
+        print(f"  fail closed without mod_rewrite: {len(res['fail_closed']) - len(res['failures'])} / {len(res['fail_closed'])} "
+              f"requests 500 without body" + ("" if ok else f" — SERVED: {res['failures'][:10]}"))
+        return 0 if ok else 1
     print(f"[{a.profile}] {res['ok']} / {res['rows']} URL-map rows as expected")
     for k, v in sorted(res["matrix"].items()):
         print(f"  {k}: {v}")

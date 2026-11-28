@@ -248,9 +248,7 @@ def check(profile: str) -> dict:
     if prod:
         errors += public_inventory_errors(root, profile)
         errors += unapproved_text_errors(root, profile)
-    if (root / "reports" / "cs2-tournament" / "manifest.json").exists():   # every profile (Stage 20c, S20-06)
-        from . import cs2
-        errors += [f"CS2 integrated manifest: {x}" for x in cs2.verify_integrated(root / "reports" / "cs2-tournament")]
+    errors += [f"CS2 integrated manifest: {x}" for x in cs2_integrity_errors(root, profile)]   # every profile (S20-06)
     for f in ("feed/index.xml", "en/feed/index.xml"):
         try:
             ch = ET.parse(root / f).getroot().find("channel")
@@ -270,6 +268,26 @@ def check(profile: str) -> dict:
     meta.mkdir(parents=True, exist_ok=True)
     (meta / "check.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     return out
+
+
+def cs2_integrity_errors(root: Path, profile: str) -> list:
+    """Stage 20e (S20-06): when the profile publishes the interactive CS2 report (local: the pinned build is
+    available; public: policy mode = full), the integrated package and its manifest are mandatory and are checked
+    against the variant the policy / lock prescribes. Without the interactive report only the study card page
+    (reports/cs2-tournament/index.html) may exist; any other file there is checked as an installed package too."""
+    import tomllib
+    from . import cs2
+    from .content import Policy
+    pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
+    d = root / "reports" / "cs2-tournament"
+    expected = pol.effective_report_mode("cs2-tournament") == "full"
+    installed = d.is_dir() and any(f.is_file() and f.relative_to(d).as_posix() != "index.html" for f in d.rglob("*"))
+    if not (expected or installed):
+        return []
+    variant = pol.report_entry("cs2-tournament").get("variant") if pol.production else cs2.lock()["local_variant"]
+    if not d.is_dir():
+        return ["interactive CS2 report expected by the policy but not installed"]
+    return cs2.verify_integrated(d, root, expected_variant=variant)
 
 
 def public_inventory_errors(root: Path, profile: str) -> list:
@@ -303,7 +321,7 @@ def public_inventory_errors(root: Path, profile: str) -> list:
     if pol.report_mode("cs2-tournament") == "full" and (cs2_dir / "manifest.json").exists():
         cs2_files = {"reports/cs2-tournament/" + k for k in json.loads((cs2_dir / "manifest.json").read_text(encoding="utf-8"))["files"]}
         cs2_files.add("reports/cs2-tournament/manifest.json")
-    errors = []
+    errors = [f"permission conflict: {e}" for e in assets.permission_errors(appr)]   # Stage 20e, S20-01
     for f in root.rglob("*"):
         if not f.is_file():
             continue
