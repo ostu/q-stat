@@ -1,0 +1,31 @@
+id = 287
+type = "post"
+slug = "power-query-regexp"
+url = "/power-query-regexp/"
+folder = "0287-power-query-regexp"
+published = "2021-05-21T15:13:23+10:00"
+published_cms = "2021-05-21T15:13:23+10:00"
+modified = "2021-05-21T17:27:08+10:00"
+first_revision = "2021-05-21T15:13:23"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru", "en"]
+study = ""
+study_relation = ""
+old_slugs = ["регулярные-выражения-в-power-query"]
+github = ["https://github.com/q-stat-ru/art05_pbi_regexp"]
+flags = []
+historical_featured_image = "2021/05/pbi05_main.jpg"
+images = []
+powerbi_embeds = 0
+editorial_notes = []
+
+[title]
+ru = "Регулярные выражения в Power Query"
+en = "Regular expressions in Power Query"
+
+[source]
+table = "wp_posts"
+id = 287
+original_url = "https://q-stat.ru/power-query-regexp/"

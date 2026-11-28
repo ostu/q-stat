@@ -1,0 +1,28 @@
+id = "waste"
+order = 5
+report = "/reports/waste/"
+theme = "waste"
+articles = [85]
+related_articles = []
+period = "2013–2017; 2019–2025"
+cover_motif = "stack"
+
+[title]
+ru = "Отходы Приморья: исторические данные и современная статистика"
+en = "Waste in Primorsky Krai: historical data and recent statistics"
+
+[question]
+ru = "Сколько отходов образуется в Приморском крае и как с ними обращаются — по территориальной схеме 2019 года и официальной отчётности."
+en = "How much waste Primorsky Krai generates and how it is handled — from the 2019 territorial scheme and official reporting."
+
+[geography]
+ru = "Приморский край"
+en = "Primorsky Krai"
+
+[sources]
+ru = ["Территориальная схема обращения с отходами Приморского края (2019)", "Росприроднадзор, 2-ТП (отходы), 2019–2025"]
+en = ["Territorial waste management scheme of Primorsky Krai (2019)", "Rosprirodnadzor, 2-TP (waste), 2019–2025"]
+
+[update]
+ru = "Только официальные данные: территориальная схема 2019 года и отчётность 2-ТП за 2019–2025 годы. Демонстрационные данные хакатона 2019 года в исследовании не используются."
+en = "Official data only: the 2019 territorial scheme and 2-TP reporting for 2019–2025. The demonstration data of the 2019 hackathon are not used."

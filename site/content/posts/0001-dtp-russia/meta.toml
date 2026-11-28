@@ -1,0 +1,35 @@
+id = 1
+type = "post"
+slug = "dtp-russia"
+url = "/dtp-russia/"
+folder = "0001-dtp-russia"
+published = "2018-08-25T03:35:09+10:00"
+published_cms = "2016-05-10T03:48:21+10:00"
+modified = "2020-04-26T19:41:10+10:00"
+first_revision = "2018-08-25T03:35:09"
+date_note = "CMS date 2016-05-10 is inherited from the default 'hello-world' post; the first saved revision of this text is 2018-08-25 (wp_posts revisions); shown date = first revision"
+author = "Q-Stat (single author account of the site owner)"
+categories = ["open-data", "russia"]
+languages = ["ru", "en"]
+study = "dtp"
+study_relation = "direct"
+old_slugs = ["hello-world"]
+github = ["https://github.com/q-stat-ru/dtp"]
+flags = []
+historical_featured_image = "2016/05/gen340x2_2718402.jpg"
+images = []
+powerbi_embeds = 2
+
+[title]
+ru = "ДТП в России"
+en = "Accidents in Russia"
+
+[source]
+table = "wp_posts"
+id = 1
+original_url = "https://q-stat.ru/dtp-russia/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

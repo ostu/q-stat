@@ -1,0 +1,28 @@
+id = "panoramas"
+order = 8
+report = "/reports/panoramas/"
+theme = "personal"
+articles = [250]
+related_articles = [311]
+period = "2013–2023"
+cover_motif = "dots"
+
+[title]
+ru = "Google Street View: история моего вклада"
+en = "Google Street View: my contribution in numbers"
+
+[question]
+ru = "Как росли просмотры и число опубликованных панорам автора в Google Картах."
+en = "How views and the number of the author's published panoramas grew on Google Maps."
+
+[geography]
+ru = "—"
+en = "—"
+
+[sources]
+ru = ["Снимки статистики профиля автора в Google Картах"]
+en = ["Snapshots of the author's Google Maps profile statistics"]
+
+[update]
+ru = "Исторический профиль вклада по снимкам статистики 2013–2023 годов. Место и время съёмки вместе не публикуются."
+en = "A historical contribution profile from statistics snapshots of 2013–2023. Place and time of capture are never published together."

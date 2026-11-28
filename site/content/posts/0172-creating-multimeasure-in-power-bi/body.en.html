@@ -1,0 +1,39 @@
+<div class="qs-legacy-embed" data-embed="1"></div>
+
+<p>When a report has many indicators that need to be displayed on a chart, there are several solutions: </p>
+
+<ul><li>make several graphs - it’s bad that they take up too much space;</li><li>throw all the indicators on one chart - as a rule, different indicators have too different values, which means that one will look good, and the second will turn into a “direct” line;</li><li>create a multimeasure - a measure is displayed on the graph, and what exactly this measure shows is selected using a filter. Here we consider precisely multimeasure. </li></ul>
+
+<h4>Part 1. Power Query </h4>
+
+<p>First, create an auxiliary table ListSelectMeasure, in which we list the indicators that are of interest to us. Also add a column with an index for sorting. </p>
+
+<h4>Part 2. DAX </h4>
+
+<p> Let's create some basic measures that are of interest to us: </p>
+
+<p> <code>_CTR = DIVIDE(SUM(main[Clicks]);SUM(main[Shows]))<br> _CPC = DIVIDE(SUM(main[Costs]);SUM(main[Clicks])) <br> _CPV = DIVIDE(SUM(main[Costs]);SUM(main[Shows])) </code></p>
+
+<p>  Now create a multimeasure: </p>
+
+<p><code>_MultiMeasure = SWITCH(<br>   SUM(ListSelectMeasure[Index]);    <br>   1; SUM(main[Clicks]);    <br>   2; SUM(main[Shows]);     <br>   3; SUM(main[Costs]);     <br>   4; [_CTR];    <br>   5; [_CPC];    <br>   6; [_CPV]<br>) </code></p>
+
+<p>Depending on the index of the multimeasure takes one or another value. That is, if "Shows" is selected in the filter, index 2 corresponds to it - which means the multimeasure will actually take the form  <code>SUM(main[Shows]);</code>  And if "CPC" is selected in the filter, then the multimeasure will become equal to _CPC. </p>
+
+<h4>Part 3. Visualization. </h4>
+
+<p>It remains to make a filter on the ListSelectMeasure[Measure] column. If desired, you can specify the sorting of this column by index. But you definitely need to select a single choice in the settings. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2019/11/pbi03_s1.jpg" loading="lazy" decoding="async"></figure>
+
+<p>And, in fact, the graph itself, where as a value to choose our multimeasure, but on the axis - dates. </p>
+
+<p> Done! </p>
+
+<h4>P/S</h4>
+
+<ol><li> I coined the word "multimeasure", perhaps there is another more correct concept that I do not know about.</li><li>The approach with indexes in the multimeasure allows you to use multiple choice, the main thing is to correctly indicate the index and understand what you are doing.</li><li>In theory, an index for multimeasures is optional, and you can replace the index in SWITCH with the name of the measure itself, but in some cases the names of the measures are in Russian, and the Cyrillic alphabet in conditions is a bad sign =) </li></ol>
+
+<h4>Link to github</h4>
+
+<p><a href="https://github.com/q-stat-ru/art03_pbi_multimeasure" rel="noopener noreferrer">https://github.com/q-stat-ru/art03_pbi_multimeasure</a></p>

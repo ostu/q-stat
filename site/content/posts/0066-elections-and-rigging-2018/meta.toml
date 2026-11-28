@@ -1,0 +1,35 @@
+id = 66
+type = "post"
+slug = "elections-and-rigging-2018"
+url = "/elections-and-rigging-2018/"
+folder = "0066-elections-and-rigging-2018"
+published = "2018-09-19T05:39:19+10:00"
+published_cms = "2018-09-19T05:39:19+10:00"
+modified = "2020-04-26T19:10:38+10:00"
+first_revision = "2018-09-19T05:39:19"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["open-data", "primorskiy-krai"]
+languages = ["ru", "en"]
+study = "voting2018"
+study_relation = "direct"
+old_slugs = ["выборы-и-фальсификация-приморский-кр"]
+github = []
+flags = []
+historical_featured_image = "2018/09/vybory.jpg"
+images = []
+powerbi_embeds = 2
+
+[title]
+ru = "Выборы и фальсификация (Приморский край 2018)"
+en = "Elections and rigging (Primorsky Krai 2018)"
+
+[source]
+table = "wp_posts"
+id = 66
+original_url = "https://q-stat.ru/elections-and-rigging-2018/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

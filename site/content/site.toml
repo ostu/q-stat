@@ -1,0 +1,121 @@
+# Q-Stat site identity and new (2026) site texts. Historical articles live in posts/; these texts are
+# drafts of Stage 18 awaiting the owner's approval (WEB-D2, WEB-D4, WEB-B10) before a public release.
+name = "Q-Stat"
+since = 2018
+github = "https://github.com/q-stat-ru"
+text_status = "draft"   # draft | approved — new 2026 texts (home, about, methodology, study cards)
+
+[tagline]   # WEB-D2 default
+ru = "Независимая аналитика открытых данных"
+en = "Independent open-data analytics"
+
+[lead]
+ru = "Исследования на открытых и официальных данных: дороги, выборы, отходы, пандемия, городская среда, а также практические статьи о Power BI. С 2018 года."
+en = "Studies based on open and official data: roads, elections, waste, the pandemic, the urban environment — plus practical articles on Power BI. Since 2018."
+
+[modernisation]
+title_ru = "Обновление 2026"
+title_en = "The 2026 update"
+ru = "Восемь исторических исследований 2018–2021 годов пересобраны как самостоятельные HTML-отчёты: с проверенными источниками, описанием методики, светлой и тёмной темами, на русском и английском. Исходные статьи сохранены без изменений; всё новое отмечено датой."
+en = "Eight historical studies from 2018–2021 have been rebuilt as standalone HTML reports with verified sources, a documented method, light and dark themes, in Russian and English. The original articles are kept as published; everything new is dated."
+
+# Project history: only dates confirmed by the site database (publication dates) or by the owner.
+[[history]]
+year = 2018
+ru = "Первые исследования: ДТП в России и выборы губернатора Приморского края."
+en = "First studies: road traffic accidents in Russia and the Primorsky Krai governor election."
+source = "wp_posts: first revision of «ДТП в России» 25.08.2018; «Выборы и фальсификация» 19.09.2018"
+
+[[history]]
+year = 2019
+ru = "Хакатон «Цифровой прорыв»: команда «Путёвка», проект «Экосеть» (отходы Приморья и переработка в России). Долгострои Владивостока, первые статьи о Power BI."
+en = "The “Digital Breakthrough” hackathon: team “Putyovka”, project “Ekoset” (waste in Primorye and recycling in Russia). Vladivostok's delayed housing projects, first Power BI articles."
+source = "wp_posts 85, 123, 141, 148–172; hackathon facts — direct confirmation by the owner, 27.11.2026"
+
+[[history]]
+year = 2020
+ru = "Коронавирус 2019-nCoV, статистика панорам Google Street View, командные хакатон-проекты: геосервис размещения банкоматов и поиск государственных данных."
+en = "Coronavirus 2019-nCoV, Google Street View panorama statistics, team hackathon projects: an ATM placement geo-service and a search for government data."
+source = "wp_posts 199, 250, 270, 282"
+
+[[history]]
+year = 2021
+ru = "Статьи о Power Query и накопительных итогах, аналитика режима «Дуэли» Hearthstone."
+en = "Articles on Power Query and running totals, Hearthstone Duels analytics."
+source = "wp_posts 287, 311, 348"
+
+[[history]]
+year = 2025
+ru = "Продвинутые приёмы DAX."
+en = "Advanced DAX techniques (Russian only)."
+source = "wp_posts 387"
+
+[[history]]
+year = 2026
+ru = "Интерактивный дашборд любительских турниров CS2; модернизация восьми исследований и перенос сайта на статическую платформу."
+en = "An interactive dashboard of amateur CS2 tournaments; modernisation of eight studies and migration of the site to a static platform."
+source = "wp_posts 415; Q-Stat Revival stages 1–18"
+
+[about]
+# WEB-D4 default: a new page text, the historical 2018 page below it
+ru = """
+<p>Q-Stat — независимый проект аналитических исследований на открытых данных. С 2018 года здесь публикуются исследования о России, Приморском крае и Владивостоке, а также практические статьи о Power BI, DAX и Power Query.</p>
+<h2>Принципы</h2>
+<ul>
+<li>Каждый показатель имеет источник, период и единицу измерения; источники перечислены в каждом исследовании.</li>
+<li>Исторические статьи сохраняются в том виде, в каком были опубликованы. Современные исправления и дополнения отмечены датой и отделены от исходного текста.</li>
+<li>Смоделированные или демонстрационные данные никогда не выдаются за наблюдения.</li>
+<li>Сайт статический: без комментариев, форм, cookies и сторонних счётчиков.</li>
+</ul>
+<h2>Командные проекты</h2>
+<p>Часть материалов 2019–2020 годов — результаты командной работы на хакатонах. В 2019 году на хакатоне «Цифровой прорыв» автор Q-Stat работал в команде «Путёвка» над проектом «Экосеть» как аналитик и разработчик: отчёты Power BI, сбор и подготовка данных, демонстрационные данные, карты и географическая аналитика, участие в формировании продуктовой концепции. Команда заняла призовое место на региональном этапе во Владивостоке и стала финалистом в Казани (без призового места в финале). Командные проекты не приписываются одному автору; имена участников публикуются только с их согласия.</p>
+"""
+en = """
+<p>Q-Stat is an independent project of analytical studies based on open data. Since 2018 it has published studies about Russia, Primorsky Krai and Vladivostok, as well as practical articles on Power BI, DAX and Power Query.</p>
+<h2>Principles</h2>
+<ul>
+<li>Every figure has a source, a period and a unit; sources are listed in each study.</li>
+<li>Historical articles are kept as they were published. Modern corrections and additions are dated and kept apart from the original text.</li>
+<li>Simulated or demonstration data are never presented as observations.</li>
+<li>The site is static: no comments, forms, cookies or third-party counters.</li>
+</ul>
+<h2>Team projects</h2>
+<p>Some 2019–2020 materials are results of team work at hackathons. At the 2019 “Digital Breakthrough” hackathon the Q-Stat author worked in team “Putyovka” on the “Ekoset” project as an analyst and developer: Power BI reports, data collection and preparation, demonstration data, maps and geographic analytics, and contribution to the product concept. The team won a prize at the regional stage in Vladivostok and was a finalist in Kazan (no prize in the final). Team projects are not attributed to a single author; members' names are published only with their consent.</p>
+"""
+provenance = "Hackathon facts: direct confirmation by the site owner, 27.11.2026 (WR-1, WR-2). Exact regional place not specified."
+
+[methodology]
+ru = """
+<p>Эта страница описывает общие правила Q-Stat. Подробная методика каждого исследования — в разделе «Методология» самого отчёта.</p>
+<h2>Данные</h2>
+<ul>
+<li>Используются официальные и открытые источники (МВД, Госавтоинспекция, Росприроднадзор, избирательные комиссии, JHU CSSE, ООН, OpenStreetMap) и собственные записи автора. Лицензии и условия источников указаны в отчётах.</li>
+<li>Данные фиксируются снимком с датой и контрольными суммами; отчёты не обращаются к внешним сервисам во время просмотра.</li>
+<li>Если данные за период отсутствуют, это показывается как «нет данных», а не как ноль.</li>
+</ul>
+<h2>Исторические статьи</h2>
+<ul>
+<li>Тексты 2018–2026 годов перенесены из базы старого сайта без переписывания. Технические правки (битые ссылки, адреса) перечислены в «Редакционных примечаниях» статьи.</li>
+<li>Интерактивные отчёты Power BI, встроенные в статьи 2018–2021 годов, больше не загружаются: на их месте — пояснение и ссылка на обновлённое исследование, если оно есть.</li>
+<li>Блок «Обновлённое интерактивное исследование, 2026» добавлен отдельно и не утверждает, что новые результаты были известны в момент исходной публикации.</li>
+</ul>
+<h2>Ограничения публикации</h2>
+<p>Материалы третьих лиц (фотографии, скриншоты чужих интерфейсов, данные с ограниченной лицензией, сведения об участниках командных проектов) публикуются только после подтверждения прав. До этого на сайте показывается карточка или пояснение.</p>
+"""
+en = """
+<p>This page describes the general rules of Q-Stat. The detailed method of each study is in the “Methodology” section of the report itself.</p>
+<h2>Data</h2>
+<ul>
+<li>Official and open sources are used (Russian Interior Ministry, traffic police, Rosprirodnadzor, election commissions, JHU CSSE, the UN, OpenStreetMap) together with the author's own records. Licences and terms of the sources are given in the reports.</li>
+<li>Data are frozen as dated snapshots with checksums; reports make no requests to external services while viewed.</li>
+<li>Missing data are shown as “no data”, never as zero.</li>
+</ul>
+<h2>Historical articles</h2>
+<ul>
+<li>Texts from 2018–2026 were moved from the old site's database without rewriting. Technical fixes (broken links, addresses) are listed in the article's “Editorial notes”.</li>
+<li>Power BI reports embedded in the 2018–2021 articles are no longer loaded: a note and a link to the updated study (where one exists) take their place.</li>
+<li>The “Updated interactive study, 2026” block is added separately and does not claim that the new results were known when the article was first published.</li>
+</ul>
+<h2>Publication limits</h2>
+<p>Third-party material (photos, screenshots of other services, data under restrictive terms, details of team-project members) is published only after the rights are confirmed. Until then the site shows a card or a note.</p>
+"""

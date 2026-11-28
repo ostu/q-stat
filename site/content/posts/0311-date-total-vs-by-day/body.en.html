@@ -1,0 +1,124 @@
+<h3>Data formats</h3>
+
+<p>As a rule, data that can be obtained from sources is given in one of two possible formats. YouTube video impressions will be used as an example of data in this article.</p>
+
+<figure class="qs-table"><table><tbody><tr><td>date</td><td>views_f1</td><td>views_f2</td></tr><tr><td>29.05.21</td><td>2951</td><td>49</td></tr><tr><td>28.05.21</td><td>2902</td><td>58</td></tr><tr><td>27.05.21</td><td>2844</td><td>62</td></tr><tr><td>26.05.21</td><td>2782</td><td>69</td></tr><tr><td>25.05.21</td><td>2713</td><td>66</td></tr></tbody></table><figcaption>Table. An example of two source data formats</figcaption></figure>
+
+<ol><li><strong>Cumulative total</strong> - the video on YouTube as of May 29, 2021 had 2,951 views</li><li><strong>By day</strong> - the video on YouTube for May 29, 2021 had 49 views, for May 28, 2021 it had 58 views, etc.</li></ol>
+
+<pre class="qs-pre">In addition to the variant by days, the data can be broken down by weeks, months, hours, etc. In the article we will use days, but everything written is applicable to other time intervals.</pre>
+
+<h3>Problem</h3>
+
+<p>It is very rare when data can be obtained in two formats at once, but viewing data in both versions is sometimes very useful.</p>
+
+<h3>Decision</h3>
+
+<p>Below we will consider the options for converting the data format from one to another and what problems may arise in this case.</p>
+
+<h3>Part 1. Divide the cumulative total by days</h3>
+
+<p>We will proceed from the following statement - if today the video has 90 impressions, and yesterday it had 59, then today it has added 31 impressions.</p>
+
+<pre class="qs-pre">This statement is not always true. Keep in mind that some metrics such as coverage are not just the sum of the coverage for each day. And also this statement does not apply to various calculated metrics such as "bounce rate", "average session duration" and so on.</pre>
+
+<h4>Method 1.1. Power Query. Custom column</h4>
+
+<p>To find out how many impressions were on a specific date, you need to subtract the number of impressions on the previous date from the current metric of impressions. If, after sorting by date in descending order, the number of impressions we need is in the line below, then the easiest way would be to create an index column, and then a custom column:</p>
+
+<pre class="qs-pre">try [views]-Source{[Index]+1}[views]
+ otherwise [views]</pre>
+
+<p>In this case:<br>Source - a technical word pointing to your current table<br>[Index] - column with index<br>[views] - column with views<br>All this is arranged in a "try - otherwise" structure, so that for a line that does not contain the previous value of impressions (the most recent), instead of an error, get the number of impressions for the current date.</p>
+
+<p>What to do if the lines refer not to one video, but to several, as well as simply other approaches to solving this problem, we will consider below.</p>
+
+<h4>Method 1.2. Power Query. Duplicate table with previous values</h4>
+
+<p>The second option to find out how many impressions were on the previous day would be to take our table, make a duplicate and make an offset. Then you can merge it with the main table.</p>
+
+<p><strong>Step-by-step instruction:</strong><br>Step 1. Create a duplicate table (exactly a duplicate, not a reference, since in the future we will attach this table to the main one and when using the link we will get a circular dependency)<br>Step 2. Shift the date<br>1) Convert the date to a number format<br>2) Add 1<br>3) Convert the number back to a date<br>Step 3. Merge the table with the previous values to the main one by the date field.<br>Step 4. Create a custom column where we subtract the number of impressions from the current data for the previous day<br>Step 5. Profit!</p>
+
+<h4>Method 1.3. Power Query. Using a calendar (filling in the blanks)</h4>
+
+<p>The above method will work in ideal conditions, when there are no gaps in our data, and this is not always the case, if you do not have enough data for a day, you can restore them. There are different methods for this, in this case we will simply proceed from the fact that if there is no data, then the increase on that day was equal to 0. Therefore, we will take the nearest previous non-empty value.</p>
+
+<p>To do this, we need a calendar that will cover the entire interval, and there should be no breaks in it. There are a lot of ways to create a calendar, as an example, you can use the one written below.</p>
+
+<pre class="qs-pre">Simplest updatable calendar in Power Query (create a blank query and copy the code below)
+Table.FromList(List.Dates(#date(2016, 04, 1), Duration.Days(Duration.From(Date.From(DateTime.FixedLocalNow()) - #date(2016, 04, 1)))+1,#duration(1,0,0,0)), Splitter.SplitByNothing(), {"Date"})</pre>
+
+<p><strong>Step-by-step instruction:</strong><br>Step 1. We sort our table in descending order of dates (the calendar must also be sorted in descending order)<br>Step 2. Merge the calendar to the main table by date (you need to use the right join so that all dates from the calendar are added and gaps appear in impressions)<br>Step 3. Delete the old date column (now the dates from the calendar will be our dates)<br>Step 4: Fill down the impressions column<br>Step 5. Remove empty values ​​for impressions (if your calendar contains more dates than needed, then you will definitely have such records)<br>Step 6. Repeat the steps from method 1.2</p>
+
+<pre class="qs-pre">At the end of the article there is a link to the github, in which you can find the .pbix project, where this and other methods are implemented</pre>
+
+<h4>Method 1.4. Power Query. Use the key</h4>
+
+<p>Unfortunately, in some cases, Method 1.3 is also not a panacea. For example, if you do not need a bunch of unnecessary empty records. Or you have a huge amount of data and adding a large number of blank lines can greatly complicate the system.<br>In this case, the use of the calendar is undesirable and we need to find the previous value, knowing that statistics for some days may not be enough.<br>In fact, the task is solved similarly to method 1.2, but we will only join the table with the previous values ​​not by date, but by key.</p>
+
+<p><strong>Step-by-step instruction:</strong><br>Step 1. Sort ascending date<br>Step 2. Create a duplicate of the main table<br>Step 3. Add an index column for the main table (starting at 0)<br>Step 4. Add an index column for the duplicate table (starting with 1)<br>Step 5. Merge the duplicate table by the index columns to the main table (use the left join)<br>Step 6. Replace null with 0 in the impressions values from the duplicate table<br>Step 7. Create a custom column where we subtract from the current number of impressions, data for the previous day (from the duplicate table)<br>Step 8. Profit!</p>
+
+<h4>What if there are several videos?</h4>
+
+<p>If your data contains information not for one, but for several videos, you need to:<br>1) merge data for the previous period, not only by key (or date), but also by video ID;<br>2) when sorting, you must first sort by the identifier of the video, and then by date.</p>
+
+<h4>Method 1.5. DAX. We consider a simple measure</h4>
+
+<p>In addition to various ways to calculate the change in data per day using Power Query, of course, there is also a way to calculate the same using DAX. We will look at the simplest way - creating a measure for data without blanks and when all the data belongs to one video.</p>
+
+<pre class="qs-pre">_views_d = SUM(data13[views]) - CALCULATE(SUM(data13[views]), PREVIOUSDAY(data13[Date]))</pre>
+
+<h3>Part 2. Collecting the cumulative total from statistics by day</h3>
+
+<p>In this case, on the contrary, we have to sum up the impressions statistics for all previous days in order to get the number of impressions for a specific date.</p>
+
+<h4>Method 2.1. DAX. Simple measure</h4>
+
+<p>The simplest way in this case is to use a measure:</p>
+
+<pre class="qs-pre">_views_total =
+IF(ISBLANK(FIRSTNONBLANK(data3[statDate],1)), BLANK(),
+    CALCULATE(
+        SUM(data3[views]),
+        DATESBETWEEN(
+            data3[statDate],
+            BLANK(),
+            MAX(data3[statDate])
+        )
+    )
+)</pre>
+
+<h4>Method 2.2. Power Query. Custom column</h4>
+
+<p>If you sort the data in ascending order of date and add a column with an index, you can create a custom column like this:</p>
+
+<pre class="qs-pre">List.Sum(List.Range(#"AddedIndex"[views],0,[Index]))</pre>
+
+<p>Note that the index column for this formula must start with 1. Also, you must use #"AddedIndex" [views], not just [views]. Since in the first case it is a list, and in the second the value from the [views] column. #"AddedIndex" - in this case, this is the name of the last step before creating the custom column.</p>
+
+<pre class="qs-pre"><strong>Reminder</strong>: if something is not clear, then download the .pbix file from the github, all the methods from this article are implemented there. Link at the end of the article.</pre>
+
+<h3>Part 3. Switching between the two formats</h3>
+
+<p>After we have received the data in two formats, it is logical to make it possible to choose the format of choice.</p>
+
+<p>To do this, we need an auxiliary ListMode table:</p>
+
+<figure class="qs-table"><table><tbody><tr><td>Mode</td><td>Index</td></tr><tr><td>Total</td><td>1</td></tr><tr><td>Delta</td><td>2</td></tr></tbody></table><figcaption>Table. ListMode</figcaption></figure>
+
+<pre class="qs-pre"><strong>Please note:</strong> Power BI tries to associate this auxiliary table with something, but no relationships are needed here.</pre>
+
+<p>Next, we need to create the following multimeasures (you can read more about them <a href="/creating-multimeasure-in-power-bi/">here</a>):</p>
+
+<pre class="qs-pre">_MultiMeasure = SWITCH(SUM(ListMode[Index]),
+    1, SUM(data1[views]),
+    2, SUM(data1[views_d])
+)</pre>
+
+<p>And create an appropriate filter based on the ListMode [Mode] field with which we will switch between the two modes. It is immediately recommended to allow the selection of only one value in the filter settings.<br>Further, it remains only to display this measure for visualization.</p>
+
+<h3>Link to github</h3>
+
+<p><a href="https://github.com/q-stat-ru/art06_pbi_total_vs_by-day" rel="noopener noreferrer">https://github.com/q-stat-ru/art06_pbi_total_vs_by-day</a></p>
+
+<p>On github you can find examples of using the methods described above.<br>Data on github refers to the project - <a href="/google-street-view-panoramas-statistics/">https://q-stat.ru/google-street-view-panoramas-</a><a href="/google-street-view-panoramas-statistics/">statistics</a><a href="/google-street-view-panoramas-statistics/">/</a></p>

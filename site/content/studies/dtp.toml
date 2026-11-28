@@ -1,0 +1,28 @@
+id = "dtp"
+order = 2
+report = "/reports/dtp/"
+theme = "roads"
+articles = [1]
+related_articles = [61]
+period = "2015–2025"
+cover_motif = "bars"
+
+[title]
+ru = "ДТП в России, 2015–2025"
+en = "Road traffic crashes in Russia, 2015–2025"
+
+[question]
+ru = "Как менялись число и тяжесть дорожно-транспортных происшествий в России и её регионах."
+en = "How the number and severity of road traffic crashes changed in Russia and its regions."
+
+[geography]
+ru = "Россия, регионы"
+en = "Russia, regions"
+
+[sources]
+ru = ["МВД России: официальные итоги", "Карточки ДТП Госавтоинспекции (только агрегаты)", "Natural Earth"]
+en = ["Russian Interior Ministry: official totals", "Traffic police crash cards (aggregates only)", "Natural Earth"]
+
+[update]
+ru = "Исследование пересобрано по официальным данным за 2015–2025 годы: динамика, регионы, типы происшествий, география. Карточки ДТП используются только в виде агрегатов."
+en = "The study is rebuilt on official data for 2015–2025: trends, regions, crash types and geography. Crash cards are used in aggregated form only."

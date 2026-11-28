@@ -1,0 +1,28 @@
+id = "wasteRussia"
+order = 6
+report = "/reports/wasteRussia/"
+theme = "waste"
+articles = [123]
+related_articles = []
+period = "2019–2025"
+cover_motif = "map"
+
+[title]
+ru = "Отходы России: региональная статистика и инфраструктура переработки"
+en = "Waste in Russia: regional statistics and recycling infrastructure"
+
+[question]
+ru = "Как образуются и обрабатываются отходы в 85 субъектах России и где находятся пункты приёма вторсырья."
+en = "How waste is generated and handled in Russia's 85 regions and where recycling drop-off points are."
+
+[geography]
+ru = "Россия, 85 субъектов"
+en = "Russia, 85 regions"
+
+[sources]
+ru = ["Росприроднадзор, 2-ТП (отходы), 2019–2025", "© участники OpenStreetMap (ODbL)"]
+en = ["Rosprirodnadzor, 2-TP (waste), 2019–2025", "© OpenStreetMap contributors (ODbL)"]
+
+[update]
+ru = "Официальная статистика 2-ТП за 2019–2025 годы по 85 субъектам и инфраструктура приёма вторсырья по OpenStreetMap. Смоделированные данные 2019 года не используются."
+en = "Official 2-TP statistics for 2019–2025 for 85 regions and recycling infrastructure from OpenStreetMap. The simulated 2019 data are not used."

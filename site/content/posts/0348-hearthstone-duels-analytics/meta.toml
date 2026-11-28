@@ -1,0 +1,40 @@
+id = 348
+type = "post"
+slug = "hearthstone-duels-analytics"
+url = "/hearthstone-duels-analytics/"
+folder = "0348-hearthstone-duels-analytics"
+published = "2021-07-30T12:44:22+10:00"
+published_cms = "2021-07-30T12:44:22+10:00"
+modified = "2021-07-31T23:32:22+10:00"
+first_revision = "2021-07-26T19:04:40"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["uncategorized"]
+languages = ["ru", "en"]
+study = "hs-duels"
+study_relation = "direct"
+old_slugs = ["hearthstone-аналитика-режима-дуэли"]
+github = ["https://github.com/q-stat-ru/hs-duels"]
+flags = ["links_to_published_google_sheets (A9)"]
+historical_featured_image = "2021/07/hs-duels_main.jpg"
+images = []
+powerbi_embeds = 2
+
+[title]
+ru = "Hearthstone. Аналитика режима дуэли."
+en = "Hearthstone. Duel Mode Analytics."
+
+[source]
+table = "wp_posts"
+id = 348
+original_url = "https://q-stat.ru/hearthstone-duels-analytics/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "links withheld in the committed text pending decision A9"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

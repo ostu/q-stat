@@ -1,0 +1,37 @@
+<div class="qs-legacy-embed" data-embed="1"></div>
+
+<p>Sometimes it is very useful to compare data with the previous period. Similar functionality is available in Google Analytics and Yandex.Metrica. Let's do the same. </p>
+
+<h4>Part 1. Power Query </h4>
+
+<p>First we need to create two calendars. The first main, the second for comparison. This can be quickly done in Power Query by taking the corresponding column of the main table as a calendar. </p>
+
+<p><code>= Table.SelectColumns(main,{"Date"})</code></p>
+
+<p>We also need to duplicate the Date column in the first calendar. The second column of dates - DateVisual will be needed for visualization and for communication with the main table. Whereas the Date columns in both calendars will be for filtering only. </p>
+
+<h4>Part 2. DAX We need to create two measures: </h4>
+
+<p><code> _DateDelta = FORMAT(CALCULATE(FIRSTDATE(Calendar2[Date]))-CALCULATE(FIRSTDATE(Calendar1[DateVisual]);ALL(Calendar1[DateVisual]));"0") </code></p>
+
+<p>_DateDelta - responsible for calculating the difference between the ranges <em>(in fact, this is a crooked crutch, because in the normal way it was impossible to calculate the difference, but there is a suspicion that there is a more reasonable solution) </em></p>
+
+<p><code> _ClicksPrev = CALCULATE(SUM(main[Clicks]);DATEADD(Calendar1[DateVisual];[_DateDelta];DAY)) </code></p>
+
+<p>_ClicksPrev - calculation of clicks for the previous period </p>
+
+<h4>Part 3. Visualization </h4>
+
+<p>First, we associate the DateVisual column from the main calendar with the Date field from the main table. </p>
+
+<p>Next, create two date filters, one for each calendar. The Date column is selected as the data both there and there. </p>
+
+<p>Now create a visualization in the form of a graph. We take clicks from the main table and measure _ClicksPrev as data. And as an axis - DateVisual from the first calendar. </p>
+
+<p>Actually, that's all.<br>When you change the date ranges in the filters, the graphs change accordingly. Also, since the measure uses only the first date from the range of the second calendar, you can lock the second so as not to upset the user. P/S</p>
+
+<p>In the example, a column from the table with data is taken as a calendar, this is done to facilitate the perception of the example. In reality, I recommend using separate large calendars with prepared data, since most often a single date column is not enough for almost any task. </p>
+
+<h4>Link to github</h4>
+
+<p><a href="https://github.com/q-stat-ru/art01_pbi_compare" rel="noopener noreferrer">https://github.com/q-stat-ru/art01_pbi_compare</a></p>

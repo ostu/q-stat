@@ -1,0 +1,89 @@
+# Visual review of the media used by the migrated content (Stage 18, 2026-11-28).
+# The agent looked at each image; nothing here grants publication rights — that is decision WEB-B4 of the owner.
+# recommendation: ok-own-content | ok-after-owner-confirms | exclude-third-party | exclude-personal-data
+# No names, nicknames or identifiers visible in the images are recorded here (counts / categories only).
+
+[files."2019/11/mini_screen2.jpg"]
+review = "Power BI column + line chart (cost/clicks) with year/month/week/day buttons; demo advertising data"
+recommendation = "ok-own-content"
+[files."2019/11/pbi01_main.jpg"]
+review = "Power BI line chart comparing period A vs B with date pickers; a third-party custom visual name is visible"
+recommendation = "ok-own-content"
+[files."2019/11/pbi02_s2-1.jpg"]
+review = "Power BI Desktop: DAX UNION table, sort-by-column menu; Microsoft UI, no account data"
+recommendation = "ok-own-content"
+[files."2019/11/pbi02_s2-1-1024x314.jpg"]
+review = "resized copy of pbi02_s2-1.jpg used in the text"
+recommendation = "ok-own-content"
+[files."2019/11/pbi02_s3.jpg"]
+review = "Power BI model view (calendar tables and relationships)"
+recommendation = "ok-own-content"
+[files."2019/11/pbi03_main.jpg"]
+review = "measure slicer and multimeasure CTR line chart"
+recommendation = "ok-own-content"
+[files."2019/11/pbi03_s1.jpg"]
+review = "Power BI visualizations/fields pane, single-select toggle annotated"
+recommendation = "ok-own-content"
+[files."2019/11/s1.jpg"]
+review = "Power BI ribbon, Modeling tab, New Table highlighted"
+recommendation = "ok-own-content"
+[files."2019/11/s1-1024x136.jpg"]
+review = "resized copy of s1.jpg used in the text"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_main.jpg"]
+review = "matrix by ad system with tooltip chart; demo data, platform names as text only"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_s1.jpg"]
+review = "matrix field wells annotated"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_s2.jpg"]
+review = "matrix with measure filter pane"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_s3.jpg"]
+review = "empty multimeasure line chart set-up"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_s4.jpg"]
+review = "matrix close-up, number formatting issue marked"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_s5.jpg"]
+review = "matrix with corrected number formatting"
+recommendation = "ok-own-content"
+[files."2020/01/pbi04_s6.jpg"]
+review = "matrix + measure slicer + tooltip line chart"
+recommendation = "ok-own-content"
+[files."2020/01/pbi_coronavirus_main.jpg"]
+review = "dark world map with bubbles; base-map tiles (provider credit not visible)"
+recommendation = "ok-after-owner-confirms"
+[files."2020/01/pbi_coronavirus_main2.jpg"]
+review = "dark world map with dense bubbles; base-map tiles (provider credit not visible)"
+recommendation = "ok-after-owner-confirms"
+[files."2020/08/google_street_views_stats_example.jpg"]
+review = "screenshot of the Google contributor statistics interface"
+recommendation = "exclude-third-party"
+[files."2020/08/main.jpg"]
+review = "360-degree panorama of a church with a view counter overlay; authorship of the panorama to be confirmed"
+recommendation = "ok-after-owner-confirms"
+[files."2020/10/map350_216.png"]
+review = "coastal city map with bubble clusters on Bing base-map tiles (credit visible); hackathon team product"
+recommendation = "exclude-third-party"
+[files."2020/11/screen_for_logo.jpg"]
+review = "Power BI bubble chart and table by organisation; hackathon team product"
+recommendation = "ok-after-owner-confirms"
+[files."2021/05/pbi05_main.jpg"]
+review = "Power Query 'Run R script' dialog with regex code"
+recommendation = "ok-own-content"
+[files."2021/06/pbi06_main.jpg"]
+review = "Power BI combo chart, cumulative vs daily views 2016-2021"
+recommendation = "ok-own-content"
+[files."2021/07/hs-duels_main.jpg"]
+review = "win-rate matrix with Hearthstone class/hero artwork (game publisher's artwork)"
+recommendation = "exclude-third-party"
+[files."2025/12/ChatGPT-Image-3-дек.-2025-г.-17_34_34-1.jpg"]
+review = "AI-generated cover with a Power BI trademark logo"
+recommendation = "ok-after-owner-confirms"
+[files."2026/08/main_image.jpg"]
+review = "CS2 report table: about 14 player pseudonyms and about 10 team names visible"
+recommendation = "exclude-personal-data"
+[files."2018/09/q-logo.png"]
+review = "the Q-Stat 'q' logo"
+recommendation = "ok-own-content"

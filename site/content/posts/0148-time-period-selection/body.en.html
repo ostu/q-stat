@@ -1,0 +1,37 @@
+<div class="qs-legacy-embed" data-embed="1"></div>
+
+<p>Power BI has standard tools for switching the time period - just add a few options in the axis. But for end users, switching between periods in this form is not obvious. Therefore, this article will discuss how to switch between periods using the buttons with the names of the periods. </p>
+
+<p>We will use the calendar of Maxim Uvarov, but in general it does not matter which calendar to use. </p>
+
+<p>First, we need to create a new calculated table, let's call it _NewCalendar. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2019/11/s1-1024x136.jpg" loading="lazy" decoding="async"></figure>
+
+<p> The table will consist of 5 fields: </p>
+
+<ul><li>Date - needed to communicate with the main calendar</li><li>Period - the main field, here we indicate the periods from the main calendar, which will be used for the axis.</li><li>PeriodIndex - due to the fact that the Period field will contain fields of different types, this field is necessary for proper sorting, respectively, and you need to fill it out according to what field you would use for the correct sorting of Period.</li><li>Level - period names, will be used for filter buttons.</li><li>LevelIndex for the correct sorting of Level, otherwise the sorting will be alphabetically. </li></ul>
+
+<p>After the table has been created, it is necessary to configure sorting Period by PeriodIndex and sorting Level by LevelIndex. Select the Period column on the right, on the Modeling -&gt; Sort by Column tab. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2019/11/pbi02_s2-1-1024x314.jpg" loading="lazy" decoding="async"></figure>
+
+<p> It is also necessary to link the new calendar with the main one. Communication is bidirectional. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2019/11/pbi02_s3.jpg" loading="lazy" decoding="async"></figure>
+
+<p> Create a filter by Level. It is better to immediately allow only a single selection in the settings. </p>
+
+<p>Create a visualization, where the axis indicates Period from our new calendar. Select visualization sorting by Period.<br>We add that it will actually act as data - in our case, clicks on lines and consumption on columns. </p>
+
+<p>For convenience, you can add another filter by the dates of the main calendar. </p>
+
+<p>Well, that's all. </p>
+
+<h4>P/S</h4>
+
+<p>The horizontal scroll that appears when you select "by day" and which does not exist if you specify Date (without a hierarchy) as an axis, arises from the fact that the Period field is actually a text type, in contrast to the Date field, which is a date. I have not yet figured out how to make the type change depending on the selected range, but there is a suspicion that it is possible to implement it. </p>
+
+<h4> Link to github</h4>
+
+<p><a href="https://github.com/q-stat-ru/art02_pbi_time_range_selection" rel="noopener noreferrer">https://github.com/q-stat-ru/art02_pbi_time_range_selection</a></p>

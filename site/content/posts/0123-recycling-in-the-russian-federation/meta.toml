@@ -1,0 +1,41 @@
+id = 123
+type = "post"
+slug = "recycling-in-the-russian-federation"
+url = "/recycling-in-the-russian-federation/"
+folder = "0123-recycling-in-the-russian-federation"
+published = "2019-09-28T14:26:37+10:00"
+published_cms = "2019-09-28T14:26:37+10:00"
+modified = "2020-04-26T13:26:47+10:00"
+first_revision = "2019-09-28T14:26:37"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["uncategorized", "russia"]
+languages = ["ru", "en"]
+study = "wasteRussia"
+study_relation = "direct"
+old_slugs = ["где-сдать-мусор-на-переработку"]
+github = ["https://github.com/q-stat-ru/waste_russia"]
+flags = ["team_members_named_in_text (WR-11)"]
+historical_featured_image = "2019/09/1516966401_gulflifestyle-15062017-business-01.jpg"
+images = []
+powerbi_embeds = 2
+team_names_withheld = 6
+
+[title]
+ru = "Переработка мусора в РФ"
+en = "Recycling in the Russian Federation"
+
+[source]
+table = "wp_posts"
+id = 123
+original_url = "https://q-stat.ru/recycling-in-the-russian-federation/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "6 team-member names replaced by role labels in the committed text (WEB-B5/WS-10/WR-11); the full text is kept in the local build only"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

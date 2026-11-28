@@ -1,0 +1,33 @@
+# WordPress categories (wp_terms, names as in WPGlobus RU/EN). Slugs are part of the URLs /category/<slug>/.
+# 'uncategorized' is kept on the articles for history but has no page (301 -> /archive/).
+
+[open-data]
+ru = "Открытые данные"
+en = "Open data"
+order = 1
+
+[russia]
+ru = "Россия"
+en = "Russia"
+order = 2
+
+[primorskiy-krai]
+ru = "Приморский край"
+en = "Primorskiy krai"
+order = 3
+
+[vladivostok]
+ru = "Владивосток"
+en = "Vladivostok"
+order = 4
+
+[powerbi]
+ru = "Power BI"
+en = "Power BI"
+order = 5
+
+[uncategorized]
+ru = "Без рубрики"
+en = "Uncategorized"
+order = 99
+page = false

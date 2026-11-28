@@ -1,0 +1,50 @@
+id = 177
+type = "post"
+slug = "creating-a-table-using-multimeasures"
+url = "/creating-a-table-using-multimeasures/"
+folder = "0177-creating-a-table-using-multimeasures"
+published = "2020-01-25T13:26:04+10:00"
+published_cms = "2020-01-25T13:26:04+10:00"
+modified = "2020-04-26T12:40:26+10:00"
+first_revision = "2020-01-24T18:41:16"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru", "en"]
+study = ""
+study_relation = ""
+old_slugs = ["создание-таблицы-с-помощью-мультимер"]
+github = ["https://github.com/q-stat-ru/art04_pbi_dynamic_table"]
+flags = []
+historical_featured_image = "2020/01/pbi04_main.jpg"
+images = ["/wp-content/uploads/2020/01/pbi04_s1.jpg", "/wp-content/uploads/2020/01/pbi04_s2.jpg", "/wp-content/uploads/2020/01/pbi04_s3.jpg", "/wp-content/uploads/2020/01/pbi04_s4.jpg", "/wp-content/uploads/2020/01/pbi04_s5.jpg", "/wp-content/uploads/2020/01/pbi04_s6.jpg"]
+powerbi_embeds = 2
+
+[title]
+ru = "Создание таблицы с помощью мультимер"
+en = "Creating a table using multimeasures"
+
+[source]
+table = "wp_posts"
+id = 177
+original_url = "https://q-stat.ru/creating-a-table-using-multimeasures/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "ru"
+note = "internal link /%d1%81%d0%be%d0%b7%d0%b4%d0%b0%d0%bd%d0%b8%d0%b5-%d0%bc%d1%83%d0%bb%d1%8c%d1%82%d0%b8%d0%bc%d0%b5%d1%80-%d0%b2-power-bi/ updated to the current address /creating-multimeasure-in-power-bi/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "en"
+note = "broken link (the href contained a sentence instead of an address) pointed to the FORMAT function page, as in the Russian version"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "en"
+note = "internal link /%d1%81%d0%be%d0%b7%d0%b4%d0%b0%d0%bd%d0%b8%d0%b5-%d0%bc%d1%83%d0%bb%d1%8c%d1%82%d0%b8%d0%bc%d0%b5%d1%80-%d0%b2-power-bi/ updated to the current address /creating-multimeasure-in-power-bi/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

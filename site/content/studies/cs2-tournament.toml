@@ -1,0 +1,30 @@
+id = "cs2-tournament"
+order = 9
+report = "/reports/cs2-tournament/"
+theme = "games"
+articles = [415]
+related_articles = []
+period = "2022–2026"
+cover_motif = "ladder"
+kind = "historical"
+github = "https://github.com/ostu/cs2-tournament-analytics"
+
+[title]
+ru = "Любительские турниры CS2: интерактивный дашборд"
+en = "Amateur CS2 tournaments: interactive dashboard"
+
+[question]
+ru = "Рейтинги команд и игроков и статистика по картам семи любительских турниров."
+en = "Team and player ratings and map statistics of seven amateur tournaments."
+
+[geography]
+ru = "—"
+en = "—"
+
+[sources]
+ru = ["Собственные таблицы организатора турниров (имена игроков заменены псевдонимами)"]
+en = ["The tournament organiser's own tables (player names replaced by pseudonyms)"]
+
+[update]
+ru = "Исторический отчёт 2026 года сохранён в архиве. Его интеграция в новый сайт будет согласована отдельно: отчёт содержит псевдонимы игроков и реальные названия команд, загружает ECharts с внешнего CDN и рассчитан на экран шириной от 1100 пикселей."
+en = "The 2026 historical report is kept in the archive. Its integration into the new site will be agreed separately: it contains player pseudonyms and real team names, loads ECharts from an external CDN and needs a screen at least 1100 pixels wide."

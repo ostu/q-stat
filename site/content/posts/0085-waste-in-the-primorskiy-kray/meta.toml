@@ -1,0 +1,41 @@
+id = 85
+type = "post"
+slug = "waste-in-the-primorskiy-kray"
+url = "/waste-in-the-primorskiy-kray/"
+folder = "0085-waste-in-the-primorskiy-kray"
+published = "2019-06-08T10:57:20+10:00"
+published_cms = "2019-06-08T10:57:20+10:00"
+modified = "2020-04-26T13:32:49+10:00"
+first_revision = "2019-06-08T10:57:20"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["open-data", "primorskiy-krai"]
+languages = ["ru", "en"]
+study = "waste"
+study_relation = "direct"
+old_slugs = ["отходы-в-приморском-крае"]
+github = ["https://github.com/q-stat-ru/waste"]
+flags = ["team_members_named_in_text (WS-10)"]
+historical_featured_image = "2019/06/r5_213_2030_1357_w1200_h678_fmax.jpg"
+images = []
+powerbi_embeds = 2
+team_names_withheld = 8
+
+[title]
+ru = "Отходы в Приморском крае"
+en = "Waste in the Primorskiy kray"
+
+[source]
+table = "wp_posts"
+id = 85
+original_url = "https://q-stat.ru/waste-in-the-primorskiy-kray/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "8 team-member names replaced by role labels in the committed text (WEB-B5/WS-10/WR-11); the full text is kept in the local build only"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

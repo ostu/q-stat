@@ -1,0 +1,28 @@
+id = "long-term"
+order = 4
+report = "/reports/long-term/"
+theme = "city"
+articles = [141]
+related_articles = []
+period = "2019 → 26.11.2026"
+cover_motif = "blocks"
+
+[title]
+ru = "Долгострои Владивостока: семь лет спустя"
+en = "Vladivostok's delayed housing projects: seven years later"
+
+[question]
+ru = "Что стало с 31 домом из выборки 2019 года спустя семь лет."
+en = "What happened to the 31 buildings of the 2019 sample seven years later."
+
+[geography]
+ru = "Владивосток"
+en = "Vladivostok"
+
+[sources]
+ru = ["Выборка Q-Stat 2019 года", "Открытые сведения о состоянии объектов на 26.11.2026", "© участники OpenStreetMap (ODbL)"]
+en = ["The 2019 Q-Stat sample", "Open information on the status of the buildings as of 26.11.2026", "© OpenStreetMap contributors (ODbL)"]
+
+[update]
+ru = "Повторная проверка 31 дома из статьи 2019 года: состояние на 26.11.2026, сроки, застройщики, карта."
+en = "A re-check of the 31 buildings from the 2019 article: status as of 26.11.2026, timelines, developers, map."

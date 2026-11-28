@@ -1,0 +1,179 @@
+<p>В Power BI язык DAX открывает почти безграничные возможности для расчётов. Но после базовых функций вроде SUM и COUNT большинство пользователей останавливаются и не используют его истинную мощь. В этой статье разбираем <strong>лучшие практические DAX-лайфхаки</strong>, которые применяют эксперты: переменные VAR, функции RANKX, TOPN, комбинирование CALCULATE и ALL, а также умные шаблоны для динамических отчётов.</p>
+
+<h2>Почему VAR должен стать обязательным элементом ваших формул</h2>
+
+<p><strong>VAR</strong> — одна из самых недооценённых конструкций в DAX, хотя она решает сразу несколько проблем:</p>
+
+<h3>✔ Повышает производительность</h3>
+
+<p>Если выражение используется несколько раз, объявления VAR позволяют вычислить значение один раз.</p>
+
+<h3>✔ Упрощает чтение формулы</h3>
+
+<p>Большие DAX-выражения становятся понятными.</p>
+
+<h3>✔ Уменьшает количество ошибок</h3>
+
+<p>Чёткое разделение логики → меньше путаницы.</p>
+
+<h3><em>Пример: расчёт оттока клиентов</em></h3>
+
+<p>Без VAR (плохо читается):</p>
+
+<pre class="qs-code"><code>Churn Rate =
+CALCULATE(
+  DISTINCTCOUNT(Clients[ClientID]),
+  Clients[Status] = "Lost"
+)
+/
+CALCULATE(
+  DISTINCTCOUNT(Clients[ClientID]),
+  Clients[Status] = "Active"
+)</code></pre>
+
+<p>С VAR (понятно и быстрее):</p>
+
+<pre class="qs-code"><code>Churn Rate =
+VAR LostClients =
+  CALCULATE(DISTINCTCOUNT(Clients[ClientID]), Clients[Status] = "Lost")
+VAR ActiveClients =
+  CALCULATE(DISTINCTCOUNT(Clients[ClientID]), Clients[Status] = "Active")
+RETURN
+  DIVIDE(LostClients, ActiveClients)</code></pre>
+
+<h2>Динамический TOP N: показываем только ТОП продаж с автоматическим фильтром</h2>
+
+<p>TOPN — один из лучших инструментов для динамических витрин данных.</p>
+
+<h3>Пример: вывод ТОП-5 товаров по продажам</h3>
+
+<pre class="qs-code"><code>Top Products =
+TOPN(
+  5,
+  SUMMARIZE(Sales, Products[Name], "TotalSales", SUM(Sales[Amount])),
+  [TotalSales], DESC
+)</code></pre>
+
+<p>Использовать результат можно в визуале типа таблица.</p>
+
+<hr>
+
+<h3>Вариант с параметром (пользователь сам выбирает N)</h3>
+
+<p>Создаёте таблицу параметров:<br></p>
+
+<figure class="qs-table"><table><thead><tr><th>N</th></tr></thead><tbody><tr><td>5</td></tr><tr><td>10</td></tr><tr><td>20</td></tr></tbody></table></figure>
+
+<p>А затем:</p>
+
+<pre class="qs-code"><code>TopN Dynamic =
+VAR NValue = SELECTEDVALUE(TopN[N])
+RETURN
+TOPN(
+  NValue,
+  SUMMARIZE(Sales, Products[Name], "TotalSales", SUM(Sales[Amount])),
+[TotalSales], DESC
+)</code></pre>
+
+<h2>Мощная функция RANKX: рейтинг товаров, менеджеров и филиалов</h2>
+
+<p>RANKX позволяет построить рейтинг по любому критерию.</p>
+
+<h3>Пример: ранг товаров по количеству продаж</h3>
+
+<pre class="qs-code"><code>Product Rank =
+RANKX(
+  ALL(Products),
+  CALCULATE(SUM(Sales[Amount])),
+  ,
+  DESC,
+  Dense
+)</code></pre>
+
+<p>Здесь:</p>
+
+<ul>
+<li><strong>ALL(Products)</strong> снимает контекст фильтра → ranking по всем товарам</li>
+
+<li><strong>Dense</strong> обеспечивает последовательную нумерацию (1,2,3,3,4…)</li>
+</ul>
+
+<hr>
+
+<h3>Рейтинг в динамическом контексте (учитываем выбранные фильтры)</h3>
+
+<pre class="qs-code"><code>Product Rank (Filtered) =<br>RANKX(<br>ALLSELECTED(Products),<br>CALCULATE(SUM(Sales[Amount]))<br>)</code></pre>
+
+<h2>CALCULATE + ALL — секретные ингредиенты для профессионалов</h2>
+
+<p><strong>CALCULATE</strong> меняет фильтры контекста, а <strong>ALL</strong> сбрасывает их — вместе они позволяют строить мощные аналитические показатели.</p>
+
+<h3>Пример: % от общей выручки</h3>
+
+<pre class="qs-code"><code>Percent of Total Sales =
+VAR CurrentSales =
+  CALCULATE(SUM(Sales[Amount]))
+VAR TotalSales =
+  CALCULATE(SUM(Sales[Amount]), ALL(Sales))
+RETURN
+DIVIDE(CurrentSales, TotalSales)</code></pre>
+
+<p>Используется для:</p>
+
+<ul>
+<li>долей рынка</li>
+
+<li>распределения заказов</li>
+
+<li>анализов структуры продаж</li>
+</ul>
+
+<h2>Полный шаблон: динамический TopN + RANKX + процент от общего</h2>
+
+<p>Завершим статью мощным комбинированным примером.</p>
+
+<h3>Итоговый пример</h3>
+
+<pre class="qs-code"><code>Combined Metrics =
+VAR NValue = SELECTEDVALUE(TopN[N], 10)
+VAR TotalSales =
+  CALCULATE(SUM(Sales[Amount]), ALL(Sales))
+VAR SummaryTable =
+  ADDCOLUMNS(
+    SUMMARIZE(Products, Products[Name]),
+    "Sales", CALCULATE(SUM(Sales[Amount])),
+    "Rank", RANKX(ALL(Products), CALCULATE(SUM(Sales[Amount]))),
+    "% of Total", DIVIDE(CALCULATE(SUM(Sales[Amount])), TotalSales)
+  )
+RETURN
+TOPN(NValue, SummaryTable, [Sales], DESC)</code></pre>
+
+<p><strong>Что умеет эта формула:</strong></p>
+
+<ul>
+<li>выводит динамический TopN</li>
+
+<li>показывает ранг</li>
+
+<li>показывает % от общего</li>
+
+<li>адаптируется к фильтрам страницы</li>
+</ul>
+
+<h2><strong>Итоги</strong></h2>
+
+<p>В статье мы разобрали ключевые продвинутые DAX-приёмы, которые нужны каждому аналитику Power BI:</p>
+
+<ul>
+<li>VAR делает код чище и быстрее</li>
+
+<li>TOPN создаёт динамические витрины</li>
+
+<li>RANKX — лучший инструмент для рейтингов</li>
+
+<li>CALCULATE + ALL дают гибкую аналитику</li>
+
+<li>Комбинированные шаблоны создают расширенную аналитическую модель</li>
+</ul>
+
+<p>Размещая такую статью, вы получите хороший органический трафик благодаря качественным ключевым словам и актуальной полезности.</p>

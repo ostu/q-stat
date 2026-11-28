@@ -1,0 +1,28 @@
+id = "hs-duels"
+order = 7
+report = "/reports/hs-duels/"
+theme = "games"
+articles = [348]
+related_articles = []
+period = "2021–2022"
+cover_motif = "grid"
+
+[title]
+ru = "Hearthstone Duels: ретроспектива записанных забегов, 2021–2022"
+en = "Hearthstone Duels: a retrospective of recorded runs, 2021–2022"
+
+[question]
+ru = "Что показывают собственные записи забегов автора в режиме «Дуэли»: классы, выборы, прогресс, патчи."
+en = "What the author's own run records in Duels mode show: classes, choices, progress, patches."
+
+[geography]
+ru = "—"
+en = "—"
+
+[sources]
+ru = ["Собственные записи забегов автора Q-Stat"]
+en = ["The Q-Stat author's own run records"]
+
+[update]
+ru = "Ретроспектива героических забегов автора за 2021–2022 годы. В отличие от статьи 2021 года, записи других игроков в отчёт не входят."
+en = "A retrospective of the author's heroic runs in 2021–2022. Unlike the 2021 article, records of other players are not included."

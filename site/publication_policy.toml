@@ -1,0 +1,108 @@
+# Q-Stat publication policy — DENY BY DEFAULT (QSTAT_PUBLICATION_BLOCKERS).
+# Only the production profile reads this file; the local profile shows everything with "not for publication" flags.
+# Nothing listed here lifts a blocker: entries below are the SAFE variants of Stage 18, to be confirmed by the
+# owner at Stage 21. A missing entry = not published. Hard bans in src/site/policy.py cannot be switched off here.
+version = "stage-18-preliminary"
+production_ready = false     # Stage 18: preliminary build, NOT for upload to q-stat.ru
+
+[defaults]
+post_mode = "hidden"         # text | card | hidden
+report_mode = "unavailable"  # full | card | unavailable   (full = copy the HTML report)
+update_blocks = false        # "Updated interactive study, 2026" blocks (WEB-B10)
+media_rights = []            # rights classes allowed in production (WEB-B4) — none confirmed yet
+media_files = []             # individual upload paths allowed in production
+legacy_embeds = false        # historical Power BI iframes are never loaded (WEB-B2)
+historical_featured_images = false   # 6 stock/news covers (WEB-B1) — replaced by generated covers
+
+# ---- historical texts (owner's own texts already published on q-stat.ru by the owner) -----------------------
+# "text" publishes the committed text: names of team members, links to Google Sheets (A9) and personal
+# map/social links (WEB-B3/B8) are withheld there; screenshots stay out until WEB-B4.
+[posts.1]
+mode = "text"
+basis = "owner's text, published on q-stat.ru since 2018; no third-party data in the text; cover replaced (WEB-B1)"
+[posts.61]
+mode = "text"
+basis = "owner's page (sources list)"
+[posts.66]
+mode = "text"
+basis = "owner's text, 2018; no protocol tables in the text; cover replaced (WEB-B1); report itself blocked by V-13"
+[posts.74]
+mode = "text"
+basis = "historical About page shown as the 2018 archive under the new text; social links withheld (WEB-B3)"
+[posts.85]
+mode = "card"
+basis = "team project 2019 (WS-10, WEB-B5): card only until members consent"
+[posts.123]
+mode = "card"
+basis = "team project 2019 (WR-11, WEB-B5): card only until members consent"
+[posts.141]
+mode = "text"
+basis = "owner's text, 2019; cover (VL.ru photo) replaced (WEB-B1)"
+[posts.148]
+mode = "text"
+basis = "owner's Power BI tutorial; screenshots withheld until WEB-B4"
+[posts.162]
+mode = "text"
+basis = "owner's Power BI tutorial"
+[posts.172]
+mode = "text"
+basis = "owner's Power BI tutorial; screenshots withheld until WEB-B4"
+[posts.177]
+mode = "text"
+basis = "owner's Power BI tutorial; screenshots withheld until WEB-B4; broken EN link fixed (editorial note)"
+[posts.199]
+mode = "text"
+basis = "owner's text, 2020; link to a third-party Google My Maps map withheld (WEB-B8)"
+[posts.250]
+mode = "text"
+basis = "owner's text, 2020; contributor-profile link withheld (WEB-B8); Google UI screenshot excluded"
+[posts.270]
+mode = "card"
+basis = "team project 2020 (WEB-B5): card only"
+[posts.282]
+mode = "card"
+basis = "team project 2020 (WEB-B5): card only"
+[posts.287]
+mode = "text"
+basis = "owner's Power Query tutorial"
+[posts.311]
+mode = "text"
+basis = "owner's Power BI tutorial"
+[posts.348]
+mode = "text"
+basis = "owner's text, 2021; links to published Google Sheets withheld (A9/WEB-B7); game artwork screenshot excluded"
+[posts.387]
+mode = "text"
+basis = "owner's DAX article, 2025; AI illustration withheld (WEB-B4)"
+[posts.415]
+mode = "text"
+basis = "owner's text, 2026; links to the archived report card only (WEB-B6); cover with player pseudonyms excluded"
+
+# ---- studies: QSTAT_PUBLICATION_BLOCKERS §2 safe variants (no HTML report, no JSON copied) ------------------
+[reports.coronavirus]
+mode = "card"
+basis = "independent review pending (Stage 20)"
+[reports.dtp]
+mode = "card"
+basis = "W1 visual acceptance and review pending"
+[reports.hs-duels]
+mode = "card"
+basis = "A9/A10 open"
+[reports.long-term]
+mode = "card"
+basis = "Y1 and review pending"
+[reports.panoramas]
+mode = "card"
+basis = "B-10b-1 open"
+[reports.voting2018]
+mode = "unavailable"
+basis = "V-13 open"
+[reports.waste]
+mode = "card"
+basis = "WS-10 / WR-10 open"
+[reports.wasteRussia]
+mode = "card"
+basis = "WR-10 / WR-11 open"
+[reports.cs2-tournament]
+mode = "card"
+basis = "WEB-B6: historical report not copied (player pseudonyms, team names, external CDN)"

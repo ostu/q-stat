@@ -1,0 +1,41 @@
+id = 270
+type = "post"
+slug = "lod2020-gazprombank"
+url = "/lod2020-gazprombank/"
+folder = "0270-lod2020-gazprombank"
+published = "2020-10-04T17:21:31+10:00"
+published_cms = "2020-10-04T17:21:31+10:00"
+modified = "2020-10-10T13:26:43+10:00"
+first_revision = "2020-10-04T17:21:31"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["open-data", "vladivostok", "russia"]
+languages = ["ru", "en"]
+study = ""
+study_relation = ""
+old_slugs = ["геоинформсервис-для-выбора-размещен"]
+github = ["https://github.com/q-stat-ru/lod2020_bipro"]
+flags = ["team_members_named_in_text (WEB-B5)"]
+historical_featured_image = "2020/10/map350_216.png"
+images = []
+powerbi_embeds = 2
+team_names_withheld = 6
+
+[title]
+ru = "ГеоИнформСервис для размещения банкоматов Газпромбанк"
+en = "GeoInformService for ATM placement Gazprombank"
+
+[source]
+table = "wp_posts"
+id = 270
+original_url = "https://q-stat.ru/lod2020-gazprombank/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "6 team-member names replaced by role labels in the committed text (WEB-B5/WS-10/WR-11); the full text is kept in the local build only"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

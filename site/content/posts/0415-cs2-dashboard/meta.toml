@@ -1,0 +1,30 @@
+id = 415
+type = "post"
+slug = "разработка-интерактивного-дашборда"
+url = "/разработка-интерактивного-дашборда/"
+folder = "0415-cs2-dashboard"
+published = "2026-08-09T09:54:53+10:00"
+published_cms = "2026-08-09T09:54:53+10:00"
+modified = "2026-08-09T10:43:34+10:00"
+first_revision = "2026-08-09T09:54:53"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["uncategorized"]
+languages = ["ru"]
+study = ""
+study_relation = ""
+old_slugs = []
+github = ["https://github.com/ostu/cs2-tournament-analytics"]
+flags = ["links_to_static_report /reports/cs2-tournament/ (player nicknames — check)"]
+historical_featured_image = "2026/08/main_image.jpg"
+images = []
+powerbi_embeds = 0
+editorial_notes = []
+
+[title]
+ru = "Разработка интерактивного дашборда для анализа любительских турниров CS2"
+
+[source]
+table = "wp_posts"
+id = 415
+original_url = "https://q-stat.ru/%d1%80%d0%b0%d0%b7%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%ba%d0%b0-%d0%b8%d0%bd%d1%82%d0%b5%d1%80%d0%b0%d0%ba%d1%82%d0%b8%d0%b2%d0%bd%d0%be%d0%b3%d0%be-%d0%b4%d0%b0%d1%88%d0%b1%d0%be%d1%80%d0%b4%d0%b0/"

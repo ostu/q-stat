@@ -7,6 +7,10 @@
 !/README.md
 !/requirements-dev.txt
 !/start-report.cmd
+!/build-site.cmd
+!/start-site.cmd
+!/check-site.cmd
+!/site/
 !/pytest.ini
 !/src/
 !/web/
@@ -30,6 +34,7 @@
 # Local environment, caches, raw downloads, test output
 /.venv/
 /data/
+/dist/
 __pycache__/
 *.py[cod]
 .pytest_cache/

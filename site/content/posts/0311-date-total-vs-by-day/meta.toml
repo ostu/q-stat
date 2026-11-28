@@ -1,0 +1,31 @@
+id = 311
+type = "post"
+slug = "date-total-vs-by-day"
+url = "/date-total-vs-by-day/"
+folder = "0311-date-total-vs-by-day"
+published = "2021-06-01T21:25:55+10:00"
+published_cms = "2021-06-01T21:25:55+10:00"
+modified = "2021-06-03T19:23:14+10:00"
+first_revision = "2021-05-30T18:54:08"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru", "en"]
+study = "panoramas"
+study_relation = "related"
+old_slugs = ["накопительный-итог-vs-данные-по-дням"]
+github = ["https://github.com/q-stat-ru/art06_pbi_total_vs_by-day"]
+flags = []
+historical_featured_image = "2021/06/pbi06_main.jpg"
+images = []
+powerbi_embeds = 0
+editorial_notes = []
+
+[title]
+ru = "Накопительный итог VS Данные по дням"
+en = "Cumulative total VS Data by day"
+
+[source]
+table = "wp_posts"
+id = 311
+original_url = "https://q-stat.ru/date-total-vs-by-day/"

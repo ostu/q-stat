@@ -1,0 +1,61 @@
+<div class="qs-legacy-embed" data-embed="1"></div>
+
+<p> In this article we will look at how to create a table using multimeasures and what it will give us. What is multimeasure and how to create it can be read in <a href="/creating-multimeasure-in-power-bi/">this article</a>. First, let's look at the following issues: </p>
+
+<ol><li> there are too many columns in the table that are not always needed. Because of this, horizontal scrolling appears in the table, which makes the table completely uncomfortable.</li><li>when we use a tooltip in the form of a pop-up chart, it displays only one metric per row, and we want each column to display a graph for a specific metric. </li></ol>
+
+<p>As you might guess, a table using multimeasure solves these problems, allowing the user to choose which columns to display and displaying a hint for each cell of the table, not the row. </p>
+
+<h4>Part 1. Power Query </h4>
+
+<p> You don’t have to do anything at this level if you already have a multimeasure, and if it is not, then do as it is written in <a href="/creating-multimeasure-in-power-bi/">this article</a>.</p>
+
+<h4>Part 2. Visualization.</h4>
+
+<p> Create a matrix. By row - by system, by column - values from the auxiliary table, by data - multimeasure. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2020/01/pbi04_s1.jpg" loading="lazy" decoding="async"></figure>
+
+<p> Add the values from the auxiliary table to the filter. Now we can choose which columns to display!<br>It can be done as on the screen or put the filter on the main area, if the window with filters is not available. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2020/01/pbi04_s2.jpg" loading="lazy" decoding="async"></figure>
+
+<p> Now let's make a tooltip. How to create a tooltip is well described <a href="https://docs.microsoft.com/ru-ru/power-bi/desktop-tooltips" rel="noopener noreferrer">here</a>. A regular chart with dates along the axes and multimeasure according to the data. Naturally, we will not see anything on the graph, since nothing is set for multimeasures.</p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2020/01/pbi04_s3.jpg" loading="lazy" decoding="async"></figure>
+
+<p> We connect the tooltip to the main table and now, when you hover over each cell, the graph will change depending on both the row and the column. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2020/01/pbi04_s6.jpg" loading="lazy" decoding="async"></figure>
+
+<h4>Formatting problem</h4>
+
+<p> When you use the multimeasure to output a large number of columns, a small problem appears, which in some cases can be significant - the same format is used for all columns and this problem cannot be solved through the "Modeling - Format".<br>In our case, the problem is especially clearly visible on the CTR column, which should be displayed in percent, as well as clicks and impressions should be integers. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2020/01/pbi04_s4.jpg" loading="lazy" decoding="async"></figure>
+
+<p> But in DAX there is a FORMAT team that allows you to solve this problem, it remains only to add it to our multimeasure.<br>For clarity, I will make a separate multimeasure, but you can make changes to the existing one. </p>
+
+<pre class="qs-code"><code>_FormatMultiMeasure = SWITCH(
+    SUM(ListSelectMeasure[Index]);
+    1; FORMAT([_MultiMeasure];"#,##0");
+    2; FORMAT([_MultiMeasure];"#,##0");
+    3; FORMAT([_MultiMeasure];"#,##0");
+    4; FORMAT([_MultiMeasure];"Percent");
+    5; FORMAT([_MultiMeasure];"0.##");
+    6; FORMAT([_MultiMeasure];"0.##")
+)</code></pre>
+
+<p> After replacing the _MultiMeasure table with _FormatMultiMeasure table, we get the following beautiful table. </p>
+
+<figure class="qs-figure"><img alt="" src="/wp-content/uploads/2020/01/pbi04_s5.jpg" loading="lazy" decoding="async"></figure>
+
+<p> On the FORMAT team, you can write a separate large article, but this is somehow another time, but for now I’ll leave a <a href="https://docs.microsoft.com/en-us/dax/format-function-dax" rel="noopener noreferrer">link to the official documentation</a> here.</p>
+
+<h4>Unresolved issue </h4>
+
+<p>When using FORMAT, the value is converted to a string, which means some types of visualization become inaccessible, this is not visible on the table, but the graph can no longer be built.<br>Theoretically, the problem is solved, but as I have not yet come up = (<br>If someone knows, write to me, I will be grateful (contacts in the "About Me" tab). </p>
+
+<h4>Link to github </h4>
+
+<p><a href="https://github.com/q-stat-ru/art04_pbi_dynamic_table" rel="noopener noreferrer">https://github.com/q-stat-ru/art04_pbi_dynamic_table</a></p>

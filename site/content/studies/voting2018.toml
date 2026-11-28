@@ -1,0 +1,28 @@
+id = "voting2018"
+order = 3
+report = "/reports/voting2018/"
+theme = "elections"
+articles = [66]
+related_articles = []
+period = "09.09, 16.09, 16.12.2018"
+cover_motif = "columns"
+
+[title]
+ru = "Выборы губернатора Приморья 2018: три дня голосования в цифрах"
+en = "Primorsky Krai gubernatorial elections 2018: three voting days in numbers"
+
+[question]
+ru = "Что показывают протоколы участковых комиссий трёх дней голосования 2018 года."
+en = "What the precinct protocols of the three 2018 voting days show."
+
+[geography]
+ru = "Приморский край"
+en = "Primorsky Krai"
+
+[sources]
+ru = ["Протоколы участковых избирательных комиссий (избирательная комиссия Приморского края)"]
+en = ["Precinct election commission protocols (Primorsky Krai election commission)"]
+
+[update]
+ru = "Нейтральное сравнение трёх дней голосования по протоколам УИК: явка, кандидаты, территории, статистические свойства."
+en = "A neutral comparison of the three voting days from precinct protocols: turnout, candidates, territories, statistical properties."

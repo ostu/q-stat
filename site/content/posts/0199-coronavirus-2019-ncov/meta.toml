@@ -1,0 +1,40 @@
+id = 199
+type = "post"
+slug = "coronavirus-2019-ncov"
+url = "/coronavirus-2019-ncov/"
+folder = "0199-coronavirus-2019-ncov"
+published = "2020-01-26T23:14:43+10:00"
+published_cms = "2020-01-26T23:14:43+10:00"
+modified = "2020-04-25T17:48:02+10:00"
+first_revision = "2020-01-26T23:14:43"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["open-data"]
+languages = ["ru", "en"]
+study = "coronavirus"
+study_relation = "direct"
+old_slugs = []
+github = ["https://github.com/CSSEGISandData/COVID-19", "https://github.com/q-stat-ru/coronavirus"]
+flags = ["personal_maps_contributor_link"]
+historical_featured_image = "2020/01/pbi_coronavirus_main2.jpg"
+images = []
+powerbi_embeds = 2
+
+[title]
+ru = "Coronavirus (2019-nCoV)"
+en = "Coronavirus (2019-nCoV)"
+
+[source]
+table = "wp_posts"
+id = 199
+original_url = "https://q-stat.ru/coronavirus-2019-ncov/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "links withheld in the committed text pending decision WEB-B8"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

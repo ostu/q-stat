@@ -1,0 +1,28 @@
+id = "coronavirus"
+order = 1
+report = "/reports/coronavirus/"
+theme = "health"
+articles = [199]
+related_articles = [61]
+period = "22.01.2020 – 09.03.2023"
+cover_motif = "waves"
+
+[title]
+ru = "COVID-19: ретроспектива пандемии"
+en = "COVID-19: a pandemic retrospective"
+
+[question]
+ru = "Как развивалась пандемия COVID-19 по странам и регионам мира: волны, смертность, сравнение стран."
+en = "How the COVID-19 pandemic developed across countries and world regions: waves, mortality, country comparisons."
+
+[geography]
+ru = "Мир"
+en = "World"
+
+[sources]
+ru = ["JHU CSSE COVID-19 Data (CC BY 4.0), финальный архив", "UN World Population Prospects 2024", "Our World in Data"]
+en = ["JHU CSSE COVID-19 Data (CC BY 4.0), final archive", "UN World Population Prospects 2024", "Our World in Data"]
+
+[update]
+ru = "Ретроспектива по финальному архиву JHU CSSE с недельной агрегацией: волны, смертность на 100 тыс. жителей, сравнение стран. В отличие от статьи 2020 года, которая обновлялась вместе с отчётом Power BI, это зафиксированный срез завершённого ряда данных."
+en = "A retrospective on the final JHU CSSE archive with weekly aggregation: waves, deaths per 100k, country comparisons. Unlike the 2020 article, which was updated together with its Power BI report, this is a frozen snapshot of the completed series."

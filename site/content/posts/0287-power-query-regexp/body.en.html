@@ -1,0 +1,73 @@
+<h3>Problem</h3>
+
+<p>We have unloading posts from Instagram. We need to find the most popular hashtags that can be found in the post descriptions.</p>
+
+<figure class="qs-table"><table><tbody><tr><td>id</td><td>desc</td></tr><tr><td>COrE9jbBy2x</td><td>Sunset waves in #vladivostok and #sunset #sea</td></tr><tr><td>CH2bVuthgfx</td><td>The event, although extremely destructive, but how beautiful! Whoever you ask, no one remembers that this has ever happened in our city before. #icyrain #vladivostok</td></tr><tr><td>CHzhxyuhI-e</td><td>Scary beautiful November #snow #ice #coldrain</td></tr><tr><td>CGyazWDBqM4</td><td>Park "White Lion". Part two. #zoo #safari #seaside #tiger</td></tr></tbody></table><figcaption>Table 1. Input data</figcaption></figure>
+
+<h3>Solution</h3>
+
+<p>If we knew what hashtags to look for, we could use conditional columns. But since we don't know that, we need to somehow pull out all the words that start with the # character.</p>
+
+<p>For those who have worked with similar tasks before, the answer is obvious - you need to use regular expressions.<br>But Power Query, at the time of this writing, does not have built-in regular expressions. But there are several ways how to use them using different programming languages.</p>
+
+<h4>Method 1. Javascript</h4>
+
+<p>Power Query enables Javascript through Web.Page.<br>To do this, you need to create the fxJavaScript function (Blank Query - paste the code below):</p>
+
+<pre class="qs-pre">let fx=(txt as text, regex as text, delim as text)=&gt;
+    Web.Page(" var x = '" &amp; txt &amp; "';
+        var delim = '" &amp; delim &amp; "';
+        var pattern = /" &amp; regex &amp; "/gi;
+        var result = x.match(pattern).join(delim);
+        document.write(result); ")[Data]{0}[Children]{0}[Children]{1}[Text]{0} in
+    fx</pre>
+
+<p>Next, in the table in which you need to find hashtags, you need to create a column "Invoke Custom Function" in which we select our fxJavaScript function and parameters.<br>Regular expression - "# [A-Za-zA-Za-za] +".<br>Separator - ";"<br>The function will find and display all found hashtags in a separate column.</p>
+
+<pre class="qs-pre"><code>In this article, we will not analyze how regular expressions work, but on the Internet you can easily find information and examples for each programming language.</code></pre>
+
+<p>Then it remains only to split the resulting column by separator and apply Unpivot to the resulting columns.</p>
+
+<h4>Method 2. Python</h4>
+
+<p>In my opinion, the easiest way, but it requires setting up the environment. How exactly to set up Python for Power BI can be read <a href="https://docs.microsoft.com/ru-ru/power-bi/connect-data/desktop-python-scripts" rel="noopener noreferrer">here</a>.</p>
+
+<p>To select hashtags using Python, we need to create a new column in the table with the initial data using Transform - Run Python Script. And use the given code:</p>
+
+<pre class="qs-pre">dataset['Tags'] = dataset['desc'].str.findall(r'#[a-zа-я0-9]*')</pre>
+
+<p>After extracting the data and cleaning, we will get exactly the same result as in the first method.</p>
+
+<h4>Method 3. R</h4>
+
+<p>As well as the method with Python, an environment setting is required. You can read about it <a href="https://docs.microsoft.com/ru-ru/power-bi/connect-data/desktop-r-scripts" rel="noopener noreferrer">here</a>.</p>
+
+<p>Similar to the Python method, we need to create a new column in the table with the original data using Transform - Run R Script. And use the following code:</p>
+
+<pre class="qs-pre">output &lt;- dataset
+patternTags &lt;- "(^|[^#a-zа-я0-9])[a-zа-я0-9]*"
+isHashTags &lt;- function(x) {
+    text1 = gsub(patternTags, replacement = "", as.character(x))
+    text2 = gsub("#", replacement = ",#", text1)
+    gsub("^,", replacement = "", text2)
+}
+tags &lt;- isHashTags(dataset$desc)
+output$tags &lt;- tags</pre>
+
+<p>After extracting, we get the same column as in the previous methods.</p>
+
+<h4>Answer to the problem</h4>
+
+<p>Well, since we have coped with the task, it would be nice to find out which hashtag took first place in this sample:</p>
+
+<p>#vladivostok - 17 (more than half of all posts contain this hashtag)<br>#sea - 13<br>#ig - 8<br>#sunset - 8<br>#russia - 7</p>
+
+<p>As well as:<br>Total Posts: 30<br>Total hashtags: 161<br>Unique hashtags: 85</p>
+
+<h4>P/S</h4>
+
+<ol><li>The scripts and regular expressions code in the examples is not optimal and is provided for demonstration purposes.</li><li>If you are using auto-update of the cloud version of the report through a standard gateway (not personal), then you will probably have problems using Python and R.</li><li>The github contains the initial data and the configured pbi file, if something is not clear in the article, you can download and view the file itself.</li></ol>
+
+<h4>Link to github</h4>
+
+<p><a href="https://github.com/q-stat-ru/art05_pbi_regexp" rel="noopener noreferrer">https://github.com/q-stat-ru/art05_pbi_regexp</a></p>

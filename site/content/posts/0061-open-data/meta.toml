@@ -1,0 +1,31 @@
+id = 61
+type = "page"
+slug = "open-data"
+url = "/open-data/"
+folder = "0061-open-data"
+published = "2018-09-01T01:45:18+10:00"
+published_cms = "2018-09-01T01:45:18+10:00"
+modified = "2020-04-26T11:07:22+10:00"
+first_revision = "2018-09-01T01:45:18"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = []
+languages = ["ru", "en"]
+study = ""
+study_relation = "sources page for coronavirus/dtp"
+old_slugs = []
+github = ["https://github.com/CSSEGISandData/COVID-19/"]
+flags = []
+historical_featured_image = ""
+images = []
+powerbi_embeds = 0
+editorial_notes = []
+
+[title]
+ru = "Открытые данные"
+en = "Open data"
+
+[source]
+table = "wp_posts"
+id = 61
+original_url = "https://q-stat.ru/open-data/"

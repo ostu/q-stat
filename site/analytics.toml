@@ -1,0 +1,15 @@
+# Web analytics — central switch (WEB-B9). Final decision: Stage 21.
+# Default: OFF. No counter script, no cookies, no third-party requests.
+# To enable Yandex.Metrika the owner must: confirm the counter ID, choose the settings below, publish a
+# privacy notice (152-FZ: personal data processing, cookies) and set privacy_notice_url. The build refuses
+# to inject the counter if any of these is missing. Historical counter IDs are not stored in this repository.
+
+[metrika]
+enabled = false
+counter_id = ""            # digits only, confirmed by the owner
+webvisor = false           # session recording — keep off unless explicitly agreed
+clickmap = false
+track_links = false
+accurate_track_bounce = false
+privacy_notice_url = ""    # e.g. "/privacy/" — page must exist in the build
+profiles = ["production"]  # never injected into the local build

@@ -1,0 +1,33 @@
+<div class="qs-legacy-embed" data-embed="1"></div>
+
+<h2>Description</h2>
+
+<p>This system allows the user, on the basis of his request - to find the necessary government data.</p>
+
+<p>The solution is divided into two principal parts:</p>
+
+<ol><li>Civil servant interface</li><li>Advanced interface for analysts</li></ol>
+
+<p>In the interface for a civil servant there is a search box in which he must enter his request. To make it easier for him, various keyword variations pop up as you type. After entering the first word, a map of the relevance of tables to the query, as well as a general table of correspondence for export, will appear on the screen. The higher the percentage of relevance, the larger the corresponding table will be displayed on the map. When you further enter keywords in the query, relevance will be recalculated with this consideration. After the user is satisfied with the result, he can save the resulting set in the form of a table for further work. You can also restrict the set of tables to be searched by filtering by type or data holder.</p>
+
+<p>The analyst interface includes additional tools for working with existing data.</p>
+
+<p>For the solution, a sequential neural network was trained, predicting the weight of each each keyword in the table description.</p>
+
+<p>The initial data for the system are tables with descriptions from various departments. The description is divided into lemmas, which are further used by the neural network as keywords. To improve the system operation, data holders, in addition to describing the table, can also additionally fill in meta words, which will also be used as keywords (this is an optional feature).</p>
+
+<p>For this solution, meta-data from the Russian open data portal was used as a test dataset - <a href="https://data.gov.ru/" rel="noopener noreferrer">https://data.gov.ru/</a>.</p>
+
+<p>The uniqueness of this solution is that the system can work with the usual human description of the table and no special marking on the side of the data holders is required. And also, due to the constant training of the neural network, adding new data with each new set will be easier and more accurate.</p>
+
+<h4>About the project</h4>
+
+<p>This project was developed as part of the final of the Digital Breakthrough 2020 online hackathon.</p>
+
+<h4>Our team</h4>
+
+<ul><li>Member 1 — captain</li><li>Member 2 — developer</li><li>Member 3 — BI specialist</li><li>Member 4 — developer</li><li>Member 5 — designer</li></ul><p class="qs-editorial">Team members' names are withheld in the 2026 migration pending their consent.</p>
+
+<h4>Link to github</h4>
+
+<p><a href="https://github.com/q-stat-ru/lod2020_final" rel="noopener noreferrer">https://github.com/q-stat-ru/lod2020_final</a></p>

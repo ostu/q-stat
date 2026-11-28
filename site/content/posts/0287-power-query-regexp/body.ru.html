@@ -1,0 +1,73 @@
+<h3>Задача</h3>
+
+<p>У нас есть выгрузка постов с инстаграма. Нужно найти самые популярные хештеги, которые можно найти в описании постов.</p>
+
+<figure class="qs-table"><table><tbody><tr><td>id</td><td>desc</td></tr><tr><td>COrE9jbBy2x</td><td>Sunset waves in #vladivostok and #sunset #sea</td></tr><tr><td>CH2bVuthgfx</td><td>The event, although extremely destructive, but how beautiful! Whoever you ask, no one remembers that this has ever happened in our city before. #icyrain #vladivostok</td></tr><tr><td>CHzhxyuhI-e</td><td>Scary beautiful November #snow #ice #coldrain</td></tr><tr><td>CGyazWDBqM4</td><td>Park "White Lion". Part two. #zoo #safari #seaside #tiger</td></tr></tbody></table><figcaption>Таблица 1. Исходные данные</figcaption></figure>
+
+<h3>Решение</h3>
+
+<p>Если бы мы знали какие хештеги искать, можно было бы справиться условными столбцами. Но поскольку мы этого не знаем, нам нужно как-то вытащить все слова, которые начинаются на символ #.</p>
+
+<p>Для тех кто раньше работал с подобными задачами ответ очевиден - нужно использовать регулярные выражения.<br>Вот только в Power Query, на момент написания статьи, нет встроенных регулярных выражений. Зато есть несколько способов как их использовать с помощью различных языков программирования.</p>
+
+<h4>Способ 1. Javascript</h4>
+
+<p>Power Query позволяет использовать Javascript через Web.Page.<br>Для этого нужно создать функцию fxJavaScript (пустой запрос - вставляем код ниже):</p>
+
+<pre class="qs-pre">let fx=(txt as text, regex as text, delim as text)=&gt;
+    Web.Page(" var x = '" &amp; txt &amp; "';
+        var delim = '" &amp; delim &amp; "';
+        var pattern = /" &amp; regex &amp; "/gi;
+        var result = x.match(pattern).join(delim);
+        document.write(result); ")[Data]{0}[Children]{0}[Children]{1}[Text]{0} in
+    fx</pre>
+
+<p>Далее в таблице, в которой нужно найти хештеги, нужно создать столбец "Invoke Custom Function" в котором выбрать нашу функцию fxJavaScript и параметры.<br>В качестве регулярного выражения - "#[A-Za-zА-Я-а-я]+".<br>В качестве разделителя - ";"<br>Функция найдет и выведет в отдельный столбец все найденные хештеги.</p>
+
+<pre class="qs-pre"><code>В данной статье мы не будет разбирать как работают регулярные выражения, но в интернете можно легко найти информацию и примеры под каждый язык программирования.</code></pre>
+
+<p>Далее остается только разбить получившийся столбец по разделителю и применить Unpivot на получившиеся колонки.</p>
+
+<h4>Способ 2. Python</h4>
+
+<p>На мой взгляд, самый простой способ, но требует настройки окружения.  Как именно настроить работу Python для Power BI можно прочитать <a href="https://docs.microsoft.com/ru-ru/power-bi/connect-data/desktop-python-scripts" rel="noopener noreferrer">здесь</a>.</p>
+
+<p>Чтобы выбрать хештеги с помощью Python нам нужно в таблице с исходными данными создать новый столбец с помощью Transform - Run Python Script. И использовать данный код:</p>
+
+<pre class="qs-pre">dataset['Tags'] = dataset['desc'].str.findall(r'#[a-zа-я0-9]*')</pre>
+
+<p>После извлечения данных и чистки мы получим точно такой же результат как и в первом способе.</p>
+
+<h4>Способ 3. R</h4>
+
+<p>Также как и способ с Python требуется настройка окружения. О ней можно прочитать <a href="https://docs.microsoft.com/ru-ru/power-bi/connect-data/desktop-r-scripts" rel="noopener noreferrer">здесь</a>.</p>
+
+<p>Аналогично способу с Python нам нужно в таблице с исходными данными создать новый столбец с помощью Transform - Run R Script. И использовать следующий код:</p>
+
+<pre class="qs-pre">output &lt;- dataset
+patternTags &lt;- "(^|[^#a-zа-я0-9])[a-zа-я0-9]*"
+isHashTags &lt;- function(x) {
+    text1 = gsub(patternTags, replacement = "", as.character(x))
+    text2 = gsub("#", replacement = ",#", text1)
+    gsub("^,", replacement = "", text2)
+}
+tags &lt;- isHashTags(dataset$desc)
+output$tags &lt;- tags</pre>
+
+<p>После извлечения получаем такой же столбец как и в предыдущих методах.</p>
+
+<h4>Ответ на задачу</h4>
+
+<p>Ну раз уж мы справились с задачей, то неплохо было бы узнать какой хештег занял первое место на данной выборке:</p>
+
+<p>#vladivostok - 17 (больше половины всех постов содержит данный хештег)<br>#sea - 13<br>#ig - 8<br>#sunset - 8<br>#russia - 7</p>
+
+<p>А также:<br>Всего постов: 30<br>Всего хештегов: 161<br>Уникальных хештегов: 85</p>
+
+<h4>P/S</h4>
+
+<ol><li>Код скриптов и регулярных выражений в примерах не является оптимальным и приведен в демонстрационных целях.</li><li>Если вы используете автообновление облачной версии отчета через стандартный шлюз (не персональный), то, вероятно, у вас будут проблемы с использованием Python и R.</li><li>На гитхабе выложены исходные данные и настроенный pbi файл, если что-то непонятно в статье, можно скачать и посмотреть сам файл.</li></ol>
+
+<h4>Ссылка на гитхаб </h4>
+
+<p><a href="https://github.com/q-stat-ru/art05_pbi_regexp" rel="noopener noreferrer">https://github.com/q-stat-ru/art05_pbi_regexp</a></p>

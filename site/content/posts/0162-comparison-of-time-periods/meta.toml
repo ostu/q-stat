@@ -1,0 +1,35 @@
+id = 162
+type = "post"
+slug = "comparison-of-time-periods"
+url = "/comparison-of-time-periods/"
+folder = "0162-comparison-of-time-periods"
+published = "2019-11-07T12:56:31+10:00"
+published_cms = "2019-11-07T12:56:31+10:00"
+modified = "2020-04-26T13:18:10+10:00"
+first_revision = "2019-11-07T16:29:37"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru", "en"]
+study = ""
+study_relation = ""
+old_slugs = ["сравнение-периодов"]
+github = ["https://github.com/q-stat-ru/art01_pbi_compare"]
+flags = []
+historical_featured_image = "2019/11/pbi01_main.jpg"
+images = []
+powerbi_embeds = 2
+
+[title]
+ru = "Сравнение временных периодов"
+en = "Comparison of time periods"
+
+[source]
+table = "wp_posts"
+id = 162
+original_url = "https://q-stat.ru/comparison-of-time-periods/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

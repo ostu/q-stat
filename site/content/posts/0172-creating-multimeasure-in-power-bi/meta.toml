@@ -1,0 +1,35 @@
+id = 172
+type = "post"
+slug = "creating-multimeasure-in-power-bi"
+url = "/creating-multimeasure-in-power-bi/"
+folder = "0172-creating-multimeasure-in-power-bi"
+published = "2019-11-07T19:05:04+10:00"
+published_cms = "2019-11-07T19:05:04+10:00"
+modified = "2020-04-26T12:48:19+10:00"
+first_revision = "2019-11-07T19:05:04"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru", "en"]
+study = ""
+study_relation = ""
+old_slugs = ["создание-мультимер-в-power-bi"]
+github = ["https://github.com/q-stat-ru/art03_pbi_multimeasure"]
+flags = []
+historical_featured_image = "2019/11/pbi03_main.jpg"
+images = ["/wp-content/uploads/2019/11/pbi03_s1.jpg"]
+powerbi_embeds = 2
+
+[title]
+ru = "Создание мультимер в Power BI"
+en = "Creating Multimeasure in Power BI"
+
+[source]
+table = "wp_posts"
+id = 172
+original_url = "https://q-stat.ru/creating-multimeasure-in-power-bi/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

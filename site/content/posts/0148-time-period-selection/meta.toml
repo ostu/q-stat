@@ -1,0 +1,35 @@
+id = 148
+type = "post"
+slug = "time-period-selection"
+url = "/time-period-selection/"
+folder = "0148-time-period-selection"
+published = "2019-11-07T14:27:41+10:00"
+published_cms = "2019-11-07T14:27:41+10:00"
+modified = "2020-04-26T13:11:47+10:00"
+first_revision = "2019-11-07T12:17:33"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru", "en"]
+study = ""
+study_relation = ""
+old_slugs = ["выбор-временного-периода"]
+github = ["https://github.com/q-stat-ru/art02_pbi_time_range_selection"]
+flags = []
+historical_featured_image = "2019/11/mini_screen2.jpg"
+images = ["/wp-content/uploads/2019/11/pbi02_s2-1-1024x314.jpg", "/wp-content/uploads/2019/11/pbi02_s3.jpg", "/wp-content/uploads/2019/11/s1-1024x136.jpg"]
+powerbi_embeds = 2
+
+[title]
+ru = "Выбор временного периода"
+en = "Time period selection"
+
+[source]
+table = "wp_posts"
+id = 148
+original_url = "https://q-stat.ru/time-period-selection/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

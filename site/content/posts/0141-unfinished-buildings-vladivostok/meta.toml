@@ -1,0 +1,35 @@
+id = 141
+type = "post"
+slug = "unfinished-buildings-vladivostok"
+url = "/unfinished-buildings-vladivostok/"
+folder = "0141-unfinished-buildings-vladivostok"
+published = "2019-10-23T17:21:47+10:00"
+published_cms = "2019-10-23T17:21:47+10:00"
+modified = "2020-04-26T13:22:49+10:00"
+first_revision = "2019-10-23T17:21:47"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["primorskiy-krai", "vladivostok"]
+languages = ["ru", "en"]
+study = "long-term"
+study_relation = "direct"
+old_slugs = ["долгострои-владивостока"]
+github = ["https://github.com/q-stat-ru/long-term"]
+flags = []
+historical_featured_image = "2019/10/1525664528260_big_vlru.jpg"
+images = []
+powerbi_embeds = 2
+
+[title]
+ru = "Долгострои Владивостока"
+en = "Unfinished buildings Vladivostok"
+
+[source]
+table = "wp_posts"
+id = 141
+original_url = "https://q-stat.ru/unfinished-buildings-vladivostok/"
+
+[[editorial_notes]]
+date = "2026-11-28"
+lang = "*"
+note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

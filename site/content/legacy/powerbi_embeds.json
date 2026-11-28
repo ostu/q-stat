@@ -1,0 +1,268 @@
+[
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "9973d64d",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "9973d64d",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 1,
+  "slug": "dtp-russia",
+  "url": "/dtp-russia/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "152a9519",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "152a9519",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 66,
+  "slug": "elections-and-rigging-2018",
+  "url": "/elections-and-rigging-2018/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "6f09e3d4",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "6f09e3d4",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 85,
+  "slug": "waste-in-the-primorskiy-kray",
+  "url": "/waste-in-the-primorskiy-kray/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "d5a622cd",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "d5a622cd",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 123,
+  "slug": "recycling-in-the-russian-federation",
+  "url": "/recycling-in-the-russian-federation/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "93d9614b",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "93d9614b",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 141,
+  "slug": "unfinished-buildings-vladivostok",
+  "url": "/unfinished-buildings-vladivostok/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "c027add3",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "c027add3",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 148,
+  "slug": "time-period-selection",
+  "url": "/time-period-selection/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "1f168a0a",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "1f168a0a",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 162,
+  "slug": "comparison-of-time-periods",
+  "url": "/comparison-of-time-periods/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "dd77513a",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "dd77513a",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 172,
+  "slug": "creating-multimeasure-in-power-bi",
+  "url": "/creating-multimeasure-in-power-bi/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "6b843014",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "6b843014",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 177,
+  "slug": "creating-a-table-using-multimeasures",
+  "url": "/creating-a-table-using-multimeasures/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "a4f8384a",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "a4f8384a",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 199,
+  "slug": "coronavirus-2019-ncov",
+  "url": "/coronavirus-2019-ncov/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "ef8584a2",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "ef8584a2",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 250,
+  "slug": "google-street-view-panoramas-statistics",
+  "url": "/google-street-view-panoramas-statistics/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "b60bf451",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "b60bf451",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 270,
+  "slug": "lod2020-gazprombank",
+  "url": "/lod2020-gazprombank/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "85f2147a",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "85f2147a",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 282,
+  "slug": "lod2020-final",
+  "url": "/lod2020-final/"
+ },
+ {
+  "embeds": [
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "8c787e54",
+    "lang": "ru",
+    "position": 1
+   },
+   {
+    "host": "app.powerbi.com",
+    "key_prefix": "a0874206",
+    "lang": "en",
+    "position": 1
+   }
+  ],
+  "id": 348,
+  "slug": "hearthstone-duels-analytics",
+  "url": "/hearthstone-duels-analytics/"
+ }
+]

@@ -1,0 +1,30 @@
+id = 387
+type = "post"
+slug = "топ-продвинутых-dax-приёмов-в-power-bi-var-topn-rankx-и-друг"
+url = "/топ-продвинутых-dax-приёмов-в-power-bi-var-topn-rankx-и-друг/"
+folder = "0387-dax-2025"
+published = "2025-12-03T19:11:14+10:00"
+published_cms = "2025-12-03T19:11:14+10:00"
+modified = "2025-12-03T19:29:29+10:00"
+first_revision = "2025-12-03T19:11:14"
+date_note = ""
+author = "Q-Stat (single author account of the site owner)"
+categories = ["powerbi"]
+languages = ["ru"]
+study = ""
+study_relation = ""
+old_slugs = []
+github = []
+flags = []
+historical_featured_image = "2025/12/ChatGPT-Image-3-дек.-2025-г.-17_34_34-1.jpg"
+images = []
+powerbi_embeds = 0
+editorial_notes = []
+
+[title]
+ru = "Топ продвинутых DAX-приёмов в Power BI: VAR, TOPN, RANKX и другие лайфхаки для аналитиков"
+
+[source]
+table = "wp_posts"
+id = 387
+original_url = "https://q-stat.ru/%d1%82%d0%be%d0%bf-%d0%bf%d1%80%d0%be%d0%b4%d0%b2%d0%b8%d0%bd%d1%83%d1%82%d1%8b%d1%85-dax-%d0%bf%d1%80%d0%b8%d1%91%d0%bc%d0%be%d0%b2-%d0%b2-power-bi-var-topn-rankx-%d0%b8-%d0%b4%d1%80%d1%83%d0%b3/"
