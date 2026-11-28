@@ -20,7 +20,7 @@ from html import escape as E
 from pathlib import Path
 
 from . import config as C
-from . import covers, redirects, reports
+from . import assets, covers, redirects, reports
 from .content import load
 from .htmlclean import plain_text
 from .render import Renderer, excerpt
@@ -43,9 +43,19 @@ def search_index(r: Renderer, lang: str) -> list:
     for s in site.studies:
         target, _ = r.study_target(s, lang)
         out.append({"t": s["title"][lang], "u": target, "d": "", "l": lang, "c": [], "s": s["title"][lang],
-                    "x": (" ".join([s["question"][lang], s["update"][lang], " ".join(s["sources"][lang]), s["geography"][lang], s["period"]])),
-                    "e": s["question"][lang], "k": "study"})
+                    "x": " ".join(study_search_text(site, s, lang)), "e": s["question"][lang], "k": "study"})
     return out
+
+
+def study_search_text(site, s, lang) -> list:
+    """Searchable text of a study = the fields its pages show in this profile (S20-04): the 2026 update texts
+    only when update blocks are allowed (WEB-B10), the key indicators only when study_kpis is allowed."""
+    parts = [s["question"][lang], " ".join(s["sources"][lang]), s["geography"][lang], s["period"]]
+    if site.policy.update_blocks():
+        parts += [s["update"][lang], " ".join(s.get("changes", {}).get(lang, [])), s.get("data_period", {}).get(lang, "")]
+    if site.policy.study_kpis():
+        parts.append(" ".join(s.get("kpis", {}).get(lang, [])))
+    return parts
 
 
 def rss(r: Renderer, lang: str) -> str:
@@ -86,6 +96,8 @@ def sitemap(r: Renderer) -> str:
 def robots(r: Renderer) -> str:
     if r.site.profile == "local":
         return "# Local build — not for indexing\nUser-agent: *\nDisallow: /\n"
+    if r.site.profile == "staging":
+        return "# Staging build — not for indexing (S20-07)\nUser-agent: *\nDisallow: /\n"
     return f"User-agent: *\nDisallow: /search/\nDisallow: /en/search/\n\nSitemap: {r.base}/sitemap.xml\n"
 
 
@@ -135,13 +147,15 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
         files[f"assets/site/search-index.{lang}.json"] = json.dumps(search_index(r, lang), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     files["robots.txt"] = robots(r)
     R = redirects.rules()
-    files[".htaccess"] = redirects.htaccess(R, base_url)
+    files[".htaccess"] = redirects.htaccess(R, base_url, staging=profile == "staging")
 
     # generated images
     files["assets/site/favicon.svg"] = covers.favicon_svg()
     files["assets/site/logo.png"] = covers.logo_png()
     files["assets/og/site.png"] = covers.og_png("site", "open-data", "bars")
     for p in site.posts:
+        if r.post_mode(p) == "hidden":
+            continue   # a hidden post leaves no derived files (S20-08)
         theme = _post_theme(site, p)
         label, sub = _post_label(site, p)
         files[f"assets/covers/{p.key()}.svg"] = covers.svg_cover(p.key(), theme, _motif(site, p), label, sub)
@@ -152,25 +166,41 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
         files[f"assets/og/study-{s['id']}.png"] = covers.og_png("study-" + s["id"], s["theme"], s["cover_motif"])
 
     # static site assets + shared report assets
-    for f in sorted((C.STATIC).rglob("*")):
-        if f.is_file():
-            files["assets/site/" + f.relative_to(C.STATIC).as_posix()] = f.read_bytes()
-    if r.analytics_enabled():
-        files["assets/site/metrika.js"] = (C.SITE / "optional" / "metrika.js").read_bytes()
-    files["assets/css/qstat.css"] = (C.WEB / "assets" / "css" / "qstat.css").read_bytes()
-    files["components/theme-boot.js"] = (C.WEB / "components" / "theme-boot.js").read_bytes()
+    public = site.policy.production
     copies: dict[str, Path] = {}
+    excluded_unapproved: list[str] = []
     full_reports = [rid for rid in C.REPORT_IDS if site.policy.effective_report_mode(rid) == "full"]
     cs2_full = site.policy.effective_report_mode("cs2-tournament") == "full"
-    if full_reports or cs2_full:
-        for sub in ("assets", "components"):
-            for f in sorted((C.WEB / sub).rglob("*")):
-                if f.is_file():
-                    copies[f.relative_to(C.WEB).as_posix()] = f
+    if public:
+        # deny by default (S20-01): only files listed in site/release_assets.toml, with verified hashes
+        approved = assets.load()
+        static, excluded = assets.static_for_public(approved)
+        files.update({"assets/site/" + rel: data for rel, data in static.items()})
+        excluded_unapproved += ["site/static/" + x for x in excluded]
+        files.update(assets.approved_files("shared", ["assets/css/qstat.css", "components/theme-boot.js"], approved))
+        if r.analytics_enabled():
+            files.update({"assets/site/metrika.js": assets.approved_files("static", ["metrika.js"], approved)["metrika.js"]})
+        if full_reports or cs2_full:
+            files.update(assets.approved_files("interactive", sorted(approved["interactive"]), approved))
         for rid in full_reports:
-            for f in sorted((C.WEB / "reports" / rid).rglob("*")):
-                if f.is_file():
-                    copies[f.relative_to(C.WEB).as_posix()] = f
+            files.update(assets.report_files(rid, approved))
+    else:
+        for f in sorted((C.STATIC).rglob("*")):
+            if f.is_file():
+                files["assets/site/" + f.relative_to(C.STATIC).as_posix()] = f.read_bytes()
+        if r.analytics_enabled():
+            files["assets/site/metrika.js"] = (C.SITE / "optional" / "metrika.js").read_bytes()
+        files["assets/css/qstat.css"] = (C.WEB / "assets" / "css" / "qstat.css").read_bytes()
+        files["components/theme-boot.js"] = (C.WEB / "components" / "theme-boot.js").read_bytes()
+        if full_reports or cs2_full:
+            for sub in ("assets", "components"):
+                for f in sorted((C.WEB / sub).rglob("*")):
+                    if f.is_file():
+                        copies[f.relative_to(C.WEB).as_posix()] = f
+            for rid in full_reports:
+                for f in sorted((C.WEB / "reports" / rid).rglob("*")):
+                    if f.is_file():
+                        copies[f.relative_to(C.WEB).as_posix()] = f
     for rid in full_reports:   # the report page itself: a copy of index.html with site metadata (sources unchanged)
         st = site.study(rid)
         files[f"reports/{rid}/index.html"] = reports.report_index(r, st)
@@ -214,6 +244,8 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
         "posts": {str(p.id): site.policy.effective_post_mode(p.id) for p in site.posts},
         "reports": {s["id"]: site.policy.effective_report_mode(s["id"]) for s in site.studies},
         "media_410_reclassified_404": R["media_410_reclassified_404"],
+        "excluded_unapproved": excluded_unapproved,
+        "cs2_variant": (site.policy.report_entry("cs2-tournament").get("variant") if public else reports.cs2.lock()["local_variant"]) if cs2_full else None,
     }
     (meta / "MANIFEST.json").write_text(json.dumps(manifest, indent=0, sort_keys=True), encoding="utf-8")
     (meta / "build.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
@@ -265,7 +297,7 @@ def _post_label(site, p) -> tuple[str, str]:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", choices=["local", "production", "all"], default="local")
+    ap.add_argument("--profile", choices=["local", "production", "staging", "all"], default="local")
     ap.add_argument("--base-url", default=C.BASE_URL, help="absolute site URL used in canonical/OG/redirects (e.g. a staging subdomain)")
     a = ap.parse_args(argv)
     for prof in (["local", "production"] if a.profile == "all" else [a.profile]):

@@ -1,0 +1,204 @@
+"""Local Apache stand and route check of the whole URL map (Stage 20a: S20-02, S20-09).
+
+    python -m src.site.apache_check                    # build profile 'production' must exist in dist/
+    python -m src.site.apache_check --profile staging
+    python -m src.site.apache_check --keep             # leave the container running (http://127.0.0.1:8890/)
+
+Runs the official image httpd:2.4 (pinned by digest below) in Docker, with dist/<profile> mounted read-only as the
+document root and the generated .htaccess active, plus a canary .sql file mounted read-only to prove that such a
+file is never served. httpd is started with -D QSTAT_HOST_RULES so that the two host rows of the URL map
+(http -> https via X-Forwarded-Proto, www -> bare host) can be tested; on the hosting that define is absent.
+Every row of the Stage 17 URL map is requested, redirects are followed (max 6 hops) and the result is compared with
+the contract. A local Apache is NOT proof of compatibility with WebHost1.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import Counter
+from http.client import HTTPConnection
+from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
+
+from . import config as C
+
+IMAGE = "httpd@sha256:eef26a140e2817b6d9fa9b9eba883eb79b5a40032ca988503c8f7e40f90d0959"   # httpd:2.4 = Apache 2.4.71
+CONF = C.ROOT / "tools" / "apache-stand" / "qstat.conf"
+NAME = "qstat-apache-stand"
+
+
+def docker(*args, check=True, capture=True):
+    return subprocess.run(["docker", *args], check=check, capture_output=capture, text=True)
+
+
+def start(root: Path, port: int) -> None:
+    docker("rm", "-f", NAME, check=False)
+    docker("run", "-d", "--name", NAME, "-p", f"127.0.0.1:{port}:80",
+           "-v", f"{root}:/srv/site:ro", "-v", f"{CONF}:/usr/local/apache2/conf/extra/qstat.conf:ro", IMAGE, "sh", "-c",
+           "echo 'Include conf/extra/qstat.conf' >> conf/httpd.conf && "
+           "httpd -t -D QSTAT_HOST_RULES && exec httpd-foreground -D QSTAT_HOST_RULES")
+    for _ in range(60):
+        try:
+            c = HTTPConnection("127.0.0.1", port, timeout=2)
+            c.request("GET", "/")
+            c.getresponse().read()
+            return
+        except OSError:
+            time.sleep(0.5)
+    raise SystemExit("Apache stand did not start: " + docker("logs", NAME, check=False).stdout[-2000:])
+
+
+def stop() -> None:
+    docker("rm", "-f", NAME, check=False)
+
+
+HOST = "q-stat.ru"   # host of the checked build (from dist/_build/<profile>/build.json; staging: new.q-stat.ru)
+
+
+def get(port: int, target: str, headers: dict | None = None) -> dict:
+    c = HTTPConnection("127.0.0.1", port, timeout=8)
+    c.request("GET", target, headers=headers or {"Host": HOST})
+    r = c.getresponse()
+    body = r.read()
+    c.close()
+    return {"status": r.status, "location": r.getheader("Location"), "type": r.getheader("Content-Type"),
+            "x_robots": r.getheader("X-Robots-Tag"), "body": body}
+
+
+def request_target(url: str) -> str:
+    u = urlsplit(url)
+    return quote(u.path or "/", safe="/%") + (("?" + u.query) if u.query else "")
+
+
+def follow(port: int, target: str, headers=None) -> tuple:
+    hops, seen = [], set()
+    for _ in range(6):
+        key = (target, json.dumps(headers, sort_keys=True))
+        if key in seen:
+            return "loop", hops
+        seen.add(key)
+        r = get(port, target, headers)
+        hops.append({k: v for k, v in r.items() if k != "body"})
+        if not (300 <= r["status"] < 400) or not r["location"]:
+            return r["status"], hops
+        u = urlsplit(r["location"])
+        if u.hostname not in (None, HOST):
+            return "external", hops
+        target, headers = request_target(r["location"]), None
+    return "long chain", hops
+
+
+def expected_status(row: dict) -> int:
+    kind, typ = row["handling"], row["type"]
+    if typ.startswith("media") or kind == "drop_404" or typ == "webmaster verification":
+        return 404       # media without confirmed rights: 404 (owner decision, Stage 19); verification files not copied
+    if kind == "gone_410":
+        return 410
+    if kind == "redirect_301":
+        return 301
+    if kind == "keep" and typ in ("year archive", "month archive") and "/2016/" in row["old_url"]:
+        return 301       # WEB-D3: the DTP article is dated 2018-08
+    return 200
+
+
+def check_rows(port: int) -> dict:
+    rows = json.loads(C.URL_MAP.read_text(encoding="utf-8"))
+    results = []
+    for r in rows:
+        old = r["old_url"] or r["new_url"]
+        u = urlsplit(old.replace("*", "x"))
+        if r["type"] == "host":   # http://q-stat.ru/* and https://www.q-stat.ru/*: tested with headers
+            headers = {"Host": HOST, "X-Forwarded-Proto": "http"} if u.scheme == "http" else {"Host": "www." + HOST}
+            target = "/dtp-russia/"
+        else:
+            headers, target = None, request_target(old.replace("*", "x"))
+        end, hops = follow(port, target, headers)
+        exp = expected_status(r)
+        first = hops[0]["status"]
+        ok = first == exp and (exp != 301 or end == 200)
+        if exp == 301 and r["type"] == "host":
+            ok = ok and hops[0]["location"] == f"https://{HOST}/dtp-russia/"
+        if exp == 301 and r["handling"] == "redirect_301" and r["new_url"] and r["type"] != "host":
+            ok = ok and unquote(urlsplit(hops[0]["location"]).path) == unquote(urlsplit(r["new_url"]).path)
+        results.append({"old_url": old, "handling": r["handling"], "type": r["type"], "expected": exp, "first": first,
+                        "end": end, "hops": len(hops) - 1, "location": hops[0]["location"], "ok": ok})
+    return {"rows": len(results), "ok": sum(x["ok"] for x in results),
+            "matrix": dict(Counter(f"{x['handling']}:{x['first']}" for x in results)),
+            "failures": [x for x in results if not x["ok"]], "results": results}
+
+
+def extra_checks(port: int) -> dict:
+    cyr = "/разработка-интерактивного-дашборда/"
+    enc = quote(cyr, safe="/")
+    out = {
+        "cyrillic_lower": get(port, enc.lower())["status"],
+        "cyrillic_upper": get(port, enc)["status"],
+        "cyrillic_no_slash": follow(port, enc.rstrip("/"))[0],
+        "cyrillic_no_slash_location": get(port, enc.rstrip("/"))["location"],
+        "query_kept_on_slash_redirect": get(port, "/reports/cs2-tournament?lang=en")["location"],
+        "canary_sql": {k: v for k, v in get(port, "/u946446_q-stat.sql").items() if k != "body"},
+        "canary_sql_body_leaks": b"STAGE20A-CANARY" in get(port, "/u946446_q-stat.sql")["body"],
+        "nested_sql": get(port, "/assets/x.sql")["status"],
+        "error_log": get(port, "/error_log")["status"],
+        "missing": get(port, "/no-such-page/")["status"],
+        "search": get(port, "/?s=Power%20BI")["location"],
+        "x_robots_tag_home": get(port, "/")["x_robots"],
+    }
+    return out
+
+
+def main(argv=None) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", default="production", choices=["local", "production", "staging"])
+    ap.add_argument("--port", type=int, default=8890)
+    ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--out", default=None, help="write the full JSON result here")
+    a = ap.parse_args(argv)
+    global HOST
+    root = C.PROFILES[a.profile]
+    if not (root / ".htaccess").exists():
+        raise SystemExit(f"{root} has no build — run build-site.cmd {a.profile}")
+    info = C.DIST / "_build" / a.profile / "build.json"
+    if info.exists():
+        HOST = urlsplit(json.loads(info.read_text(encoding="utf-8")).get("base_url", "https://q-stat.ru")).hostname
+    # --keep: the copy must outlive this process because the container keeps serving it
+    tmp = tempfile.mkdtemp(prefix="qstat-apache-")
+    try:
+        # a copy of the build with a canary SQL file in the document root (the build itself never contains one)
+        work = Path(tmp) / "site"
+        shutil.copytree(root, work)
+        (work / "u946446_q-stat.sql").write_text("STAGE20A-CANARY - must never be served\n", encoding="utf-8")
+        start(work.resolve(), a.port)
+        try:
+            res = check_rows(a.port)
+            res["extra"] = extra_checks(a.port)
+            res["image"] = IMAGE
+            res["profile"] = a.profile
+            res["host"] = HOST
+        finally:
+            if not a.keep:
+                stop()
+    finally:
+        if not a.keep:
+            shutil.rmtree(tmp, ignore_errors=True)
+        else:
+            print(f"container kept: http://127.0.0.1:{a.port}/ (document root copy: {tmp}); stop: docker rm -f {NAME}")
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[{a.profile}] {res['ok']} / {res['rows']} URL-map rows as expected")
+    for k, v in sorted(res["matrix"].items()):
+        print(f"  {k}: {v}")
+    for f in res["failures"][:20]:
+        print("  FAIL", f["old_url"][:90], f["expected"], f["first"], f["end"], (f["location"] or "")[:90])
+    print("  extra:", json.dumps(res["extra"], ensure_ascii=False))
+    return 0 if not res["failures"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

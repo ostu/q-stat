@@ -48,6 +48,7 @@ class Renderer:
         self.uploads: dict[str, str] = {}          # upload path (decoded) -> reason copied
         self.pages: list[dict] = []
         self.local = site.profile == "local"
+        self.noindex_all = site.profile in ("local", "staging")   # staging must never be indexed (S20-07)
 
     # ------------------------------------------------------------------ helpers
     def t(self, lang, key, **kw):
@@ -112,7 +113,7 @@ class Renderer:
             f'<meta name="description" content="{E(description)}">',
             f'<link rel="canonical" href="{E(self.abs(path))}">',
         ]
-        if self.local or noindex:
+        if self.noindex_all or noindex:
             head.append('<meta name="robots" content="noindex, nofollow">')
         if len(alternates) > 1:
             for l in C.LANGS:

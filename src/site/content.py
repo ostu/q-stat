@@ -84,7 +84,8 @@ class Policy:
 
     @property
     def production(self) -> bool:
-        return self.profile == "production"
+        """True for every public profile (production and staging): deny by default."""
+        return self.profile in C.PUBLIC_PROFILES
 
     def post_entry(self, pid: int) -> dict:
         return self.data.get("posts", {}).get(str(pid), {})

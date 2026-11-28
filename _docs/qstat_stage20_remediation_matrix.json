@@ -1,0 +1,404 @@
+{
+  "stage": "20a",
+  "date": "2026-11-28",
+  "review": "Codex Stage 20 (C:/dev/_reviews/q-stat/stage20)",
+  "reviewed_commits": {
+    "qstat": "253d6ffd58d0d5540cdfbb3b80a6d55ddb23ef76",
+    "cs2": "ee917ac56d718cf36267c715de54ac59d502989b"
+  },
+  "control_commits": {
+    "qstat": "SEE_GIT_LOG_STAGE_20A",
+    "cs2": "ee917ac56d718cf36267c715de54ac59d502989b (unchanged)"
+  },
+  "state": "FIXES-COMPLETE / OWNER-HOLD",
+  "next": "independent re-review (Codex)",
+  "findings": [
+    {
+      "id": "S20-01",
+      "severity": "High",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "Public build copied site/static recursively and, for full reports, web/assets, web/components and the report folder without a file-level allowlist.",
+      "changes": [
+        "site/release_assets.toml: approved files with SHA-256 (LF-normalised)",
+        "assets.py: only approved files reach production/staging; changed/missing approved file, unapproved report or new report file stops the build",
+        "check.public_inventory_errors: every public file must be explained"
+      ],
+      "files": [
+        "site/release_assets.toml",
+        "src/site/assets.py",
+        "src/site/build.py",
+        "src/site/check.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_01_unapproved_static_file_is_not_published",
+        "tests/test_stage20a.py::test_s20_01_changed_approved_file_stops_the_public_build",
+        "tests/test_stage20a.py::test_s20_01_shared_and_report_files_need_approval",
+        "tests/test_stage20a.py::test_s20_01_check_rejects_unexplained_files"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "site_review.py policy_canary.unapproved_static_copied=false"
+      ],
+      "limits": [
+        "Approval pins provenance and integrity, not content semantics",
+        "wp-content/uploads governed by the media policy (WEB-B4)"
+      ]
+    },
+    {
+      "id": "S20-02",
+      "severity": "High",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "%XX in RewriteRule substitutions were read as %N back-references; query redirects lacked NE (%25); Cyrillic directory without slash redirected with decoded bytes.",
+      "changes": [
+        "redirects.subst escapes \\ % $",
+        "NE on encoded targets, QSD,NE on query rules",
+        "THE_REQUEST-based trailing-slash rule",
+        "host rules inside <IfDefine QSTAT_HOST_RULES>, host from base URL",
+        "apache_check.py + tools/apache-stand: pinned httpd:2.4 (2.4.71), all 550 URL-map rows incl. 2 host rows"
+      ],
+      "files": [
+        "src/site/redirects.py",
+        "src/site/apache_check.py",
+        "tools/apache-stand/qstat.conf",
+        "tests/test_site.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_02_substitutions_are_literal",
+        "tests/test_stage20a.py::test_s20_02_s20_09_url_map_on_apache"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "apache_check production 550/550",
+        "apache_check staging 550/550",
+        "Codex apache_review.py: 548 rows (+2 host skipped by the script), 0 mismatches, 0 location differences"
+      ],
+      "url_map": {
+        "rows": 550,
+        "checked": 550,
+        "host_rows_checked": 2,
+        "matrix": {
+          "redirect_301:301": 137,
+          "gone_410:410": 14,
+          "gone_410:404": 132,
+          "drop_404:404": 143,
+          "keep:200": 73,
+          "keep:301": 2,
+          "keep:404": 30,
+          "keep_rewrite:200": 2,
+          "new:200": 17
+        }
+      },
+      "limits": [
+        "Local Apache is not proof of WebHost1 compatibility (WEB-O1..O8 remain)",
+        "HTTPS enforcement on the hosting is an owner decision"
+      ]
+    },
+    {
+      "id": "S20-03",
+      "severity": "High",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "reports.cs2_files used the lock's local_variant (full) and ignored the policy variant; cs2.verify did not compare the manifest variant.",
+      "changes": [
+        "public builds take the variant only from the policy and only teams-pseudonymized|aggregated",
+        "full / unknown / missing variant or missing artifact stops the build",
+        "cs2.verify checks manifest variant; cs2.files checks privacy flags",
+        "check.py CS2 local-only guard kept (WEB-B6)",
+        "owner policy (card) unchanged"
+      ],
+      "files": [
+        "src/site/reports.py",
+        "src/site/cs2.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_03_public_cs2_uses_exactly_the_approved_variant[teams-pseudonymized]",
+        "tests/test_stage20a.py::test_s20_03_public_cs2_uses_exactly_the_approved_variant[aggregated]",
+        "tests/test_stage20a.py::test_s20_03_full_or_unknown_variant_is_rejected[full]",
+        "tests/test_stage20a.py::test_s20_03_full_or_unknown_variant_is_rejected[None]",
+        "tests/test_stage20a.py::test_s20_03_full_or_unknown_variant_is_rejected[something-else]",
+        "tests/test_stage20a.py::test_s20_03_missing_or_tampered_artifact_stops_the_build",
+        "tests/test_stage20a.py::test_s20_03_manifest_variant_must_match",
+        "tests/test_stage20a.py::test_s20_03_production_policy_keeps_the_card"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "pytest"
+      ],
+      "limits": [
+        "Re-identification risk inside the organisation remains (CS2-D6, CS2-D7)",
+        "CS2 publication blocked (WEB-B6)"
+      ]
+    },
+    {
+      "id": "S20-04",
+      "severity": "Medium",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "Study search records were built from all card fields regardless of update_blocks and study_kpis.",
+      "changes": [
+        "build.study_search_text gates update/changes/data_period and KPIs by the policy",
+        "check.unapproved_text_errors scans all public text files"
+      ],
+      "files": [
+        "src/site/build.py",
+        "src/site/check.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_04_withheld_update_text_absent_everywhere"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "site_review.py policy_canary.studies_with_unapproved_update_in_search=[]"
+      ],
+      "limits": [
+        "Check ignores fragments under 13 characters and KPIs without digits (false positives)"
+      ]
+    },
+    {
+      "id": "S20-05",
+      "severity": "Medium",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "Slider row (label, range, qs-btn) did not wrap at <=560 px; additionally a long unbreakable source URL in the methodology section overflowed at 320 px.",
+      "changes": [
+        "qstat.css mobile block: .qs-slider wraps, label min-width 0",
+        ".qs-card p/li overflow-wrap: break-word",
+        "qstat.css re-approved"
+      ],
+      "files": [
+        "web/assets/css/qstat.css",
+        "site/release_assets.toml",
+        "tests/e2e/conftest.py"
+      ],
+      "tests": [
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_coronavirus_fits_narrow_phones[chromium-ru]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_coronavirus_fits_narrow_phones[chromium-en]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_coronavirus_fits_narrow_phones[firefox-ru]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_coronavirus_fits_narrow_phones[firefox-en]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_coronavirus_fits_narrow_phones[webkit-ru]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_coronavirus_fits_narrow_phones[webkit-en]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_all_reports_fit_320[chromium]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_all_reports_fit_320[firefox]",
+        "tests/e2e/test_stage20a_ui.py::test_s20_05_all_reports_fit_320[webkit]"
+      ],
+      "negative_tests": false,
+      "retest": "pass",
+      "browsers": {
+        "playwright": "1.65.2",
+        "chromium": "159.0.8154.6",
+        "firefox": "159.0",
+        "webkit": "27.2"
+      },
+      "evidence": [
+        "9/9 e2e, three consecutive runs",
+        "Codex browser_detail.py: 0 overflowing elements at 360 px in all engines (was scrollWidth 381/381/389)"
+      ],
+      "limits": [
+        "Playwright engines, not physical iOS/Android devices",
+        "Owner visual acceptance (WEB-U1) not done"
+      ]
+    },
+    {
+      "id": "S20-06",
+      "severity": "Medium",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "The upstream manifest was copied as manifest.json although index.html is rewritten and vendor files are replaced by shared copies.",
+      "changes": [
+        "upstream-manifest.json kept byte for byte",
+        "generated integrated manifest.json: per-file SHA-256, provenance (upstream sha = pin), transformations, shared_files",
+        "cs2.verify_integrated; run by check-site local"
+      ],
+      "files": [
+        "src/site/cs2.py",
+        "src/site/check.py",
+        "tests/test_site_reports.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_06_integrated_manifest_matches_distributed_files"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "verify_integrated == []",
+        "Codex site_review.py cs2_embedded_manifest_differences == ['manifest.json'] (self-entry only)"
+      ],
+      "limits": [
+        "A manifest cannot list its own hash; Codex's script will always report manifest.json"
+      ]
+    },
+    {
+      "id": "S20-07",
+      "severity": "Medium",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "Docs referenced a non-existent 'public' profile and '--staging' switch; no staging profile existed.",
+      "changes": [
+        "staging profile: noindex on all pages, robots Disallow, X-Robots-Tag, Basic Auth template",
+        "build-site.cmd / check-site.cmd accept [base-url]",
+        "docs corrected"
+      ],
+      "files": [
+        "src/site/config.py",
+        "src/site/content.py",
+        "src/site/render.py",
+        "src/site/build.py",
+        "src/site/check.py",
+        "src/site/serve.py",
+        "src/site/redirects.py",
+        "src/site/apache_check.py",
+        "build-site.cmd",
+        "check-site.cmd",
+        "_docs/QSTAT_WEBHOST1_DEPLOYMENT_PLAN.md",
+        "_docs/QSTAT_PUBLICATION_BLOCKERS.md",
+        "_docs/ROADMAP.md",
+        "_docs/QSTAT_WEBSITE_ARCHITECTURE.md"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_07_staging_profile",
+        "tests/test_stage20a.py::test_s20_07_documented_commands_exist"
+      ],
+      "negative_tests": false,
+      "retest": "pass",
+      "evidence": [
+        ".\\check-site.cmd staging https://new.q-stat.ru: 0 errors",
+        "apache_check staging 550/550 with X-Robots-Tag"
+      ],
+      "limits": [
+        "Subdomain and directory password are created by the owner on the hosting"
+      ]
+    },
+    {
+      "id": "S20-08",
+      "severity": "Low",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "Covers and OG images were generated for every post regardless of its publication mode.",
+      "changes": [
+        "skip generation for hidden posts",
+        "check flags derived files of unpublished items"
+      ],
+      "files": [
+        "src/site/build.py",
+        "src/site/check.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_08_hidden_post_has_no_derived_files"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "site_review.py unapproved_post_covers_present=[]"
+      ],
+      "limits": []
+    },
+    {
+      "id": "S20-09",
+      "severity": "Low",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "fixed",
+      "root_cause": "Source/backup files were denied with FilesMatch Require all denied (403) while the URL map promised 410.",
+      "changes": [
+        "RedirectMatch gone for secret extensions and /error_log (mod_alias), deny fallback without mod_alias",
+        "resolver GONE pattern"
+      ],
+      "files": [
+        "src/site/redirects.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_09_sources_and_dumps_are_gone",
+        "tests/test_stage20a.py::test_s20_02_s20_09_url_map_on_apache"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "Apache: canary .sql 410, body not served; nested .sql 410; /error_log 410"
+      ],
+      "limits": [
+        "Without mod_alias on the hosting the answer is 403 (still denied) — check in WEB-O"
+      ]
+    },
+    {
+      "id": "S20-10",
+      "severity": "Informational",
+      "status": "FIXED_PENDING_INDEPENDENT_REVIEW",
+      "resolution": "evaluated_documented_normalisation",
+      "root_cause": "Report pipelines record the run time in meta.json/manifest.json; analytical files are deterministic.",
+      "changes": [
+        "src/common/reproducibility.py: policy + normalized_digest()/equivalent()",
+        "pipelines unchanged (no functional change)"
+      ],
+      "files": [
+        "src/common/reproducibility.py"
+      ],
+      "tests": [
+        "tests/test_stage20a.py::test_s20_10_normalised_comparison"
+      ],
+      "negative_tests": true,
+      "retest": "pass",
+      "evidence": [
+        "8 pipelines x2: byte diff only meta.json/manifest.json, normalised diff empty",
+        "site local/production x2: identical",
+        "CS2 3 variants x2: identical, = release, = pins"
+      ],
+      "limits": [
+        "coronavirus/dtp: installed manifest lists geo.json, which the review script excludes"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "O-1",
+      "status": "OPEN_NOT_IN_SCOPE",
+      "summary": "Firefox: ECharts 'layerStack' TypeError when coronavirus sections are switched faster than ~0.4 s (mortality); pre-existing at 253d6ff"
+    },
+    {
+      "id": "O-2",
+      "status": "NOT_A_DEFECT",
+      "summary": "Sporadic aborted fetches in Codex browser_review.py on the stdlib test server; also present in the original run"
+    }
+  ],
+  "cs2_tests": {
+    "passed": 72,
+    "skipped": 41,
+    "skips": [
+      {
+        "file": "tests/test_marts_integration.py",
+        "count": 17,
+        "reason": "pipeline marts not built (needs data/raw)"
+      },
+      {
+        "file": "tests/test_team_classification.py",
+        "count": 12,
+        "reason": "pipeline not built (needs data/raw)"
+      },
+      {
+        "file": "tests/test_roster_anomalies.py",
+        "count": 5,
+        "reason": "pipeline not built (mart_team_summary)"
+      },
+      {
+        "file": "tests/test_roster_anomalies.py",
+        "count": 3,
+        "reason": "audit_team_rosters.py not run (needs pipeline)"
+      },
+      {
+        "file": "tests/test_io_utils.py",
+        "count": 2,
+        "reason": "config/team_aliases_review.csv is built from data/raw (private)"
+      },
+      {
+        "file": "tests/test_privacy.py",
+        "count": 2,
+        "reason": "no data/raw and data/private: list of known identifiers empty"
+      }
+    ],
+    "note": "Missing private data is not substituted with synthetic data."
+  }
+}

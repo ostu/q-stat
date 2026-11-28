@@ -288,13 +288,24 @@ def test_410_only_for_wordpress_internals():
 def test_htaccess_template():
     h = redirects.htaccess(redirects.rules())
     active = [l for l in h.splitlines() if l.strip() and not l.lstrip().startswith("#")]
-    assert not any("X-Forwarded-Proto" in l or "%{HTTPS}" in l for l in active)   # no unconfirmed forced HTTPS
+    # no unconfirmed forced HTTPS: host rules exist only inside <IfDefine QSTAT_HOST_RULES>, which is defined on the
+    # local Apache stand (Stage 20a, S20-02) and not on the hosting
+    outside, depth = [], 0
+    for l in active:
+        if l.strip().startswith("<IfDefine QSTAT_HOST_RULES>"):
+            depth += 1
+        elif l.strip().startswith("</IfDefine>") and depth:
+            depth -= 1
+        elif not depth:
+            outside.append(l)
+    assert not any("X-Forwarded-Proto" in l or "%{HTTPS}" in l for l in outside)
+    assert "<IfDefine QSTAT_HOST_RULES>" in h
     assert "RewriteRule ^выборы-и-фальсификация-приморский-кр/?$ https://q-stat.ru/elections-and-rigging-2018/ [R=301,L,NE]" in h
     assert "RewriteRule ^reports/cs2-tournament$ https://q-stat.ru/reports/cs2-tournament/ [R=301,L,NE]" in h
     assert "ErrorDocument 404 /404.html" in h and "Options -Indexes" in h
     for l in active:
         if "RewriteRule" in l and "[R=301" in l:
-            assert " https://q-stat.ru/" in l or "https://%{HTTP_HOST}" in l or "?q=%2" in l, l   # absolute https targets
+            assert " https://q-stat.ru/" in l or "https://q-stat.ru%{REQUEST_URI}" in l or "https://%{HTTP_HOST}" in l or "?q=%2" in l, l   # absolute https targets
 
 
 def test_local_server_routes(builds):

@@ -1,6 +1,6 @@
 @echo off
 rem Q-Stat site: check a build (secrets, forbidden files, links, SEO tags, URL map coverage, budgets).
-rem Usage: check-site.cmd [production|local|all]   (default: production)
+rem Usage: check-site.cmd [production|staging|local|all] [base-url]   (default: production)
 rem Rebuilds the profile, runs the checks, writes dist\_build\<profile>\check.json; exit code 1 on errors.
 setlocal
 cd /d "%~dp0"
@@ -8,5 +8,5 @@ set PROFILE=production
 if not "%~1"=="" set PROFILE=%~1
 set PY=.venv\Scripts\python.exe
 if not exist "%PY%" set PY=py -3
-%PY% -m src.site.check --profile %PROFILE% --build
+if "%~2"=="" (%PY% -m src.site.check --profile %PROFILE% --build) else (%PY% -m src.site.check --profile %PROFILE% --build --base-url %~2)
 endlocal

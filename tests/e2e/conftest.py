@@ -32,8 +32,14 @@ def base_url():
 
 
 @pytest.fixture(scope="session")
-def browser():
+def playwright_instance():
+    # one Playwright per session: a second sync_playwright() inside a running one fails ("Sync API inside the asyncio loop")
     with sync_playwright() as p:
-        b = p.chromium.launch()
-        yield b
-        b.close()
+        yield p
+
+
+@pytest.fixture(scope="session")
+def browser(playwright_instance):
+    b = playwright_instance.chromium.launch()
+    yield b
+    b.close()

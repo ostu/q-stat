@@ -108,7 +108,10 @@ def test_cs2_pinned_bundle_in_local_build(builds):
     src = cs2.bundle_dir()
     for rel in ("data.js", "app.js", "i18n.js", "build.js"):          # data and code copied byte for byte
         assert (d / rel).read_bytes() == (src / rel).read_bytes(), rel
-    assert (d / "manifest.json").read_bytes() == (src / "manifest.json").read_bytes()
+    # Stage 20a, S20-06: the upstream manifest is kept byte for byte as provenance, manifest.json describes the
+    # integrated tree that is actually distributed
+    assert (d / "upstream-manifest.json").read_bytes() == (src / "manifest.json").read_bytes()
+    assert cs2.verify_integrated(d) == []
 
 
 @pytest.mark.skipif(not HAS_CS2, reason="pinned CS2 build not present")

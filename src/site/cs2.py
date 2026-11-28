@@ -21,6 +21,7 @@ from . import config as C
 LOCK = C.CONTENT / "cs2_source.json"
 SHARED_ECHARTS = C.WEB / "assets" / "vendor" / "echarts" / "echarts.min.js"
 BUNDLE_ECHARTS = "vendor/echarts/echarts.min.js"
+PUBLIC_VARIANTS = ("teams-pseudonymized", "aggregated")   # "full" is local only
 
 
 class BundleError(SystemExit):
@@ -53,6 +54,8 @@ def verify(variant: str | None = None) -> dict:
     if _sha(raw) != lk["manifests"][variant]:
         raise BundleError(f"CS2 {variant}: manifest.json does not match the pin in cs2_source.json")
     m = json.loads(raw)
+    if m.get("variant") != variant:
+        raise BundleError(f"CS2: manifest declares variant {m.get('variant')!r}, expected {variant!r}")
     if m["source_commit"] != lk["source_commit"] or m["bundle_version"] != lk["bundle_version"] or m.get("source_dirty"):
         raise BundleError(f"CS2 {variant}: manifest version/commit differs from the pin")
     for rel, sha in m["files"].items():
@@ -64,9 +67,19 @@ def verify(variant: str | None = None) -> dict:
     return m
 
 
-def files(head_extra: str, title: str, variant: str | None = None) -> dict[str, bytes]:
-    """{path inside reports/cs2-tournament/: bytes} for the site build."""
+def files(head_extra: str, title: str, variant: str | None = None, public: bool = False) -> dict[str, bytes]:
+    """{path inside reports/cs2-tournament/: bytes} for the site build.
+
+    The upstream manifest is kept as provenance (upstream-manifest.json); manifest.json describes the integrated
+    tree that is actually distributed: every file with its SHA-256, the transformations made by Q-Stat and the
+    shared files the page loads instead of the bundle's own copies (S20-06)."""
     m = verify(variant)
+    if public:
+        p = m.get("privacy", {})
+        if variant not in PUBLIC_VARIANTS or p.get("real_team_names") or p.get("team_pseudonym_mapping_included"):
+            raise BundleError(f"CS2: variant {variant!r} is not publishable (privacy flags in its manifest)")
+        if variant == "aggregated" and p.get("player_level_data"):
+            raise BundleError("CS2: the aggregated variant declares player-level data")
     d = bundle_dir(variant)
     out = {}
     for rel in m["files"]:
@@ -80,5 +93,35 @@ def files(head_extra: str, title: str, variant: str | None = None) -> dict[str, 
     html = html.replace("</head>", head_extra + "\n</head>", 1)
     assert 'src="vendor/' not in html and "<script>" not in html
     out["index.html"] = html.encode("utf-8")
-    out["manifest.json"] = (d / "manifest.json").read_bytes()
+    upstream = (d / "manifest.json").read_bytes()
+    out["upstream-manifest.json"] = upstream
+    shared = {rel: {"replaced_by": "/assets/" + rel, "sha256": m["files"][rel]} for rel in m["files"] if rel.startswith("vendor/")}
+    integrated = {
+        "name": "cs2-tournament-analytics (integrated in Q-Stat)", "variant": m["variant"],
+        "bundle_version": m["bundle_version"], "source_commit": m["source_commit"],
+        "provenance": {"upstream_manifest": "upstream-manifest.json", "upstream_manifest_sha256": hashlib.sha256(upstream).hexdigest(),
+                       "pin": "site/content/cs2_source.json"},
+        "transformations": {"index.html": "Q-Stat metadata, site links block, title and description replaced; ECharts path points to the shared copy",
+                            "vendor/": "not copied — the page loads the byte-identical shared files listed in shared_files"},
+        "shared_files": shared,
+        "files": {rel: hashlib.sha256(b).hexdigest() for rel, b in sorted(out.items())},
+    }
+    out["manifest.json"] = (json.dumps(integrated, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
     return out
+
+
+def verify_integrated(directory: Path) -> list[str]:
+    """Check an integrated CS2 folder against its own manifest.json (empty list = consistent)."""
+    m = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    problems = []
+    for rel, h in m["files"].items():
+        p = directory / rel
+        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
+            problems.append(f"file {rel}")
+    extra = sorted(p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file())
+    extra = [x for x in extra if x not in m["files"] and x != "manifest.json"]
+    problems += [f"unlisted {x}" for x in extra]
+    up = directory / m["provenance"]["upstream_manifest"]
+    if not up.is_file() or hashlib.sha256(up.read_bytes()).hexdigest() != m["provenance"]["upstream_manifest_sha256"]:
+        problems.append("upstream manifest")
+    return problems

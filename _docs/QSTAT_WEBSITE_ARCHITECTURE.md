@@ -36,7 +36,7 @@ q-stat/
     assets/ components/ reports/<8>/
   build/                    # вне Git
     site-local/             # полная версия для владельца
-    site-public/            # production для WebHost1
+    site-public/            # реализовано как dist/production (и dist/staging — та же сборка с noindex)
     reports/                # отчёты проверок сборки
   build-site.cmd  start-site.cmd  check-site.cmd
 ```
@@ -92,7 +92,7 @@ basis = "independent review pending (Stage 20)"
 ```
 Жёсткие запреты в `policy.py` (не отключаются флагами): исходный архив WordPress и любые `*.sql`, `*.pbix/*.pbit`, `*.xls*`, токены/учётные файлы (`credentials`, `token.json`, `client_secret*`), каталоги `data/`, `_diagnostics/`, `tests/`, `test-results/`, `_docs/`, `src/`, файлы `*.map`, `*.log`, приватные данные (`data/private`), сторонние каталоги без лицензии. Проверка — по белому списку расширений и путей **и** по чёрному списку имён.
 
-## 7. Проверка production-сборки (`check-site.cmd public`)
+## 7. Проверка production-сборки (`check-site.cmd production`; staging — `check-site.cmd staging`)
 
 1. Сканер секретов `src.common.secrets_scan` по всему `build/site-public` — 0 находок.
 2. Запрещённые типы и пути (§6) — 0.
@@ -111,7 +111,7 @@ basis = "independent review pending (Stage 20)"
 ```
 build-site.cmd [local|public]          # python -m src.site.build --profile …
 start-site.cmd [port] [local|public]   # python -m http.server на 127.0.0.1 из build/site-<profile>
-check-site.cmd [public]                # python -m src.site.check build/site-public
+check-site.cmd [production|staging|local|all]   # python -m src.site.check --profile … --build
 ```
 `start-site.cmd` имитирует хостинг не полностью (нет `.htaccess`): редиректы проверяются отдельно тестом по `url_map` и на тестовом поддомене (QSTAT_WEBHOST1_DEPLOYMENT_PLAN).
 

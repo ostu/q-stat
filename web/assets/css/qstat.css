@@ -157,6 +157,8 @@ table.qs-table { border-collapse: collapse; width: 100%; font-size: 13px; font-v
   .qs-brand__title { white-space: normal; font-size: 15px; line-height: 1.25; }
   .qs-field { flex-wrap: wrap; }
   .qs-field select { width: 100%; }
-  .qs-slider { flex-basis: 100%; }
+  .qs-slider { flex-basis: 100%; flex-wrap: wrap; }   /* S20-05: label, range and buttons wrap on narrow phones */
+  .qs-slider__label { min-width: 0; flex: 1 1 100%; }
+  .qs-card p, .qs-card li { overflow-wrap: break-word; }   /* S20-05: long source URLs in the methodology wrap */
   .qs-dl { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
 }

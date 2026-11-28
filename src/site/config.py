@@ -13,7 +13,8 @@ STUDIES = CONTENT / "studies"
 STATIC = SITE / "static"
 WEB = ROOT / "web"
 DIST = ROOT / "dist"
-PROFILES = {"local": DIST / "local", "production": DIST / "production"}
+PROFILES = {"local": DIST / "local", "production": DIST / "production", "staging": DIST / "staging"}
+PUBLIC_PROFILES = ("production", "staging")   # deny-by-default policy applies; staging = production content + noindex
 
 # read-only historical sources (never written to; absent on a fresh clone)
 ARCHIVE = ROOT / "data" / "q-stat.ru"

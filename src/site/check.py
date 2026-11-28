@@ -81,7 +81,8 @@ def _target_file(root: Path, path: str) -> Path | None:
 
 def check(profile: str) -> dict:
     root = C.PROFILES[profile]
-    prod = profile == "production"
+    prod = profile in C.PUBLIC_PROFILES          # production and staging: deny-by-default checks
+    staging = profile == "staging"
     R = redirects.rules()
     errors, warnings = [], []
     files = sorted(p for p in root.rglob("*") if p.is_file())
@@ -143,8 +144,10 @@ def check(profile: str) -> dict:
         is_page = 'class="site-header"' in text or 'id="qs-site"' in text   # site pages and integrated reports
         if prod and "<!--" in text:
             errors.append(f"HTML comment in production page: {r}")
-        if prod and is_page and "noindex" in text and r not in ("404.html", "search/index.html", "en/search/index.html"):
+        if profile == "production" and is_page and "noindex" in text and r not in ("404.html", "search/index.html", "en/search/index.html"):
             errors.append(f"noindex on a public page: {r}")
+        if staging and is_page and "noindex" not in text:
+            errors.append(f"staging page without noindex: {r}")
         if is_page:
             if lp.title != 1:
                 errors.append(f"title count {lp.title}: {r}")
@@ -229,8 +232,19 @@ def check(profile: str) -> dict:
         errors.append(f"sitemap.xml not valid XML: {e}")
         locs = []
     robots = (root / "robots.txt").read_text(encoding="utf-8")
-    if prod and "Sitemap: https://" not in robots:
+    if profile == "production" and "Sitemap: https://" not in robots:
         errors.append("robots.txt does not point to the sitemap")
+    if staging:
+        if "Disallow: /\n" not in robots:
+            errors.append("staging robots.txt does not disallow everything")
+        if 'X-Robots-Tag "noindex, nofollow"' not in (root / ".htaccess").read_text(encoding="utf-8"):
+            errors.append("staging .htaccess does not send X-Robots-Tag noindex")
+    if prod:
+        errors += public_inventory_errors(root, profile)
+        errors += unapproved_text_errors(root, profile)
+    elif (root / "reports" / "cs2-tournament" / "manifest.json").exists():
+        from . import cs2
+        errors += [f"CS2 integrated manifest: {x}" for x in cs2.verify_integrated(root / "reports" / "cs2-tournament")]
     for f in ("feed/index.xml", "en/feed/index.xml"):
         try:
             ch = ET.parse(root / f).getroot().find("channel")
@@ -250,6 +264,83 @@ def check(profile: str) -> dict:
     meta.mkdir(parents=True, exist_ok=True)
     (meta / "check.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     return out
+
+
+def public_inventory_errors(root: Path, profile: str) -> list:
+    """Every file of a public build must be explained (S20-01, S20-03, S20-08): a page listed in pages.json, a feed /
+    sitemap / robots / .htaccess, a generated image of a published item, an approved static or shared file, an
+    approved interactive report, an integrated CS2 file listed in its manifest, or media allowed by the policy."""
+    import tomllib
+    from . import assets
+    from .content import Policy
+    pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
+    appr = assets.load()
+    pages_json = C.DIST / "_build" / profile / "pages.json"
+    page_paths = {pg["path"] for pg in json.loads(pages_json.read_text(encoding="utf-8"))} if pages_json.exists() else set()
+    page_files = {(pth.lstrip("/") + "index.html") if not pth.endswith(".html") else pth.lstrip("/") for pth in page_paths}
+    posts = {}
+    for d in C.POSTS.iterdir():
+        if (d / "meta.toml").exists():
+            mid = tomllib.loads((d / "meta.toml").read_text(encoding="utf-8"))["id"]
+            posts[f"post-{mid:04d}"] = pol.effective_post_mode(mid)
+    studies = {f.stem for f in C.STUDIES.glob("*.toml")}
+    fixed = {"sitemap.xml", "robots.txt", ".htaccess", "feed/index.xml", "en/feed/index.xml", "assets/og/site.png",
+             "assets/site/favicon.svg", "assets/site/logo.png", "assets/site/search-index.ru.json", "assets/site/search-index.en.json"}
+    fixed |= {"assets/site/" + x for x in appr["static"]} | set(appr["shared"])
+    interactive = [rid for rid in list(C.REPORT_IDS) + ["cs2-tournament"] if pol.report_mode(rid) == "full"]
+    if interactive:
+        fixed |= set(appr["interactive"])
+    for rid in interactive:
+        fixed |= set(appr["reports"].get(rid, {}))
+    cs2_dir = root / "reports" / "cs2-tournament"
+    cs2_files = set()
+    if pol.report_mode("cs2-tournament") == "full" and (cs2_dir / "manifest.json").exists():
+        cs2_files = {"reports/cs2-tournament/" + k for k in json.loads((cs2_dir / "manifest.json").read_text(encoding="utf-8"))["files"]}
+        cs2_files.add("reports/cs2-tournament/manifest.json")
+    errors = []
+    for f in root.rglob("*"):
+        if not f.is_file():
+            continue
+        r = f.relative_to(root).as_posix()
+        if r in fixed or r in page_files or r in cs2_files or r.startswith("wp-content/uploads/"):
+            continue
+        m = re.fullmatch(r"assets/(covers|og)/(post-\d{4}|study-[\w-]+)\.(svg|png)", r)
+        if m:
+            key = m.group(2)
+            if key.startswith("post-") and posts.get(key, "hidden") != "hidden":
+                continue
+            if key.startswith("study-") and key[6:] in studies:
+                continue
+            errors.append(f"derived file of an unpublished item: {r}")
+            continue
+        errors.append(f"unexplained file in public build: {r}")
+    return errors
+
+
+def unapproved_text_errors(root: Path, profile: str) -> list:
+    """Texts that the policy keeps out of this profile must not appear in ANY output file (S20-04): the 2026 update
+    blocks and changes (WEB-B10) and the key indicators of the study cards."""
+    import tomllib
+    from .content import Policy
+    pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
+    banned = []
+    for f in C.STUDIES.glob("*.toml"):
+        st = tomllib.loads(f.read_text(encoding="utf-8"))
+        for lang in C.LANGS:
+            if not pol.update_blocks():
+                banned += [st["update"][lang]] + list(st.get("changes", {}).get(lang, []))
+            if not pol.study_kpis():
+                shown = " ".join([st["title"][lang], st["question"][lang], " ".join(st["sources"][lang]), st["geography"][lang], st["period"]])
+                banned += [k for k in st.get("kpis", {}).get(lang, []) if k not in shown and any(ch.isdigit() for ch in k)]
+    banned = [b for b in banned if b and len(b) > 12]
+    errors = []
+    for f in root.rglob("*"):
+        if f.is_file() and f.suffix in (".html", ".json", ".xml", ".js", ".txt"):
+            t = f.read_text(encoding="utf-8", errors="replace")
+            for b in banned:
+                if b in t or json.dumps(b, ensure_ascii=False)[1:-1] in t:
+                    errors.append(f"text withheld by the policy found in {f.relative_to(root).as_posix()}: {b[:40]}…")
+    return errors
 
 
 def url_map_coverage(root: Path, profile: str, R: dict | None = None) -> dict:
@@ -316,14 +407,15 @@ def url_map_coverage(root: Path, profile: str, R: dict | None = None) -> dict:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", choices=["local", "production", "all"], default="production")
+    ap.add_argument("--profile", choices=["local", "production", "staging", "all"], default="production")
     ap.add_argument("--build", action="store_true", help="rebuild the profile first")
+    ap.add_argument("--base-url", default=C.BASE_URL, help="with --build: site URL (e.g. the staging subdomain)")
     a = ap.parse_args(argv)
     rc = 0
     for prof in (["local", "production"] if a.profile == "all" else [a.profile]):
         if a.build:
             from .build import build
-            build(prof)
+            build(prof, a.base_url)
         res = check(prof)
         print(f"[{prof}] files {res['files']}, pages {res['pages']}, sitemap {res['sitemap_urls']}: "
               f"{len(res['errors'])} error(s), {len(res['warnings'])} warning(s)")

@@ -104,9 +104,21 @@ def report_index(r, s) -> str:
 
 
 def cs2_files(r, s) -> dict:
-    """The pinned CS2 build (src/site/cs2.py) with the Q-Stat metadata and the #qs-site block."""
-    if not cs2.available():
-        return {}
+    """The pinned CS2 build (src/site/cs2.py) with the Q-Stat metadata and the #qs-site block.
+    Local build: the local variant of cs2_source.json. Public builds: ONLY the variant named in
+    publication_policy.toml ([reports.cs2-tournament] variant), which must be a public variant (S20-03)."""
+    policy = r.site.policy
+    if policy.production:
+        variant = policy.report_entry("cs2-tournament").get("variant")
+        if variant not in cs2.PUBLIC_VARIANTS:
+            raise SystemExit(f"public build: CS2 mode=full needs variant = {' | '.join(cs2.PUBLIC_VARIANTS)} "
+                             f"in publication_policy.toml (got {variant!r}); the full variant is never published")
+        if not cs2.available(variant):
+            raise SystemExit(f"public build: CS2 variant '{variant}' is approved but its pinned build is missing")
+    else:
+        variant = cs2.lock()["local_variant"]
+        if not cs2.available(variant):
+            return {}
     title = E(s["title"]["ru"]) + " — Q-Stat"
-    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title)
+    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title, variant, public=policy.production)
     return {f"reports/cs2-tournament/{k}": v for k, v in files.items()}

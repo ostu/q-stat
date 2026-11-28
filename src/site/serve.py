@@ -99,7 +99,7 @@ def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8848)
-    ap.add_argument("--profile", choices=["local", "production"], default="local")
+    ap.add_argument("--profile", choices=["local", "production", "staging"], default="local")
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args(argv)
     d = C.PROFILES[a.profile]

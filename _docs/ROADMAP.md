@@ -72,7 +72,7 @@
 | Stage 19a — CS2 Modernization Audit | ✅ **предварительно принят** (`8b41014`) | CS2_MODERNIZATION_AUDIT, CS2_METHODOLOGY_REVIEW, CS2_MODERNIZATION_PLAN |
 | Stage 19b — CS2 Modernization Implementation | ⏸ **OWNER-HOLD** (CS2-M5 визуальная приёмка; §2.0u) | CS2: `dashboard/v2/`, `pipeline/modernize.py`, `export_report.py`, `reid_audit.py`, LICENSE/NOTICE/DATA_USAGE, тесты 51; Q-Stat: `src/site/cs2.py` (закреплённая сборка), `cs2_source.json`, тесты; CS2_MODERNIZATION_IMPLEMENTATION, CS2_MODERNIZATION_VALIDATION |
 | Stage 20 — Owner Acceptance & Independent Review | ⬜ | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
-| Stage 21 — Licensing, Security & Production Build | ⬜ | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd public` |
+| Stage 21 — Licensing, Security & Production Build | ⬜ | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
 | Stage 23 — GitHub Portfolio & Showcase | ⬜ (бывший этап «Showcase») | README `ostu/q-stat`, showcase, карточка в профиле `ostu/ostu`; push и публичный репозиторий — только по решению владельца (I2) |
 | Stage 24 — Master Resume Update | ⬜ | обновление резюме владельца по итогам проекта |
@@ -521,7 +521,7 @@
 - [ ] **WEB-M1** 5 изображений — страница `/_owner/images/` в локальной сборке.
 - [ ] **WEB-V1** Файлы верификации Яндекс.Вебмастера и Mail.ru: используются ли сервисы; при «да» — `verification_files` в политике и перенос при переключении корня.
 - [ ] **WEB-K1** Показатели в карточках каталога для production (`study_kpis`) — вместе с WEB-T1.
-- [ ] Stage 20 — только после решения владельца.
+- [x] Stage 20 — независимое ревью Codex выполнено 28.11.2026 (10 замечаний: 3 High, 4 Medium, 2 Low, 1 Informational).
 
 ### 2.0u Решения по CS2 (Stage 19a, CS2_MODERNIZATION_PLAN §6)
 - [x] **CS2-D1** R1: версии формулы подтверждены владельцем 28.11.2026 (прямое подтверждение); реализовано в v2.
@@ -535,6 +535,14 @@
 - [x] **CS2-D10** Работа в ветке `feature/qstat-modernization`, без push.
 - [ ] **CS2-D11** Скриншоты README CS2 и `for_site/main_image.jpg`. **CS2-D12** Публикация CS2 в production Q-Stat (WEB-B6).
 - [x] CS2-M1…M4 выполнены (Stage 19b). - [ ] **CS2-M5** Визуальная приёмка CS2 v2 владельцем (`start-report.cmd` в репозитории CS2 или `/reports/cs2-tournament/` локального сайта). - [ ] Слияние ветки CS2 и push — только по решению владельца.
+
+### 2.0v Stage 20a — устранение замечаний ревью (QSTAT_STAGE20_REMEDIATION)
+- [x] S20-01…S20-10 исправлены, статус **FIXED_PENDING_INDEPENDENT_REVIEW** (не закрыты); матрица — `qstat_stage20_remediation_matrix.json`. Репозиторий CS2 не менялся.
+- [x] Новые проверки: перечень ресурсов `site/release_assets.toml` (S20-01), профиль `staging` (S20-07), Apache-стенд `python -m src.site.apache_check` — 550/550 строк карты URL (S20-02, S20-09; не доказательство совместимости с WebHost1).
+- [ ] **R20-1** Повторное независимое ревью Codex по контрольным коммитам Stage 20a — следующий шаг.
+- [ ] **O-1** Firefox: ошибка ECharts при быстром переключении разделов coronavirus (существовала до Stage 20a) — решить после повторного ревью.
+- [ ] Новые файлы в `site/static`, `web/assets`, `web/components` и отчётах попадают в публичную сборку только после явного утверждения (`python -m src.site.assets --approve …`).
+- [ ] Stage 21 — только после повторного ревью и решения владельца.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.
