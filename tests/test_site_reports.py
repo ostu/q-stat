@@ -94,25 +94,43 @@ def test_catalogue_cards(builds):
     assert "study-card__articles" in prod and "обновлено" in prod
 
 
-@pytest.mark.skipif(not HAS_CS2, reason="archived CS2 report not present")
-def test_cs2_local_build_offline_and_unchanged(builds):
+@pytest.mark.skipif(not HAS_CS2, reason="pinned CS2 build not present")
+def test_cs2_pinned_bundle_in_local_build(builds):
     d = C.PROFILES["local"] / "reports" / "cs2-tournament"
+    m = cs2.verify()                                                   # manifest pin + every file hash + shared ECharts
+    lock = cs2.lock()
+    assert m["source_commit"] == lock["source_commit"] and m["bundle_version"] == lock["bundle_version"]
     t = (d / "index.html").read_text(encoding="utf-8")
-    assert "cdn.jsdelivr" not in t and "<script>" not in t and "<!--" not in t
-    assert '<script src="../../assets/vendor/echarts/echarts.min.js"></script>' in t
-    assert (C.PROFILES["local"] / "assets" / "vendor" / "echarts" / "echarts.min.js").exists()
-    assert "script-src 'self'" in t and "Любительские турниры CS2" in t and 'class="qsbar"' in t
-    src = cs2.SOURCE.read_text(encoding="utf-8")
-    inline = re.findall(r"<script>\n?(.*?)</script>", src, flags=re.S)
-    assert (d / "data.js").read_text(encoding="utf-8") == inline[0]   # data and rating calculations untouched
-    assert (d / "app.js").read_text(encoding="utf-8") == inline[1]
-    assert cs2.source_check()["ok"]
+    assert "cdn." not in t and "<script>" not in t and "<!--" not in t and "script-src 'self'" in t
+    assert '<script src="../../assets/vendor/echarts/echarts.min.js"></script>' in t and not (d / "vendor").exists()
+    assert 'id="qs-site"' in t and t.count("<title>") == 1 and t.count('name="description"') == 1
+    assert '<link rel="alternate" hreflang="en" href="https://q-stat.ru/reports/cs2-tournament/?lang=en">' in t
+    src = cs2.bundle_dir()
+    for rel in ("data.js", "app.js", "i18n.js", "build.js"):          # data and code copied byte for byte
+        assert (d / rel).read_bytes() == (src / rel).read_bytes(), rel
+    assert (d / "manifest.json").read_bytes() == (src / "manifest.json").read_bytes()
+
+
+@pytest.mark.skipif(not HAS_CS2, reason="pinned CS2 build not present")
+def test_cs2_pin_rejects_a_changed_file(tmp_path, monkeypatch):
+    import shutil
+    lock = cs2.lock()
+    rel = tmp_path / "release"
+    shutil.copytree(cs2.bundle_dir().parent / lock["local_variant"], rel / lock["local_variant"])
+    p = rel / lock["local_variant"] / "data.js"
+    p.write_bytes(p.read_bytes() + b"\n")
+    lk = dict(lock, release_dir=str(rel))
+    monkeypatch.setattr(cs2, "lock", lambda: lk)
+    with pytest.raises(SystemExit):
+        cs2.verify()
 
 
 def test_cs2_source_pinned_without_data():
     lock = json.loads((C.CONTENT / "cs2_source.json").read_text(encoding="utf-8"))
-    assert len(lock["sha256"]) == 64 and lock["echarts"] in cs2.ECHARTS
-    assert not list(C.ROOT.joinpath("web", "reports").glob("cs2*"))   # CS2 data are not stored in the repository
+    assert set(lock["manifests"]) == {"full", "teams-pseudonymized", "aggregated"}
+    assert all(len(v) == 64 for v in lock["manifests"].values()) and len(lock["source_commit"]) == 40
+    assert lock["local_variant"] == "full"                                  # local only; production stays a card
+    assert not list(C.ROOT.joinpath("web", "reports").glob("cs2*"))   # CS2 data are not stored in this repository
 
 
 def test_production_blocked_reports(builds):

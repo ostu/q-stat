@@ -7,7 +7,7 @@ The sources in web/reports/<id>/ are not changed: the build writes a copy of ind
     related historical articles, read by the shared header (web/components/widgets.js: shell);
   * a static summary inside #app (title, question, data period, sources, articles) — readable without
     JavaScript and replaced by the report when it starts.
-CS2 (the ninth report) is built from the archived static file by src/site/cs2.py.
+CS2 (the ninth report) is the pinned build of the CS2 repository (src/site/cs2.py).
 """
 from __future__ import annotations
 
@@ -103,15 +103,10 @@ def report_index(r, s) -> str:
     return out
 
 
-def cs2_bar(r, s) -> str:
-    arts = " · ".join(f'<a href="{a["ru"]["url"]}">Историческая статья: {E(a["ru"]["title"])} ({a["year"]})</a>' for a in related_articles(r, s))
-    return (f'<nav class="qsbar" aria-label="Навигация по сайту Q-Stat"><a class="qsbar__home" href="/">← Q-Stat</a>'
-            f'<a href="/reports/">Исследования</a>{arts}<span class="qsbar__note">Отчёт на русском языке, светлая тема; рассчитан на экран шириной от 1100 px.</span></nav>')
-
-
 def cs2_files(r, s) -> dict:
+    """The pinned CS2 build (src/site/cs2.py) with the Q-Stat metadata and the #qs-site block."""
     if not cs2.available():
         return {}
-    extra = head_extra(r, s, s["report"], bilingual=False) + '\n<link rel="stylesheet" href="/assets/site/cs2-bar.css">'
-    files = cs2.transform(extra, cs2_bar(r, s))
+    title = E(s["title"]["ru"]) + " — Q-Stat"
+    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title)
     return {f"reports/cs2-tournament/{k}": v for k, v in files.items()}

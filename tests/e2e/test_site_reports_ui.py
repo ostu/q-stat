@@ -135,28 +135,45 @@ def test_catalogue_to_every_report(browser, base):
         ctx.close()
 
 
-@pytest.mark.skipif(not HAS_CS2, reason="archived CS2 report not present")
-def test_cs2_with_local_echarts(browser, base):
-    ctx, page = ctx_page(browser, base)
+@pytest.mark.skipif(not HAS_CS2, reason="pinned CS2 build not present")
+@pytest.mark.parametrize("variant", [("ru", "light", 1440, False), ("en", "dark", 390, True), ("en", "light", 768, False)])
+def test_cs2_v2_in_site(browser, base, variant):
+    lang, scheme, width, mobile = variant
+    ctx, page = ctx_page(browser, base, width=width, scheme=scheme, mobile=mobile)
     try:
-        page.goto(base + "/reports/cs2-tournament")   # the historical address without a slash redirects
-        page.wait_for_timeout(1200)
-        assert page.url.endswith("/reports/cs2-tournament/")
-        assert page.evaluate("echarts.version") == "6.1.0"
+        page.goto(base + f"/reports/cs2-tournament?lang={lang}")   # the historical address without a slash redirects
+        page.wait_for_selector(READY, state="attached", timeout=30000)
+        assert "/reports/cs2-tournament/" in page.url
+        assert page.evaluate("echarts.version") == "6.1.0"                    # the shared local copy
+        assert page.get_attribute("html", "lang") == lang and page.get_attribute("html", "data-theme") == scheme
+        assert page.get_by_test_id("site-home").get_attribute("href") == ("/en/" if lang == "en" else "/")
+        for sec in ("overview", "players", "teams", "teammap", "rating", "methodology"):
+            page.goto(base + f"/reports/cs2-tournament/?lang={lang}#{sec}")
+            page.wait_for_selector(f"main[data-section='{sec}']", timeout=30000)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), sec
         assert page._errors == [] and page._external == []
-        for tab in ("overview", "players", "teams", "teammap"):
-            page.click(f"button[data-tab='{tab}']")
-            page.wait_for_timeout(500)
-            sec = page.locator(f"#page-{tab}")
-            assert sec.locator("canvas").count() + sec.locator("table").count() >= 1, tab
-            assert "недоступен" not in sec.inner_text()
-        page.select_option("#filter-tournament", index=1)
-        page.wait_for_timeout(300)
-        assert page._errors == []
-        assert page.locator(".qsbar a[href='/']").count() == 1
-        page.locator(".qsbar a[href='/reports/']").click()
+    finally:
+        ctx.close()
+
+
+@pytest.mark.skipif(not HAS_CS2, reason="pinned CS2 build not present")
+def test_cs2_settings_shared_with_site(browser, base):
+    ctx, page = ctx_page(browser, base, scheme="light")
+    try:
+        page.goto(base + "/en/")
+        page.click("[data-theme-set='dark']")
+        page.goto(base + "/reports/cs2-tournament/")
+        page.wait_for_selector(READY, state="attached", timeout=30000)
+        assert page.get_attribute("html", "lang") == "en" and page.get_attribute("html", "data-theme") == "dark"
+        page.click("[data-lang='ru']")
+        page.get_by_test_id("site-home").click()
         page.wait_for_load_state()
-        assert page.url == base + "/reports/"
+        assert page.url == base + "/" and page.get_attribute("html", "data-theme") == "dark"
+        assert page.evaluate("localStorage.getItem('qstat-lang')") == "ru"
+        page.goto(base + "/reports/")
+        page.click(".study-card[data-study='cs2-tournament'] .study-card__link")
+        page.wait_for_selector(READY, state="attached", timeout=30000)
+        assert page.locator("main[data-section='overview']").count() == 1 and page._errors == []
     finally:
         ctx.close()
 
@@ -171,9 +188,11 @@ SHOT_SPECS = [
     ("report-mobile-wasteRussia-history", "/reports/wasteRussia/#history", 390, 844, "light", True, False, SHOTS),
     ("report-tablet-coronavirus", "/reports/coronavirus/", 768, 1024, "dark", False, False, SHOTS),
     ("owner-images-local", "/_owner/images/", 1440, 900, "light", False, True, SHOTS_PRIVATE),
-    ("cs2-overview", "/reports/cs2-tournament/", 1440, 900, "light", False, True, SHOTS_PRIVATE),
-    ("cs2-teammap", "/reports/cs2-tournament/", 1440, 900, "light", False, True, SHOTS_PRIVATE),
-    ("cs2-mobile", "/reports/cs2-tournament/", 390, 844, "light", True, False, SHOTS_PRIVATE),
+    ("cs2-v2-overview-desktop", "/reports/cs2-tournament/?lang=ru#overview", 1440, 900, "light", False, True, SHOTS_PRIVATE),
+    ("cs2-v2-teammap-desktop-dark", "/reports/cs2-tournament/?lang=en#teammap", 1440, 900, "dark", False, False, SHOTS_PRIVATE),
+    ("cs2-v2-rating-desktop", "/reports/cs2-tournament/?lang=ru#rating", 1440, 900, "light", False, True, SHOTS_PRIVATE),
+    ("cs2-v2-overview-mobile", "/reports/cs2-tournament/?lang=ru#overview", 390, 844, "light", True, False, SHOTS_PRIVATE),
+    ("cs2-v2-players-mobile-dark", "/reports/cs2-tournament/?lang=en#players", 390, 844, "dark", True, False, SHOTS_PRIVATE),
 ]
 
 
@@ -187,12 +206,9 @@ def test_screenshots(browser, base, spec):
     ctx, page = ctx_page(browser, base, width=w, height=h, scheme=scheme, mobile=mobile)
     try:
         page.goto(base + path)
-        if path.startswith("/reports/") and "cs2" not in path and path != "/reports/":
+        if path.startswith("/reports/") and path != "/reports/":
             page.wait_for_selector(READY, state="attached", timeout=30000)
         page.wait_for_timeout(900)
-        if name == "cs2-teammap":
-            page.click("button[data-tab='teammap']")
-            page.wait_for_timeout(900)
         if name.startswith("article-update-block"):
             page.locator(".update").first.scroll_into_view_if_needed()
         page.screenshot(path=str(folder / f"{name}.png"), full_page=full)

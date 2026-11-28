@@ -7,37 +7,37 @@ github = "https://github.com/ostu/cs2-tournament-analytics"
 articles = [415]
 related_articles = []
 period = "2022–2026"
-updated = "2026-08-09"
+updated = "2026-11-28"
 cover_motif = "ladder"
 
 [title]
-ru = "Любительские турниры CS2: интерактивный дашборд"
-en = "Amateur CS2 tournaments: interactive dashboard"
+ru = "Любительские турниры CS2: рейтинги и статистика"
+en = "Amateur CS2 tournaments: ratings and statistics"
 
 [question]
-ru = "Рейтинги команд и игроков и статистика по картам семи любительских турниров."
-en = "Team and player ratings and map statistics of seven amateur tournaments."
+ru = "Как менялись индивидуальные рейтинги игроков и сила составов в семи любительских турнирах CS2."
+en = "How individual player ratings and roster strength changed over seven amateur CS2 tournaments."
 
 [geography]
 ru = "—"
 en = "—"
 
 [data_period]
-ru = "7 любительских турниров 2022–2026; данные на 05.04.2026"
-en = "7 amateur tournaments 2022–2026; data as of 5 Apr 2026"
+ru = "7 внутрикорпоративных турниров 2022–2026; данные на 05.04.2026"
+en = "7 internal corporate tournaments 2022–2026; data as of 5 Apr 2026"
 
 [sources]
-ru = ["Таблицы организатора турниров (имена и аккаунты игроков заменены сгенерированными псевдонимами)", "Проект владельца ostu/cs2-tournament-analytics"]
-en = ["The tournament organiser's tables (player names and accounts replaced by generated pseudonyms)", "The owner's project ostu/cs2-tournament-analytics"]
+ru = ["Статистика турниров, собранная автором проекта (внутрикорпоративные турниры); игроки — случайные псевдонимы", "Проект автора ostu/cs2-tournament-analytics, версия 2.0.0"]
+en = ["Tournament statistics collected by the project author (internal corporate tournaments); players are random pseudonyms", "The author's project ostu/cs2-tournament-analytics, version 2.0.0"]
 
 [kpis]
-ru = ["7 турниров", "84 игрока (псевдонимы)", "43 команды"]
-en = ["7 tournaments", "84 players (pseudonyms)", "43 teams"]
+ru = ["7 турниров", "84 игрока (псевдонимы)", "4 версии формулы рейтинга"]
+en = ["7 tournaments", "84 players (pseudonyms)", "4 rating formula versions"]
 
 [changes]
-ru = ["Пересборка дашборда Power BI в воспроизводимое веб-приложение (2026)", "Имена и аккаунты игроков заменены сгенерированными псевдонимами", "Подключение к сайту Q-Stat: локальная ECharts вместо CDN"]
-en = ["The Power BI dashboard rebuilt as a reproducible web application (2026)", "Player names and accounts replaced by generated pseudonyms", "Joined to the Q-Stat site: local ECharts instead of a CDN"]
+ru = ["Русский и английский, светлая и тёмная темы, мобильная вёрстка, локальная ECharts", "История версий формулы рейтинга (вес ADR 0 / 1,0 / 0,2), подтверждённая автором 28.11.2026", "Сила команды — сумма рейтингов состава по стадиям; качество данных и ограничения описаны"]
+en = ["Russian and English, light and dark themes, mobile layout, local ECharts", "History of the rating formula versions (ADR weight 0 / 1.0 / 0.2), confirmed by the author on 28 Nov 2026", "Team strength as the roster's rating sum by stage; data quality and limitations documented"]
 
 [update]
-ru = "Интерактивный дашборд семи любительских турниров CS2: рейтинги команд и игроков, статистика по картам. Подключён к сайту с локальной библиотекой ECharts; данные и расчёты не менялись."
-en = "An interactive dashboard of seven amateur CS2 tournaments: team and player ratings, map statistics. Joined to the site with a local ECharts library; data and calculations unchanged."
+ru = "Версия 2.0 отчёта: двуязычный интерфейс, темы, мобильная вёрстка, разделы о рейтинговой системе, истории версий формулы, качестве данных и ограничениях. Исторические рейтинги не пересчитывались."
+en = "Report version 2.0: bilingual interface, themes, mobile layout, sections on the rating system, the formula versions, data quality and limitations. Historical ratings were not recalculated."

@@ -1,9 +1,15 @@
 {
- "source": "data/q-stat.ru/reports/cs2-tournament/index.html (archive of q-stat.ru, read-only)",
- "identical_to": "ostu/cs2-tournament-analytics: dashboard.html (git blob a75f8400589c…, Stage 18 audit)",
- "sha256": "916a9a4488f7e357426e8e6dfb94e68e34e64831e546bc5889a7121cc7d7887d",
- "bytes": 3737370,
- "data_as_of": "2026-04-05",
- "echarts": "6.1.0",
- "note": "data are not stored in this repository; the local build reads the archive"
+ "repository": "ostu/cs2-tournament-analytics",
+ "branch": "feature/qstat-modernization",
+ "release_dir": "../cs2-tournament-analytics/release",
+ "pinned": "2026-11-28",
+ "bundle_version": "2.0.0",
+ "source_commit": "ee917ac56d718cf36267c715de54ac59d502989b",
+ "local_variant": "full",
+ "manifests": {
+  "full": "5bd4d73c23492b6601b1c3474ca3031e13d9ce1769062d382dbf1377a51a0a34",
+  "teams-pseudonymized": "b490fe32db3d315cb1c109a0f0fa4da744624dbbe272de77c8b27dd8305f6ba9",
+  "aggregated": "5118e2549ec931343dab4f0b6ef8014136bfa3b73e5be2c77bc70631810b5f8c"
+ },
+ "note": "Q-Stat does not calculate CS2 ratings: it copies the pinned build of the CS2 repository after checking the manifest hash and every file hash. Update: rebuild in the CS2 repository (python pipeline/export_report.py --variant all), then change bundle_version, source_commit and the manifest hashes here. Production: only per publication_policy.toml (currently card)."
 }

@@ -1,9 +1,0 @@
-/* Q-Stat navigation bar above the CS2 dashboard (the dashboard keeps its own styles). */
-.qsbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 8px 24px; font: 13px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-  background: #ffffff; border-bottom: 1px solid #e1e4ea; }
-.qsbar a { color: #4d5a6b; text-decoration: none; }
-.qsbar a:hover, .qsbar a:focus-visible { color: #1f5fbf; text-decoration: underline; }
-.qsbar a:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
-.qsbar__home { font-weight: 600; color: #1f5fbf !important; }
-.qsbar__note { color: #7a8696; margin-left: auto; }
-@media (min-width: 1100px) { .qsbar__note { display: none; } }

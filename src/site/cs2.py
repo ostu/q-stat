@@ -1,58 +1,84 @@
-"""CS2 Tournament Analytics — the ninth Q-Stat report, built from the archived static report.
+"""CS2 Tournament Analytics — the ninth Q-Stat report, taken from the pinned build of the CS2 repository.
 
-Source (read-only, outside Git): data/q-stat.ru/reports/cs2-tournament/index.html — byte-identical to
-`dashboard.html` of the owner's repository ostu/cs2-tournament-analytics (Stage 18 audit). The source hash is
-pinned in site/content/cs2_source.json. Data and calculations are not changed; the build only:
-  * moves the three inline scripts into files (config+data -> data.js, app -> app.js) so that a strict CSP
-    (script-src 'self') applies;
-  * replaces the jsDelivr ECharts 5.5.1 by a local copy (shared 6.1.0 or vendored 5.5.1, see ECHARTS);
-  * removes the HTML comment about the CDN, adds site metadata, favicon, the Q-Stat bar and a static summary.
+The CS2 repository (ostu/cs2-tournament-analytics) is the single source of truth for the ratings, the data and the
+report interface. Q-Stat never recalculates anything: it copies the build `release/<variant>/` that is pinned in
+site/content/cs2_source.json, after checking
+  * the SHA-256 of manifest.json against the pin;
+  * the SHA-256 of every file against the manifest;
+  * that the bundled ECharts is byte-identical to the shared copy (web/assets/vendor/echarts) — the bundle's copy
+    is then not duplicated and the page loads the shared one.
+The page gets the Q-Stat metadata and the #qs-site block (the report shows the site bar when it finds it).
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import re
+from pathlib import Path
 
 from . import config as C
 
-SOURCE = C.ARCHIVE / "reports" / "cs2-tournament" / "index.html"
 LOCK = C.CONTENT / "cs2_source.json"
-CDN = '<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>'
-ECHARTS = {"6.1.0": "../../assets/vendor/echarts/echarts.min.js", "5.5.1": "../../assets/vendor/echarts-5.5.1/echarts.min.js"}
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-       "connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
+SHARED_ECHARTS = C.WEB / "assets" / "vendor" / "echarts" / "echarts.min.js"
+BUNDLE_ECHARTS = "vendor/echarts/echarts.min.js"
 
 
-def available() -> bool:
-    return SOURCE.exists()
+class BundleError(SystemExit):
+    pass
 
 
-def source_check() -> dict:
-    data = SOURCE.read_bytes()
-    lock = json.loads(LOCK.read_text(encoding="utf-8"))
-    return {"sha256": hashlib.sha256(data).hexdigest(), "expected": lock["sha256"], "ok": hashlib.sha256(data).hexdigest() == lock["sha256"]}
+def lock() -> dict:
+    return json.loads(LOCK.read_text(encoding="utf-8"))
 
 
-def transform(head_extra: str, body_top: str, echarts: str | None = None) -> dict[str, str]:
-    """Return {relative file name: text} for reports/cs2-tournament/."""
-    lock = json.loads(LOCK.read_text(encoding="utf-8"))
-    echarts = echarts or lock["echarts"]
-    html = SOURCE.read_text(encoding="utf-8")
-    if not source_check()["ok"]:
-        raise SystemExit("CS2 source changed — re-audit before building (site/content/cs2_source.json)")
-    scripts = re.findall(r"<script>\n?(.*?)</script>", html, flags=re.S)
-    assert len(scripts) == 2, "unexpected CS2 structure"
-    data_js, app_js = scripts
-    out = html
-    out = out.replace(f"<script>\n{data_js}</script>", '<script src="./data.js"></script>', 1) if f"<script>\n{data_js}</script>" in out else out.replace(f"<script>{data_js}</script>", '<script src="./data.js"></script>', 1)
-    out = out.replace(f"<script>\n{app_js}</script>", '<script src="./app.js"></script>', 1) if f"<script>\n{app_js}</script>" in out else out.replace(f"<script>{app_js}</script>", '<script src="./app.js"></script>', 1)
-    assert CDN in out
-    out = out.replace(CDN, f'<script src="{ECHARTS[echarts]}"></script>')
-    out = re.sub(r"<!--.*?-->\n?", "", out, flags=re.S)
-    assert "<script>" not in out and "cdn.jsdelivr" not in out
-    out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">', 1)
-    out = out.replace("<title>CS2 Tournament Report</title>", "<title>Любительские турниры CS2: интерактивный дашборд — Q-Stat</title>", 1)
-    out = out.replace("</head>", head_extra + "\n</head>", 1)
-    out = out.replace("<body>", "<body>\n" + body_top, 1)
-    return {"index.html": out, "data.js": data_js, "app.js": app_js}
+def bundle_dir(variant: str | None = None) -> Path:
+    lk = lock()
+    return (C.ROOT / lk["release_dir"]).resolve() / (variant or lk["local_variant"])
+
+
+def available(variant: str | None = None) -> bool:
+    return (bundle_dir(variant) / "manifest.json").exists()
+
+
+def _sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def verify(variant: str | None = None) -> dict:
+    """Check the pinned build; returns the manifest. Raises BundleError on any mismatch."""
+    lk = lock()
+    variant = variant or lk["local_variant"]
+    d = bundle_dir(variant)
+    raw = (d / "manifest.json").read_bytes()
+    if _sha(raw) != lk["manifests"][variant]:
+        raise BundleError(f"CS2 {variant}: manifest.json does not match the pin in cs2_source.json")
+    m = json.loads(raw)
+    if m["source_commit"] != lk["source_commit"] or m["bundle_version"] != lk["bundle_version"] or m.get("source_dirty"):
+        raise BundleError(f"CS2 {variant}: manifest version/commit differs from the pin")
+    for rel, sha in m["files"].items():
+        p = d / rel
+        if not p.is_file() or _sha(p.read_bytes()) != sha:
+            raise BundleError(f"CS2 {variant}: file {rel} does not match the manifest")
+    if m["files"].get(BUNDLE_ECHARTS) != _sha(SHARED_ECHARTS.read_bytes()):
+        raise BundleError("CS2: the bundled ECharts differs from the shared copy — update one of them")
+    return m
+
+
+def files(head_extra: str, title: str, variant: str | None = None) -> dict[str, bytes]:
+    """{path inside reports/cs2-tournament/: bytes} for the site build."""
+    m = verify(variant)
+    d = bundle_dir(variant)
+    out = {}
+    for rel in m["files"]:
+        if rel.startswith("vendor/"):
+            continue   # the shared ECharts and its licence files are already in /assets/vendor/echarts/
+        out[rel] = (d / rel).read_bytes()
+    html = out["index.html"].decode("utf-8")
+    html = html.replace('<script src="vendor/echarts/echarts.min.js"></script>', '<script src="../../assets/vendor/echarts/echarts.min.js"></script>', 1)
+    html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.S)
+    html = re.sub(r'<meta name="description"[^>]*>\n?', "", html, count=1)
+    html = html.replace("</head>", head_extra + "\n</head>", 1)
+    assert 'src="vendor/' not in html and "<script>" not in html
+    out["index.html"] = html.encode("utf-8")
+    out["manifest.json"] = (d / "manifest.json").read_bytes()
+    return out

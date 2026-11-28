@@ -56,6 +56,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = unquote(parts.path)
         status, loc = redirects.resolve(path, parts.query, self.rules)
         if status == 301:
+            # like Apache: a path rule without '?' in the target keeps the query string (query rules use QSD)
+            if parts.query and "?" not in loc and path != "/":
+                loc += "?" + parts.query
             return self._redirect(loc)
         if status == 410:
             return self._send_file(root / "404.html", 410, head_only)
