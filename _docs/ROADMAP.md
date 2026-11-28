@@ -1,9 +1,10 @@
 # Q-Stat Revival — Roadmap
 
-Обновлено: 2026-11-28 (Stage 19).
-**Текущий статус: Stage 19 (Interactive Reports Integration) → OWNER-HOLD (визуальная приёмка сайта с отчётами WEB-U1 по матрице QSTAT_REVIEW_PLAN §3; решения по CS2 WEB-C1 / CS2-R1…R4, изображениям WEB-M1, текстам 2026 WEB-T1, файлам верификации; блокеры публикации сохраняются). Stage 20 не начат.**
+Обновлено: 2026-11-28 (Stage 19a).
+**Текущий статус: Stage 19a (CS2 Modernization Audit) → OWNER-HOLD (решения CS2-D1…D12 — §2.0u; изменения репозитория CS2 только после утверждения плана). Stage 19 предварительно принят; визуальная приёмка WEB-U1 и решения §2.0t ожидают владельца. Stage 20 не начат.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
+- **Stage 19a — аудит модернизации CS2** (CS2_MODERNIZATION_AUDIT, CS2_METHODOLOGY_REVIEW, CS2_MODERNIZATION_PLAN): локальная рабочая копия `C:\dev\cs2-tournament-analytics` найдена (= GitHub, `147ae0f`), приватных исходников на компьютере нет. Опубликованные рейтинги CS2 — исторические сохранённые значения, не пересчёт. R1 — вес ADR менялся (6c: 0, 6t: 1,0, 7: 0,2; точное воспроизведение); R2 — ориентация счёта в 2 калибровочных картах (на рейтинг не влияет); R3 — несогласованность итогов калибровки турнира 7 + допуск сверки 1,0; R4 — производная командная метрика. План: CS2 — источник истины, Q-Stat принимает закреплённый артефакт `qstat-bundle`. Репозиторий CS2 не изменялся.
 - **Stage 19 — отчёты интегрированы в сайт** (WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN): 8 основных отчётов и CS2 (девятый) работают в `dist/local` как разделы сайта — строка навигации «← Q-Stat / Исследования / Историческая статья», общие язык (`qstat-lang`) и тема (`qstat-theme`), метаданные, canonical, Open Graph, hreflang, описание без JavaScript; блоки 2026 с периодом данных и отличиями; каталог с показателями и датами; CS2 — на общей ECharts 6.1.0 без CDN, данные и расчёты не менялись, найдены CS2-R1…R4; «Экосеть» в waste/wasteRussia; страница владельца `/_owner/images/`; production — без интерактивных отчётов (политика).
 - **Stage 18 — статический сайт реализован** (WEBSITE_IMPLEMENTATION_REPORT, WEBSITE_CONTENT_MIGRATION_REPORT, WEBSITE_VALIDATION_REPORT; `src/site/`, `site/`): генератор на стандартной библиотеке Python; перенесены 20 из 20 материалов (38 языковых версий, текст совпадает с базой); `dist/local` — полная версия для владельца, `dist/production` — предварительная deny-by-default сборка (не для загрузки); главная, каталоги исследований и статей, рубрики, архивы, поиск, «О проекте», методология, 404, sitemap, RSS; все 550 строк карты URL покрыты, `.htaccess` — проверяемый шаблон; Метрика выключена; аудит архивного отчёта CS2; WR-1/WR-2 подтверждены владельцем. Запуск: `.\start-site.cmd 8848`.
 - **Stage 17 — аудит и проект сайта** (QSTAT_WEBSITE_AUDIT, QSTAT_CONTENT_INVENTORY, QSTAT_CONTENT_MIGRATION_PLAN, QSTAT_WEBSITE_DESIGN, QSTAT_WEBSITE_ARCHITECTURE, QSTAT_SEO_MIGRATION_PLAN, QSTAT_WEBHOST1_DEPLOYMENT_PLAN, QSTAT_PUBLICATION_BLOCKERS; `_diagnostics/website/`): архив `data/q-stat.ru` полный (файлы + SQL-дамп + uploads), WordPress v6.9.12; 18 записей + 2 страницы RU/EN, 39 вложений (308 файлов uploads), комментариев нет (216 спам); реестр контента и карта 550 URL; предложен статический сайт на Python-генераторе с сохранением всех URL. ⚠ На действующем сайте публично открыт `/error_log` (WEB-S1) — действие владельца. Во время аудита BitNinja WAF заблокировал IP этого компьютера после проверки чувствительных путей (QSTAT_WEBSITE_AUDIT §4.5; WEB-O7).
@@ -66,7 +67,8 @@
 | Stage 12 — voting2018 HTML MVP | ✅ **предварительно принят по техническому отчёту** (2026-11-27, `a09a294`); ⏸ визуальная приёмка U1 — за владельцем; V-12, V-13 — открыты; ⏳ независимое ревью отложено до комплексной проверки Q-Stat | `web/reports/voting2018/` (6 разделов), `src/voting2018/` (протоколы, сопоставление, статистика, чувствительность), `src/common/xls.py`, 17 + 21 тест, 11 скриншотов, VOTING2018_IMPLEMENTATION_REPORT, VOTING2018_VALIDATION_REPORT |
 | Stage 17 — Website Migration Audit & Design | ✅ **принят по техническому отчёту** (`f4b2165`; WEB-D1 утверждён заданием Stage 18) | QSTAT_WEBSITE_AUDIT, QSTAT_CONTENT_INVENTORY, QSTAT_CONTENT_MIGRATION_PLAN, QSTAT_WEBSITE_DESIGN, QSTAT_WEBSITE_ARCHITECTURE, QSTAT_SEO_MIGRATION_PLAN, QSTAT_WEBHOST1_DEPLOYMENT_PLAN, QSTAT_PUBLICATION_BLOCKERS; `_diagnostics/website/` (парсер дампа, инвентаризация, аудит живого сайта, реестр `content_registry.json`, медиа, карта `url_map.csv`) |
 | Stage 18 — Static Website Implementation & Content Migration | ✅ **предварительно принят по техническому отчёту** (`df5811a`); визуальная приёмка — вместе с Stage 19 | `src/site/`, `site/` (20 материалов, 9 исследований, реестр медиа, политика), `build-site.cmd`, `start-site.cmd`, `check-site.cmd`, `dist/local`, `dist/production`, 26 + 53 теста, 21 скриншот, WEBSITE_IMPLEMENTATION_REPORT, WEBSITE_CONTENT_MIGRATION_REPORT, WEBSITE_VALIDATION_REPORT |
-| Stage 19 — Interactive Reports Integration | ⏸ **OWNER-HOLD** (WEB-U1 по матрице QSTAT_REVIEW_PLAN; §2.0t) | `src/site/reports.py`, `src/site/cs2.py`, общие компоненты (`core.js` — язык, `widgets.js` — навигация), 9 отчётов в `dist/local`, блоки 2026, каталог, «Экосеть», `/_owner/images/`, 19 + 31 тест, 8 + 4 скриншота, WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN |
+| Stage 19 — Interactive Reports Integration | ✅ **предварительно принят по техническому отчёту** (`f708420`); ⏸ WEB-U1 и решения §2.0t — за владельцем | `src/site/reports.py`, `src/site/cs2.py`, общие компоненты (`core.js` — язык, `widgets.js` — навигация), 9 отчётов в `dist/local`, блоки 2026, каталог, «Экосеть», `/_owner/images/`, 19 + 31 тест, 8 + 4 скриншота, WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN |
+| Stage 19a — CS2 Modernization Audit | ⏸ **OWNER-HOLD** (решения CS2-D1…D12, §2.0u) | CS2_MODERNIZATION_AUDIT, CS2_METHODOLOGY_REVIEW, CS2_MODERNIZATION_PLAN; репозиторий CS2 и данные не изменялись |
 | Stage 20 — Owner Acceptance & Independent Review | ⬜ | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
 | Stage 21 — Licensing, Security & Production Build | ⬜ | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd public` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
@@ -74,6 +76,12 @@
 | Stage 24 — Master Resume Update | ⬜ | обновление резюме владельца по итогам проекта |
 
 Прежде отдельного Stage 17 не было: последующие этапы в §4 («Showcase») согласованы с новым планом — Showcase стал Stage 23.
+
+### −0.6 Итоги Stage 19a (CS2)
+- **Рабочая копия:** `C:\dev\cs2-tournament-analytics` (origin = `ostu/cs2-tournament-analytics`, без локальных изменений); `dashboard.html` = архивная копия q-stat.ru (один git-объект). Приватные таблицы, ноутбуки и таблица псевдонимов на компьютере отсутствуют.
+- **Методология:** рейтинги — сохранённые исторические изменения по картам (конвейер их не пересчитывает). Документированная формула точно воспроизводит турниры 1–5 и 7; **R1** — турнир 6 точно воспроизводится с весом ADR 0 (калибровка) и 1,0 (основной турнир): коэффициент менялся по мере введения ADR. **R2** — счёт двух калибровочных карт 7 разобран с неверной стороны (W/L подтверждены убийствами); рейтинг не затронут. **R3** — у 35 из 36 игроков итог калибровки 7 не равен сумме калибровочных карт (два несогласованных исторических источника; турнир 7 стартует от итога таблицы игроков), 36-й (разница 1) не помечен из-за допуска `EPS = 1.0`. **R4** — средние по разным составам; исторически сила команды — сумма рейтингов.
+- **Данные и права:** турнир, вероятно, внутрикорпоративный; названия команд реальные; псевдонимы случайные, но для участников идентификация реальна; лицензии нет — рекомендовано разделить: код MIT/Apache-2.0, данные без открытой лицензии до согласий.
+- **План:** CS2 — источник истины для расчётов; артефакт `release/qstat-bundle` с `manifest.json` (версия, коммит, хеши); Q-Stat закрепляет версию в `site/content/cs2_source.json`; единый фронтенд standalone/hosted; RU/EN, темы, адаптивность, разделы «Рейтинговая система», «Методология», «Ограничения»; этапы CS2-M0…M5.
 
 ### −0.5 Итоги Stage 19 (отчёты в сайте)
 - **Интеграция:** исходники отчётов не менялись; сборка пишет копию `index.html` с метаданными, JSON-блоком ссылок на сайт и статическим описанием (виден без JS). Общий `shell()` показывает строку «← Q-Stat · Исследования · Историческая статья»; язык и тема общие для сайта и отчётов; с английских страниц отчёты открываются по-английски, обратная ссылка ведёт на `/en/`.
@@ -505,6 +513,19 @@
 - [ ] **WEB-V1** Файлы верификации Яндекс.Вебмастера и Mail.ru: используются ли сервисы; при «да» — `verification_files` в политике и перенос при переключении корня.
 - [ ] **WEB-K1** Показатели в карточках каталога для production (`study_kpis`) — вместе с WEB-T1.
 - [ ] Stage 20 — только после решения владельца.
+
+### 2.0u Решения по CS2 (Stage 19a, CS2_MODERNIZATION_PLAN §6)
+- [ ] **CS2-D1** R1: версии формулы турнира 6 (калибровка без ADR, основной турнир ADR × 1,0) — признать исторической методикой.
+- [ ] **CS2-D2** R2: ориентация счёта по W/L с флагом / обнулить / оставить с флагом.
+- [ ] **CS2-D3** R3: авторитетный итог калибровки 7 и причина расхождения (другой прогон ноутбука?).
+- [ ] **CS2-D4** R4: командная метрика — сумма по фиксированному составу / общее подмножество / только снимки.
+- [ ] **CS2-D5** Названия команд в публичной версии. **CS2-D6** Игроки (псевдонимы или только агрегаты).
+- [ ] **CS2-D7** Разрешение организации-организатора и уведомление участников.
+- [ ] **CS2-D8** Лицензии: код (MIT / Apache-2.0) и данные (без открытой лицензии / CC BY / удалить).
+- [ ] **CS2-D9** Архитектура: CS2 — источник истины, артефакт `qstat-bundle`, закрепление версии в Q-Stat.
+- [ ] **CS2-D10** Разрешить работу в репозитории CS2 (ветка `modernization`, без push до приёмки).
+- [ ] **CS2-D11** Скриншоты README CS2 и `for_site/main_image.jpg`. **CS2-D12** Публикация CS2 в production Q-Stat (WEB-B6).
+- [ ] Модернизация CS2 (этапы CS2-M1…M5) — только после CS2-D9/D10.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.
