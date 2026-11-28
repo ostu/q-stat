@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -129,6 +129,33 @@ class Policy:
         if path in self.defaults.get("media_files", []) or entry.get("rights") in self.defaults.get("media_rights", []):
             return True, ""
         return False, f"rights '{entry.get('rights')}' not confirmed (WEB-B4)"
+
+
+# The single allowed representation of a study (Stage 20c, S20-04). Every page, report header (static summary,
+# JSON-LD, Open Graph), search index, feed and sitemap of a profile is generated from this view, so a field that
+# the policy withholds cannot reach any output — whatever page or report mode the owner chooses. Publishing an
+# interactive report does not publish its study metadata: the gated fields keep their own switches.
+STUDY_PUBLIC_FIELDS = ("id", "order", "kind", "title", "question", "sources", "geography", "period", "theme",
+                       "cover_motif", "report", "articles", "related_articles", "updated", "github")
+STUDY_GATED_FIELDS = {"update": "update_blocks", "changes": "update_blocks", "data_period": "update_blocks",
+                      "kpis": "study_kpis"}   # WEB-B10: 2026 update texts, data period, key indicators
+
+
+def study_view(policy: "Policy", s: dict) -> dict:
+    """Study fields allowed in the policy's profile. Local: everything. Public profiles: the public fields plus a
+    gated field only when its switch is on; any other (new or unknown) field is left out (deny by default)."""
+    if not policy.production:
+        return dict(s)
+    out = {k: s[k] for k in STUDY_PUBLIC_FIELDS if k in s}
+    for k, gate in STUDY_GATED_FIELDS.items():
+        if k in s and getattr(policy, gate)():
+            out[k] = s[k]
+    return out
+
+
+def published_view(site: Site) -> Site:
+    """The site as the profile may publish it: studies reduced to study_view (S20-04)."""
+    return replace(site, studies=[study_view(site.policy, s) for s in site.studies])
 
 
 def _dt(s: str) -> datetime:

@@ -108,6 +108,9 @@ def subst(url: str) -> str:
 
 
 SECRET_EXT = "sql|log|bak|old|orig|ini|toml|py|pyc|md|pbix|pbit|xls|xlsx|csv|env|sh|cmd|bat|zip|7z|tar|gz"
+# Stage 20c (S20B-02): editor / backup leftovers and local databases, and service file names at ANY depth.
+BACKUP_EXT = "swp|swo|tmp|save|backup|sqlite|sqlite3|db|yml|yaml|rar|tgz|dump"
+SERVICE_NAMES = r"error_log|php_?error_?log|\.env[^/]*|\.DS_Store|Thumbs\.db|\.user\.ini|wp-config\.php[^/]*"
 
 
 def htaccess(R: dict, base: str = C.BASE_URL, staging: bool = False) -> str:
@@ -136,14 +139,20 @@ def htaccess(R: dict, base: str = C.BASE_URL, staging: bool = False) -> str:
         '  ForceType "application/rss+xml; charset=utf-8"',
         "</Files>",
         "",
-        "# Never serve source, data or backup files even if uploaded by mistake: 410 Gone, as in the URL map (S20-09).",
-        "# mod_alias answers before any file is read; without mod_alias the files are denied (403).",
+        "# Never serve source, data, log or backup files even if uploaded by mistake: 410 Gone, as in the URL map",
+        "# (S20-09), at any directory depth (Stage 20c, S20B-02). mod_alias answers before any file is read;",
+        "# without mod_alias the same names are denied (403).",
         "<IfModule mod_alias.c>",
-        f'  RedirectMatch gone "(?i)\\.({SECRET_EXT})$"',
-        '  RedirectMatch gone "^/error_log$"',
+        f'  RedirectMatch gone "(?i)\\.({SECRET_EXT}|{BACKUP_EXT})$"',
+        f'  RedirectMatch gone "(?i)(^|/)({SERVICE_NAMES})$"',
+        '  RedirectMatch gone "~$"',
+        '  RedirectMatch gone "(?i)(^|/)\\.(git|svn|hg)(/|$)"',
         "</IfModule>",
         "<IfModule !mod_alias.c>",
-        f'  <FilesMatch "(?i)\\.({SECRET_EXT})$">',
+        f'  <FilesMatch "(?i)(\\.({SECRET_EXT}|{BACKUP_EXT})|~)$">',
+        "    Require all denied",
+        "  </FilesMatch>",
+        f'  <FilesMatch "(?i)^({SERVICE_NAMES})$">',
         "    Require all denied",
         "  </FilesMatch>",
         "</IfModule>",

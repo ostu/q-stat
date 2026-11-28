@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import config as C
 from . import assets, covers, redirects, reports
-from .content import load
+from .content import load, published_view
 from .htmlclean import plain_text
 from .render import Renderer, excerpt
 
@@ -48,14 +48,14 @@ def search_index(r: Renderer, lang: str) -> list:
 
 
 def study_search_text(site, s, lang) -> list:
-    """Searchable text of a study = the fields its pages show in this profile (S20-04): the 2026 update texts
-    only when update blocks are allowed (WEB-B10), the key indicators only when study_kpis is allowed."""
+    """Searchable text of a study = the fields of its allowed view (content.study_view, S20-04): the 2026 update
+    texts and the data period only when update blocks are allowed (WEB-B10), key indicators only with study_kpis."""
     parts = [s["question"][lang], " ".join(s["sources"][lang]), s["geography"][lang], s["period"]]
-    if site.policy.update_blocks():
-        parts += [s["update"][lang], " ".join(s.get("changes", {}).get(lang, [])), s.get("data_period", {}).get(lang, "")]
-    if site.policy.study_kpis():
-        parts.append(" ".join(s.get("kpis", {}).get(lang, [])))
-    return parts
+    if "update" in s:
+        parts.append(s["update"][lang])
+    parts += [" ".join(s.get("changes", {}).get(lang, [])), s.get("data_period", {}).get(lang, ""),
+              " ".join(s.get("kpis", {}).get(lang, []))]
+    return [x for x in parts if x]
 
 
 def rss(r: Renderer, lang: str) -> str:
@@ -116,7 +116,7 @@ def _analytics(site, profile: str) -> dict:
 
 
 def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> dict:
-    site = load(profile)
+    site = published_view(load(profile))   # every output is generated from the allowed view (S20-04)
     site.texts["_analytics"] = _analytics(site, profile)
     r = Renderer(site, base_url)
     out = out or C.PROFILES[profile]

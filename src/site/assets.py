@@ -1,22 +1,31 @@
-"""Approved static resources of the PUBLIC builds (production, staging) — deny by default (Stage 20a, S20-01).
+"""Approved static resources of the PUBLIC builds (production, staging) — deny by default (Stage 20a/20c, S20-01).
 
 site/release_assets.toml lists, with SHA-256, every source file the public build may copy:
-  [static]          site/static/<name>             -> assets/site/<name>
-  [shared]          web/<path> needed by every page -> <path>
-  [interactive]     web/<path> needed only when an interactive report is published (ECharts, licences)
-  [reports.<id>]    web/reports/<id>/... and the shared files that report needs — only for mode = "full"
+  [static]                       site/static/<name>             -> assets/site/<name>
+  [shared]                       web/<path> needed by every page -> <path>
+  [interactive]                  web/<path> needed only when an interactive report is published (ECharts, licences)
+  [reports.<id>.technical]       code and styles of one report (its own files and the shared components it loads)
+  [reports.<id>.materials]       data, texts and maps of one report (own and shared) — a separate approval
 A source file that is not listed is NOT copied (reported in build.json -> excluded_unapproved);
 a listed file whose content changed stops the build. The local build is not affected.
+
+Stage 20c: what a report may contain is declared by hand in site/report_dependencies.toml (explicit file lists,
+no folders, no patterns). Approving a report hashes exactly the declared files of THAT report — never a whole
+folder, never another report's files, never a file just because it was found. The command is a dry run unless
+the owner confirms a part:
 
     python -m src.site.assets --status                 # what is approved / changed / unapproved
     python -m src.site.assets --approve static site.css
     python -m src.site.assets --approve shared assets/css/qstat.css
-    python -m src.site.assets --approve-report coronavirus   # owner decision: lists the report's files
+    python -m src.site.assets --approve-report coronavirus                       # dry run: diagnostics + diff
+    python -m src.site.assets --approve-report coronavirus --confirm technical   # write the technical part
+    python -m src.site.assets --approve-report coronavirus --confirm materials   # write the materials part
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -25,6 +34,12 @@ from . import config as C
 from .tomlw import dumps
 
 FILE = C.SITE / "release_assets.toml"
+DEPS_FILE = C.SITE / "report_dependencies.toml"
+PARTS = ("technical", "materials")
+TECHNICAL_SUFFIXES = {".html", ".js", ".mjs", ".css"}
+# site-wide files approved in [shared] / [interactive]; a report uses them but does not approve them
+SITE_WIDE = {"assets/css/qstat.css", "components/theme-boot.js"}
+SHARED_ROOTS = ("components/", "assets/")
 
 
 class AssetError(SystemExit):
@@ -61,7 +76,7 @@ def source(section: str, rel: str) -> Path:
 def approved_files(section: str, rel_paths, approved: dict | None = None) -> dict[str, bytes]:
     """Read the approved files of a section, verifying each hash. Missing approval or a changed hash -> AssetError."""
     approved = approved if approved is not None else load()
-    table = approved[section] if section != "reports" else approved["reports"]
+    table = approved[section]
     out = {}
     for rel in rel_paths:
         if rel not in table:
@@ -89,24 +104,172 @@ def static_for_public(approved: dict | None = None) -> tuple[dict[str, bytes], l
     return approved_files("static", listed, approved), excluded
 
 
+# ---------------------------------------------------------------------------------------- report declarations
+def declarations() -> dict:
+    return tomllib.loads(DEPS_FILE.read_text(encoding="utf-8")) if DEPS_FILE.exists() else {}
+
+
+def declaration(rid: str) -> tuple[dict, list[str]]:
+    """The declared files of a report and the problems of the declaration (empty = valid).
+
+    Rules: explicit file paths only (no folders, no patterns), each existing under web/; a path in exactly one
+    list; own files only from web/reports/<rid>/, shared files only from components/ or assets/ (never from
+    another report, never a site-wide file); technical = .html/.js/.mjs/.css, everything else is a material;
+    every file present in web/reports/<rid>/ is declared (technical, materials or not_published)."""
+    d = declarations().get(rid)
+    if d is None:
+        return {}, [f"report '{rid}' is not declared in site/report_dependencies.toml"]
+    problems, seen = [], {}
+    own_prefix = f"reports/{rid}/"
+    for part in PARTS + ("not_published",):
+        for rel in d.get(part, []):
+            if rel in seen:
+                problems.append(f"{rel}: listed twice ({seen[rel]}, {part})")
+            seen[rel] = part
+            if any(ch in rel for ch in "*?[") or rel.endswith("/") or ".." in rel.split("/") or rel.startswith("/"):
+                problems.append(f"{rel}: not an explicit file path")
+                continue
+            if not (C.WEB / rel).is_file():
+                problems.append(f"{rel}: declared but missing")
+            if rel.startswith("reports/") and not rel.startswith(own_prefix):
+                problems.append(f"{rel}: belongs to another report")
+            elif not rel.startswith(own_prefix) and not rel.startswith(SHARED_ROOTS):
+                problems.append(f"{rel}: shared files must be in components/ or assets/")
+            if rel in SITE_WIDE or rel.startswith("assets/vendor/"):
+                problems.append(f"{rel}: site-wide file — approved in [shared] / [interactive], not per report")
+            if part == "not_published" and not rel.startswith(own_prefix):
+                problems.append(f"{rel}: not_published is only for files of the report folder")
+            if part in PARTS and (Path(rel).suffix.lower() in TECHNICAL_SUFFIXES) != (part == "technical"):
+                problems.append(f"{rel}: declared as {part}, but its type is "
+                                f"{'technical' if part == 'materials' else 'a material'}")
+    present = sorted(f.relative_to(C.WEB).as_posix() for f in (C.WEB / "reports" / rid).rglob("*") if f.is_file())
+    problems += [f"{rel}: in the report folder but not declared" for rel in present if rel not in seen]
+    return {p: list(d.get(p, [])) for p in PARTS + ("not_published",)}, problems
+
+
+ATTR = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#?]+)["']""")
+IMPORT = re.compile(r"""(?:\bimport\s+(?:[^'";]*?\bfrom\s*)?|\bexport\s+[^'";]*?\bfrom\s*|\bimport\s*\(\s*)['"](\.{1,2}/[^'"]+)['"]""")
+BARE_DATA = re.compile(r"""['"`]([\w-]+\.json)['"`]""")
+FETCHED = re.compile(r"""['"`]((?:\.{1,2}/)[^'"`\s$]+?\.(?:json|geojson|css|svg|png|jpe?g|webp|txt))['"`]""")
+
+
+def references(rid: str) -> tuple[set[str], list[str]]:
+    """Diagnostic only: files the report page references statically (HTML src/href, JS imports, literal fetch
+    paths — the latter relative to the page). Dynamic paths (templates) are not resolved; the declaration stays
+    the source of truth and this list is never used to approve anything."""
+    page = C.WEB / "reports" / rid
+    seen, todo, notes = set(), [page / "index.html"], []
+    web = C.WEB.resolve()
+    while todo:
+        f = todo.pop().resolve()
+        if f in seen:
+            continue
+        seen.add(f)
+        if not f.is_file():
+            notes.append(f"referenced but missing: {f.relative_to(web).as_posix() if f.is_relative_to(web) else f.name}")
+            continue
+        t = f.read_text(encoding="utf-8", errors="replace")
+        if f.suffix == ".html":
+            todo += [f.parent / x for x in ATTR.findall(t) if not re.match(r"[a-z]+:|/", x)]
+        elif f.suffix in (".js", ".mjs"):
+            todo += [f.parent / x for x in IMPORT.findall(t)]
+            todo += [page / x for x in FETCHED.findall(t)]
+            for name in BARE_DATA.findall(t):   # 'meta.json' joined to a './data/' base in code
+                todo += [c for c in (page / "data" / name, page / name) if c.is_file()][:1]
+            if "${" in t and re.search(r"(?:fetch|json)\s*\(\s*`", t):
+                notes.append(f"dynamic path in {f.relative_to(web).as_posix()} — check the declaration by hand")
+    files = {p.relative_to(web).as_posix() for p in seen if p.is_file() and p.is_relative_to(web)}
+    return files, notes
+
+
 def report_files(rid: str, approved: dict | None = None) -> dict[str, bytes]:
-    """All files of an interactive report approved for publication (web-relative path -> bytes)."""
+    """The approved files of one interactive report (web-relative path -> bytes), verified against its declaration:
+    both parts approved, approved set == declared set, every hash unchanged, no undeclared file in its folder."""
     approved = approved if approved is not None else load()
-    table = approved["reports"].get(rid)
+    table = approved["reports"].get(rid) or {}
     if not table:
         raise AssetError(f"public build: interactive report '{rid}' has mode=full but no approved file list "
                          f"(python -m src.site.assets --approve-report {rid})")
-    out = {}
-    for rel, h in table.items():
-        p = C.WEB / rel
-        if not p.is_file() or sha(p) != h:
-            raise AssetError(f"public build: approved file of report '{rid}' missing or changed: {rel}")
-        out[rel] = read_norm(p)
-    for f in (C.WEB / "reports" / rid).rglob("*"):   # a new file in the report folder is never published silently
+    decl, problems = declaration(rid)
+    known = {rel for part in PARTS + ("not_published",) for rel in decl.get(part, [])}
+    for f in sorted((C.WEB / "reports" / rid).rglob("*")):   # a new file in the report folder is never published silently
         rel = f.relative_to(C.WEB).as_posix()
-        if f.is_file() and rel not in table:
-            raise AssetError(f"public build: unapproved file in report '{rid}': {rel}")
+        if f.is_file() and rel not in known:
+            raise AssetError(f"public build: unapproved file in report '{rid}': {rel} (not declared)")
+    if problems:
+        raise AssetError(f"public build: report '{rid}': " + "; ".join(problems[:10]))
+    out = {}
+    for part in PARTS:
+        got = table.get(part)
+        if not isinstance(got, dict):
+            raise AssetError(f"public build: report '{rid}': the {part} part is not approved "
+                             f"(python -m src.site.assets --approve-report {rid} --confirm {part})")
+        declared = set(decl[part])
+        if set(got) != declared:
+            raise AssetError(f"public build: report '{rid}' {part}: approval differs from the declaration "
+                             f"(approved only: {sorted(set(got) - declared)}, declared only: {sorted(declared - set(got))})")
+        for rel, h in got.items():
+            p = C.WEB / rel
+            if not p.is_file() or sha(p) != h:
+                raise AssetError(f"public build: approved file of report '{rid}' missing or changed: {rel}")
+            out[rel] = read_norm(p)
     return out
+
+
+def approved_report_paths(approved: dict) -> dict[str, set[str]]:
+    """{report id: approved web-relative paths} (both parts)."""
+    return {rid: {rel for part in PARTS for rel in (t.get(part) or {})} for rid, t in approved["reports"].items()}
+
+
+def proposal(rid: str, approved: dict | None = None) -> dict:
+    """What --approve-report would change for one report: diagnostics and, per part, the per-file difference."""
+    approved = approved if approved is not None else load()
+    decl, problems = declaration(rid)
+    refs, notes = references(rid) if (C.WEB / "reports" / rid / "index.html").is_file() else (set(), [])
+    declared_all = {rel for part in PARTS for rel in decl.get(part, [])}
+    base = SITE_WIDE | {r for r in refs if r.startswith("assets/vendor/")}
+    diag = {
+        "declaration_problems": problems,
+        "referenced_not_declared": sorted(r for r in refs if r not in declared_all and r not in base
+                                          and r not in decl.get("not_published", [])),
+        "declared_not_referenced": sorted(r for r in declared_all if r not in refs),
+        "notes": notes,
+    }
+    current = approved["reports"].get(rid) or {}
+    diff = {}
+    for part in PARTS:
+        old = current.get(part) or {}
+        new = {rel: sha(C.WEB / rel) for rel in decl.get(part, []) if (C.WEB / rel).is_file()}
+        diff[part] = {
+            "add": sorted(r for r in new if r not in old),
+            "change": sorted(r for r in new if r in old and old[r] != new[r]),
+            "remove": sorted(r for r in old if r not in new),
+            "unchanged": sorted(r for r in new if r in old and old[r] == new[r]),
+            "new_table": new,
+        }
+    return {"report": rid, "diagnostics": diag, "diff": diff}
+
+
+def _print_proposal(pr: dict, confirm: list[str]) -> None:
+    rid, dg = pr["report"], pr["diagnostics"]
+    print(f"report {rid}: proposed change of site/release_assets.toml [reports.{rid}.*]")
+    for part in PARTS:
+        d = pr["diff"][part]
+        print(f"  {part}: +{len(d['add'])} ~{len(d['change'])} -{len(d['remove'])} ={len(d['unchanged'])}"
+              + ("   <- will be written" if part in confirm else ""))
+        for k, sign in (("add", "+"), ("change", "~"), ("remove", "-")):
+            for rel in d[k]:
+                print(f"    {sign} {rel}  {d['new_table'].get(rel, '')[:16]}")
+    for key, title in (("declaration_problems", "declaration problems (approval refused)"),
+                       ("referenced_not_declared", "referenced by the page but not declared (not approved; declare after review)"),
+                       ("declared_not_referenced", "declared but no static reference found (check by hand)"),
+                       ("notes", "notes")):
+        if dg[key]:
+            print(f"  {title}:")
+            for x in dg[key]:
+                print(f"    {x}")
+    if not confirm:
+        print("  dry run — nothing written. Confirm a part: --confirm technical | --confirm materials")
 
 
 def _write(d: dict):
@@ -115,30 +278,55 @@ def _write(d: dict):
     FILE.write_text((head.rstrip() + "\n\n" if head.strip().startswith("#") else "") + body, encoding="utf-8", newline="\n")
 
 
+def approve_report(rid: str, confirm: list[str], approved: dict | None = None) -> dict:
+    """Dry run (confirm=[]) or write the confirmed parts. Refused while the declaration has problems or the page
+    references a file that is not declared. Only [reports.<rid>] changes; other reports are untouched."""
+    d = approved if approved is not None else load()
+    pr = proposal(rid, d)
+    bad = pr["diagnostics"]["declaration_problems"] + [f"{r}: referenced but not declared"
+                                                       for r in pr["diagnostics"]["referenced_not_declared"]]
+    if confirm and bad:
+        raise AssetError(f"approval of report '{rid}' refused: " + "; ".join(bad[:10]))
+    if confirm:
+        entry = dict(d["reports"].get(rid) or {})
+        for part in confirm:
+            entry[part] = pr["diff"][part]["new_table"]
+        d["reports"][rid] = entry
+        _write(d)
+    return pr
+
+
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--approve", nargs=2, metavar=("SECTION", "PATH"))
     ap.add_argument("--approve-report", metavar="REPORT_ID")
+    ap.add_argument("--confirm", action="append", choices=PARTS, default=[],
+                    help="with --approve-report: write this part (repeat for both); without it the command is a dry run")
     a = ap.parse_args(argv)
     d = load()
     if a.approve:
         section, rel = a.approve
         if section not in ("static", "shared", "interactive"):
-            raise SystemExit("section: static | shared | interactive")
+            raise SystemExit("section: static | shared | interactive (reports: --approve-report)")
+        if not source(section, rel).is_file():
+            raise SystemExit(f"no such file: {section}/{rel}")
         d[section][rel] = sha(source(section, rel))
         _write(d)
         print(f"approved {section}/{rel}")
     elif a.approve_report:
         rid = a.approve_report
-        files = {f.relative_to(C.WEB).as_posix(): sha(f) for f in sorted((C.WEB / "reports" / rid).rglob("*")) if f.is_file()}
-        for sub in ("assets", "components"):
-            files.update({f.relative_to(C.WEB).as_posix(): sha(f) for f in sorted((C.WEB / sub).rglob("*")) if f.is_file()})
-        d["reports"][rid] = files
-        _write(d)
-        print(f"approved {len(files)} files for report {rid}")
+        if rid not in C.REPORT_IDS:
+            raise SystemExit(f"unknown report {rid!r} (CS2 is checked by its pin, src/site/cs2.py)")
+        confirm = sorted(set(a.confirm), key=PARTS.index)
+        pr = approve_report(rid, confirm, d)
+        _print_proposal(pr, confirm)
+        if confirm:
+            print(f"approved report {rid}: " + ", ".join(f"{p} ({len(pr['diff'][p]['new_table'])} files)" for p in confirm))
     else:
+        if a.confirm:
+            raise SystemExit("--confirm needs --approve-report")
         for section in ("static", "shared", "interactive"):
             for rel, h in sorted(d[section].items()):
                 p = source(section, rel)
@@ -148,8 +336,11 @@ def main(argv=None) -> int:
             source("static", r).is_file() for r in d["static"]) else ({}, [])
         for rel in excluded:
             print(f"{'static':12} {'UNAPPROVED':8} {rel}")
-        for rid, files in d["reports"].items():
-            print(f"{'report':12} {len(files):<8} {rid}")
+        for rid in C.REPORT_IDS:
+            t = d["reports"].get(rid) or {}
+            _, problems = declaration(rid)
+            parts = ", ".join(f"{p} {len(t[p])}" for p in PARTS if isinstance(t.get(p), dict)) or "not approved"
+            print(f"{'report':12} {rid:12} {parts}" + (f"; declaration: {len(problems)} problem(s)" if problems else ""))
     return 0
 
 

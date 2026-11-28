@@ -50,14 +50,16 @@ def head_extra(r, s, path: str, bilingual: bool = True) -> str:
     desc = s["question"]["ru"]
     ld = {"@context": "https://schema.org", "@type": "Report", "name": s["title"]["ru"], "alternateName": s["title"]["en"],
           "description": desc, "url": url, "inLanguage": ["ru", "en"] if bilingual else ["ru"], "dateModified": s["updated"],
-          "temporalCoverage": s["data_period"]["en"], "isPartOf": {"@type": "WebSite", "name": "Q-Stat", "url": r.abs("/")},
+          "isPartOf": {"@type": "WebSite", "name": "Q-Stat", "url": r.abs("/")},
           "publisher": {"@type": "Organization", "name": "Q-Stat", "logo": {"@type": "ImageObject", "url": r.abs("/assets/site/logo.png")}},
           "image": r.abs(r.og("study-" + s["id"]))}
+    if "data_period" in s:   # only when the study view allows it (S20-04, WEB-B10)
+        ld["temporalCoverage"] = s["data_period"]["en"]
     tags = [
         f'<meta name="description" content="{E(desc)}">',
         f'<link rel="canonical" href="{E(url)}">',
     ]
-    if r.local:
+    if r.noindex_all:   # local and staging (S20-07, Stage 20c): every report page, CS2 included; never production
         tags.append('<meta name="robots" content="noindex, nofollow">')
     if bilingual:
         tags += [f'<link rel="alternate" hreflang="ru" href="{E(url)}">',
@@ -87,7 +89,8 @@ def static_summary(r, s, lang: str = "ru") -> str:
     src = "".join(f"<li>{E(x)}</li>" for x in s["sources"][lang])
     return (f'<div class="qs-static" data-testid="static-summary"><p class="qs-static__nav"><a href="/">← Q-Stat</a> · <a href="/reports/">{E(L["studies"])}</a></p>'
             f'<h1>{E(s["title"][lang])}</h1><p>{E(s["question"][lang])}</p>'
-            f'<p><strong>{E(L["period"])}:</strong> {E(s["data_period"][lang])}. <strong>{E(L["updated"])}:</strong> {E(s["updated"])}.</p>'
+            + (f'<p><strong>{E(L["period"])}:</strong> {E(s["data_period"][lang])}. ' if "data_period" in s else "<p>")
+            + f'<strong>{E(L["updated"])}:</strong> {E(s["updated"])}.</p>'
             f'<p><strong>{E(L["sources"])}:</strong></p><ul>{src}</ul>'
             + (f'<p><strong>{E(L["article"])}:</strong></p><ul>{arts}</ul>' if arts else "")
             + f'<p class="qs-loading">{E(L["loading"])}</p></div>')

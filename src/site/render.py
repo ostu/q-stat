@@ -312,7 +312,7 @@ class Renderer:
                 arts.append(f'<li><a href="{link}">{E(p.title(lang))}</a>{badge} <span class="muted">({p.published.year})</span></li>')
         src = "".join(f"<li>{E(x)}</li>" for x in s["sources"][lang])
         gh = f'<p><a href="{E(s["github"])}" rel="noopener noreferrer">{E(self.t(lang, "files"))}: GitHub</a></p>' if s.get("github") else ""
-        note = s["update"][lang] if s.get("kind") == "historical" else self.t(lang, "card_note_report")
+        note = s["update"][lang] if s.get("kind") == "historical" and "update" in s else self.t(lang, "card_note_report")
         main = f"""<article class="study-page">
 <header class="page-head"><p class="eyebrow">{E(self.t(lang, "studies_title"))}</p><h1>{E(s["title"][lang])}</h1>
 <p class="lead">{E(s["question"][lang])}</p></header>

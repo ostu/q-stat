@@ -155,7 +155,21 @@ export class ChartHost {
     if (label) item.el.setAttribute('aria-label', label);
   }
   renderAll() { for (const it of this.items) if (it.el.isConnected) this.render(it, { update: true }); else this.drop(it); }
-  drop(it) { this.ro.unobserve(it.el); it.chart.dispose(); this.items.delete(it); }
+  // Stage 20c (O-1 / S20B-01): a progressive canvas paint can leave a continuation queued with
+  // requestAnimationFrame; ECharts runs it only while the painter's redraw id is unchanged. dispose() empties the
+  // painter but keeps that id, so the queued frame used to read the released layers ('layerStack' of null).
+  // The id is invalidated before dispose (ECharts' own check then skips the frame) and the disposed painter's
+  // paint entry becomes a no-op, so no queued frame can touch a released chart.
+  drop(it) {
+    this.ro.unobserve(it.el);
+    if (it.el.__qsChart === it.chart) it.el.__qsChart = null;
+    const zr = it.chart.isDisposed() ? null : it.chart.getZr();
+    const painter = zr && zr.painter;
+    if (painter) painter._redrawId = NaN;
+    if (!it.chart.isDisposed()) it.chart.dispose();
+    if (painter && typeof painter._paintList === 'function') painter._paintList = () => {};
+    this.items.delete(it);
+  }
   disposeWithin(root) { for (const it of [...this.items]) if (root.contains(it.el) || !it.el.isConnected) this.drop(it); }
 }
 

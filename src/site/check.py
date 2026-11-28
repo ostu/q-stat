@@ -8,6 +8,7 @@ Errors never print matched secret values — only the type and the file.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import sys
@@ -22,8 +23,12 @@ from ..common.secrets_scan import scan_text
 
 TEXT = {".html", ".css", ".js", ".json", ".xml", ".txt", ".svg", ".htaccess", ""}
 FORBIDDEN_SUFFIX = {".sql", ".php", ".pbix", ".pbit", ".xls", ".xlsx", ".csv", ".log", ".py", ".pyc", ".toml", ".md",
-                    ".env", ".ini", ".bak", ".zip", ".7z", ".gz", ".kml", ".kmz", ".rda", ".pdf", ".map", ".cmd", ".bat"}
-FORBIDDEN_NAMES = {"wp-config.php", "error_log", "token.json", "credentials.json", ".env", "wp-login.php", "xmlrpc.php"}
+                    ".env", ".ini", ".bak", ".zip", ".7z", ".gz", ".kml", ".kmz", ".rda", ".pdf", ".map", ".cmd", ".bat",
+                    # Stage 20c (S20B-02): backups, editor leftovers, local databases
+                    ".old", ".orig", ".swp", ".swo", ".tmp", ".save", ".backup", ".sqlite", ".sqlite3", ".db", ".yml",
+                    ".yaml", ".rar", ".tgz", ".tar", ".dump", ".sh"}
+FORBIDDEN_NAMES = {"wp-config.php", "error_log", "token.json", "credentials.json", ".env", "wp-login.php", "xmlrpc.php",
+                   "php_errorlog", "php_error_log", ".DS_Store", "Thumbs.db", ".user.ini"}
 FORBIDDEN_PARTS = {"data", "_diagnostics", "tests", "test-results", "_docs", "src", "wp-admin", "wp-includes",
                    "plugins", "themes", "private", "credentials", "originals", "__pycache__", ".git"}
 FORBIDDEN_TEXT = {  # strings that must never appear in the production build
@@ -92,7 +97,8 @@ def check(profile: str) -> dict:
     for p in files:
         r = rel[p]
         parts = set(r.split("/")[:-1])
-        if p.suffix.lower() in FORBIDDEN_SUFFIX or p.name in FORBIDDEN_NAMES or parts & FORBIDDEN_PARTS:
+        if (p.suffix.lower() in FORBIDDEN_SUFFIX or p.name in FORBIDDEN_NAMES or parts & FORBIDDEN_PARTS
+                or p.name.endswith("~") or p.name.startswith(".env")):
             if not (r.startswith("reports/") and p.suffix == ".json") and not (r.startswith("assets/vendor/") and p.suffix in (".md",)):
                 errors.append(f"forbidden file: {r}")
         if p.stat().st_size > FILE_BUDGET:
@@ -242,7 +248,7 @@ def check(profile: str) -> dict:
     if prod:
         errors += public_inventory_errors(root, profile)
         errors += unapproved_text_errors(root, profile)
-    elif (root / "reports" / "cs2-tournament" / "manifest.json").exists():
+    if (root / "reports" / "cs2-tournament" / "manifest.json").exists():   # every profile (Stage 20c, S20-06)
         from . import cs2
         errors += [f"CS2 integrated manifest: {x}" for x in cs2.verify_integrated(root / "reports" / "cs2-tournament")]
     for f in ("feed/index.xml", "en/feed/index.xml"):
@@ -290,8 +296,8 @@ def public_inventory_errors(root: Path, profile: str) -> list:
     interactive = [rid for rid in list(C.REPORT_IDS) + ["cs2-tournament"] if pol.report_mode(rid) == "full"]
     if interactive:
         fixed |= set(appr["interactive"])
-    for rid in interactive:
-        fixed |= set(appr["reports"].get(rid, {}))
+    for rid in interactive:   # both approved parts of the report (Stage 20c: technical + materials)
+        fixed |= assets.approved_report_paths(appr).get(rid, set())
     cs2_dir = root / "reports" / "cs2-tournament"
     cs2_files = set()
     if pol.report_mode("cs2-tournament") == "full" and (cs2_dir / "manifest.json").exists():
@@ -319,7 +325,7 @@ def public_inventory_errors(root: Path, profile: str) -> list:
 
 def unapproved_text_errors(root: Path, profile: str) -> list:
     """Texts that the policy keeps out of this profile must not appear in ANY output file (S20-04): the 2026 update
-    blocks and changes (WEB-B10) and the key indicators of the study cards."""
+    blocks, changes and data period (WEB-B10) and the key indicators of the study cards."""
     import tomllib
     from .content import Policy
     pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
@@ -329,6 +335,7 @@ def unapproved_text_errors(root: Path, profile: str) -> list:
         for lang in C.LANGS:
             if not pol.update_blocks():
                 banned += [st["update"][lang]] + list(st.get("changes", {}).get(lang, []))
+                banned.append(st.get("data_period", {}).get(lang, ""))   # S20-04 (Stage 20c): also the data period
             if not pol.study_kpis():
                 shown = " ".join([st["title"][lang], st["question"][lang], " ".join(st["sources"][lang]), st["geography"][lang], st["period"]])
                 banned += [k for k in st.get("kpis", {}).get(lang, []) if k not in shown and any(ch.isdigit() for ch in k)]
@@ -337,8 +344,8 @@ def unapproved_text_errors(root: Path, profile: str) -> list:
     for f in root.rglob("*"):
         if f.is_file() and f.suffix in (".html", ".json", ".xml", ".js", ".txt"):
             t = f.read_text(encoding="utf-8", errors="replace")
-            for b in banned:
-                if b in t or json.dumps(b, ensure_ascii=False)[1:-1] in t:
+            for b in banned:   # plain, JSON-escaped (both forms) and HTML-escaped (Stage 20c)
+                if any(v in t for v in (b, json.dumps(b, ensure_ascii=False)[1:-1], json.dumps(b)[1:-1], html.escape(b))):
                     errors.append(f"text withheld by the policy found in {f.relative_to(root).as_posix()}: {b[:40]}…")
     return errors
 

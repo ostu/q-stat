@@ -93,7 +93,8 @@ def test_s20_01_shared_and_report_files_need_approval(iso):
     iso.policy(lambda d: d["reports"]["coronavirus"].update(mode="full"))
     with pytest.raises(SystemExit, match="no approved file list"):
         site_build.build("production")
-    assets.main(["--approve-report", "coronavirus"])               # explicit approval (owner decision in real life)
+    # explicit approval (owner decision in real life); Stage 20c: a dry run unless both parts are confirmed
+    assets.main(["--approve-report", "coronavirus", "--confirm", "technical", "--confirm", "materials"])
     (web / "reports" / "coronavirus" / "stage20a-new.json").write_text("{}", encoding="utf-8")
     with pytest.raises(SystemExit, match="unapproved file in report"):
         site_build.build("production")

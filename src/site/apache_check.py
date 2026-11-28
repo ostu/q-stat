@@ -3,18 +3,22 @@
     python -m src.site.apache_check                    # build profile 'production' must exist in dist/
     python -m src.site.apache_check --profile staging
     python -m src.site.apache_check --keep             # leave the container running (http://127.0.0.1:8890/)
+    python -m src.site.apache_check --profile staging --auth   # Basic Auth switched on in the copy (Stage 20c, S20-07)
 
 Runs the official image httpd:2.4 (pinned by digest below) in Docker, with dist/<profile> mounted read-only as the
 document root and the generated .htaccess active, plus a canary .sql file mounted read-only to prove that such a
 file is never served. httpd is started with -D QSTAT_HOST_RULES so that the two host rows of the URL map
 (http -> https via X-Forwarded-Proto, www -> bare host) can be tested; on the hosting that define is absent.
 Every row of the Stage 17 URL map is requested, redirects are followed (max 6 hops) and the result is compared with
-the contract. A local Apache is NOT proof of compatibility with WebHost1.
+the contract. Synthetic service / log / backup files are placed at several depths of the copy and must be refused
+(Stage 20c, S20B-02). A local Apache is NOT proof of compatibility with WebHost1.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import secrets
 import shutil
 import subprocess
 import sys
@@ -36,9 +40,10 @@ def docker(*args, check=True, capture=True):
     return subprocess.run(["docker", *args], check=check, capture_output=capture, text=True)
 
 
-def start(root: Path, port: int) -> None:
+def start(root: Path, port: int, auth_dir: Path | None = None) -> None:
     docker("rm", "-f", NAME, check=False)
-    docker("run", "-d", "--name", NAME, "-p", f"127.0.0.1:{port}:80",
+    extra = ["-v", f"{auth_dir}:/srv/auth:ro"] if auth_dir else []
+    docker("run", "-d", "--name", NAME, "-p", f"127.0.0.1:{port}:80", *extra,
            "-v", f"{root}:/srv/site:ro", "-v", f"{CONF}:/usr/local/apache2/conf/extra/qstat.conf:ro", IMAGE, "sh", "-c",
            "echo 'Include conf/extra/qstat.conf' >> conf/httpd.conf && "
            "httpd -t -D QSTAT_HOST_RULES && exec httpd-foreground -D QSTAT_HOST_RULES")
@@ -132,6 +137,61 @@ def check_rows(port: int) -> dict:
             "failures": [x for x in results if not x["ok"]], "results": results}
 
 
+# Stage 20c (S20B-02): harmless synthetic service / log / backup files at several depths of the document-root COPY
+# (never of a build). Each must be refused (410 or 403) without its body.
+CANARY_BODY = b"STAGE20C-SERVICE-CANARY"
+SERVICE_CANARIES = ["error_log", "assets/error_log", "reports/coronavirus/data/error_log", "assets/site/x/y/error_log",
+                    "php_errorlog", "assets/php_error_log", "reports/debug.log", ".env", "assets/.env.local",
+                    "assets/site/site.css.bak", "assets/site/site.css~", "index.html.orig", "reports/index.html.old",
+                    "assets/.index.html.swp", "backup.tar", "assets/site/dump.sqlite", "assets/x.yml", "wp-config.php.save",
+                    "assets/.DS_Store", ".git/config"]
+
+
+def service_checks(port: int) -> dict:
+    out = {}
+    for rel in SERVICE_CANARIES:
+        r = get(port, "/" + quote(rel))
+        out[rel] = {"status": r["status"], "body_leak": CANARY_BODY in r["body"],
+                    "ok": r["status"] in (401, 403, 410) and CANARY_BODY not in r["body"]}
+    return out
+
+
+def sample_resources(root: Path) -> list[str]:
+    """One or more direct URLs of every kind of file in the build (pages, reports, JSON, JS, CSS, images, feeds)."""
+    picks = ["/", "/reports/", "/robots.txt", "/sitemap.xml", "/feed/", "/assets/site/search-index.ru.json"]
+    seen = set()
+    for f in sorted(root.rglob("*")):
+        if not f.is_file() or f.name == ".htaccess":
+            continue
+        rel = f.relative_to(root).as_posix()
+        kind = ("report-" if rel.startswith("reports/") else "") + (f.suffix or f.name)
+        if kind not in seen:
+            seen.add(kind)
+            picks.append("/" + quote(rel))
+    return picks
+
+
+def header_checks(port: int, root: Path) -> dict:
+    """X-Robots-Tag on direct requests to every kind of resource (staging: must be noindex everywhere)."""
+    return {u: get(port, u)["x_robots"] for u in sample_resources(root)}
+
+
+def auth_checks(port: int, root: Path, user: str, one_time_secret: str) -> dict:
+    """Basic Auth switched on: every kind of resource is 401 without credentials (no body leak) and 200 with them."""
+    token = base64.b64encode(f"{user}:{one_time_secret}".encode()).decode()
+    out = {}
+    for u in sample_resources(root):
+        anon = get(port, u)
+        auth = get(port, u, {"Host": HOST, "Authorization": "Basic " + token})
+        rel = unquote(u).lstrip("/")
+        body = (root / rel).read_bytes() if rel and (root / rel).is_file() else b""
+        out[u] = {"anonymous": anon["status"], "anonymous_body_leak": bool(body) and body[:200] in anon["body"],
+                  "authenticated": auth["status"], "x_robots": auth["x_robots"]}
+        out[u]["ok"] = (anon["status"] == 401 and not out[u]["anonymous_body_leak"] and auth["status"] in (200, 301)
+                        and auth["x_robots"] == "noindex, nofollow")
+    return out
+
+
 def extra_checks(port: int) -> dict:
     cyr = "/разработка-интерактивного-дашборда/"
     enc = quote(cyr, safe="/")
@@ -159,6 +219,8 @@ def main(argv=None) -> int:
     ap.add_argument("--port", type=int, default=8890)
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--out", default=None, help="write the full JSON result here")
+    ap.add_argument("--auth", action="store_true", help="staging: switch the documented Basic Auth on in the copy "
+                    "(random one-time test credentials) and check anonymous / authenticated access instead of the URL map")
     a = ap.parse_args(argv)
     global HOST
     root = C.PROFILES[a.profile]
@@ -174,10 +236,37 @@ def main(argv=None) -> int:
         work = Path(tmp) / "site"
         shutil.copytree(root, work)
         (work / "u946446_q-stat.sql").write_text("STAGE20A-CANARY - must never be served\n", encoding="utf-8")
-        start(work.resolve(), a.port)
+        for rel in SERVICE_CANARIES:
+            (work / rel).parent.mkdir(parents=True, exist_ok=True)
+            (work / rel).write_bytes(CANARY_BODY + b"\n")
+        auth_dir = None
+        if a.auth:
+            if a.profile != "staging":
+                raise SystemExit("--auth is for the staging profile")
+            user = "stand"
+            one_time_secret = secrets.token_urlsafe(18)   # one-time per run, kept in memory only (htpasswd stores a bcrypt hash)
+            auth_dir = Path(tmp) / "auth"
+            auth_dir.mkdir()
+            line = docker("run", "--rm", IMAGE, "htpasswd", "-nbB", user, one_time_secret).stdout.strip()
+            (auth_dir / ".htpasswd").write_text(line + "\n", encoding="utf-8")
+            ht = (work / ".htaccess").read_text(encoding="utf-8")
+            ht = ht.replace("#   AuthType Basic", "AuthType Basic").replace('#   AuthName "Q-Stat staging"', 'AuthName "Q-Stat staging"')
+            ht = ht.replace("#   AuthUserFile /home/<account>/.htpasswd-qstat-staging", "AuthUserFile /srv/auth/.htpasswd")
+            ht = ht.replace("#   Require valid-user", "Require valid-user")
+            assert "\nAuthType Basic" in ht and "\nRequire valid-user" in ht, "staging .htaccess has no Basic Auth template"
+            (work / ".htaccess").write_text(ht, encoding="utf-8")
+        start(work.resolve(), a.port, auth_dir)
         try:
-            res = check_rows(a.port)
-            res["extra"] = extra_checks(a.port)
+            if a.auth:
+                res = {"rows": 0, "ok": 0, "matrix": {}, "failures": [], "results": [],
+                       "auth": auth_checks(a.port, root, user, one_time_secret)}
+                res["service_files"] = service_checks(a.port)
+                res["extra"] = {}
+            else:
+                res = check_rows(a.port)
+                res["extra"] = extra_checks(a.port)
+                res["service_files"] = service_checks(a.port)
+                res["x_robots_by_resource"] = header_checks(a.port, root)
             res["image"] = IMAGE
             res["profile"] = a.profile
             res["host"] = HOST
@@ -197,7 +286,20 @@ def main(argv=None) -> int:
     for f in res["failures"][:20]:
         print("  FAIL", f["old_url"][:90], f["expected"], f["first"], f["end"], (f["location"] or "")[:90])
     print("  extra:", json.dumps(res["extra"], ensure_ascii=False))
-    return 0 if not res["failures"] else 1
+    if a.auth:
+        nok = {k: v for k, v in res["auth"].items() if not v["ok"]}
+        print(f"  Basic Auth: {len(res['auth']) - len(nok)} / {len(res['auth'])} resources 401 anonymous, 200 + noindex "
+              f"with credentials" + (f" — FAILED: {nok}" if nok else ""))
+        res["failures"] = list(nok)
+    elif a.profile == "staging":
+        nok = {k: v for k, v in res["x_robots_by_resource"].items() if v != "noindex, nofollow"}
+        print(f"  X-Robots-Tag noindex on direct requests: {len(res['x_robots_by_resource']) - len(nok)} / "
+              f"{len(res['x_robots_by_resource'])}" + (f" — MISSING: {nok}" if nok else ""))
+        res["failures"] += [{"old_url": k, "expected": "X-Robots-Tag", "first": None, "end": None, "location": v} for k, v in nok.items()]
+    bad = {k: v for k, v in res["service_files"].items() if not v["ok"]}
+    print(f"  service/log/backup canaries refused: {len(res['service_files']) - len(bad)} / {len(res['service_files'])}"
+          + (f" — SERVED: {bad}" if bad else ""))
+    return 0 if not res["failures"] and not bad else 1
 
 
 if __name__ == "__main__":

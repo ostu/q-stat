@@ -110,18 +110,52 @@ def files(head_extra: str, title: str, variant: str | None = None, public: bool 
     return out
 
 
-def verify_integrated(directory: Path) -> list[str]:
-    """Check an integrated CS2 folder against its own manifest.json (empty list = consistent)."""
+def verify_integrated(directory: Path, site_root: Path | None = None) -> list[str]:
+    """Check an installed, integrated CS2 folder (empty list = consistent). Stage 20c (S20-06) — every actual
+    dependency of the page, not only the files inside the folder:
+      * every file listed in manifest.json, and no unlisted file in the folder;
+      * every shared file the page loads instead of the bundle's own copy (shared_files -> replaced_by, resolved
+        against the site root = two levels above reports/cs2-tournament), by SHA-256;
+      * the kept upstream manifest against the provenance hash AND against the trusted pin of its variant in
+        site/content/cs2_source.json; the upstream hash of every shared file and of every file Q-Stat copies
+        unchanged must equal the hash in that pinned upstream manifest."""
+    site_root = site_root if site_root is not None else directory.parent.parent
     m = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     problems = []
     for rel, h in m["files"].items():
         p = directory / rel
-        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
+        if not p.is_file() or _sha(p.read_bytes()) != h:
             problems.append(f"file {rel}")
     extra = sorted(p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file())
     extra = [x for x in extra if x not in m["files"] and x != "manifest.json"]
     problems += [f"unlisted {x}" for x in extra]
+    shared = m.get("shared_files", {})
+    for rel, info in sorted(shared.items()):
+        target = site_root / info["replaced_by"].lstrip("/")
+        if not target.is_file() or _sha(target.read_bytes()) != info["sha256"]:
+            problems.append(f"shared {info['replaced_by']}")
     up = directory / m["provenance"]["upstream_manifest"]
-    if not up.is_file() or hashlib.sha256(up.read_bytes()).hexdigest() != m["provenance"]["upstream_manifest_sha256"]:
+    if not up.is_file() or _sha(up.read_bytes()) != m["provenance"]["upstream_manifest_sha256"]:
         problems.append("upstream manifest")
+        return problems
+    raw = up.read_bytes()
+    pin = lock()["manifests"].get(m.get("variant"))
+    if pin is None or _sha(raw) != pin:
+        problems.append(f"upstream manifest does not match the trusted pin of variant {m.get('variant')!r}")
+        return problems
+    upstream = json.loads(raw)
+    if upstream.get("variant") != m.get("variant"):
+        problems.append("variant differs from the pinned upstream manifest")
+    for rel, info in sorted(shared.items()):
+        if upstream["files"].get(rel) != info["sha256"]:
+            problems.append(f"shared {rel}: hash differs from the pinned upstream manifest")
+    if set(shared) != {r for r in upstream["files"] if r.startswith("vendor/")}:
+        problems.append("shared_files do not cover the upstream vendor files")
+    transformed = {"index.html", "manifest.json", "upstream-manifest.json"}
+    for rel, h in sorted(m["files"].items()):
+        if rel not in transformed and upstream["files"].get(rel) != h:
+            problems.append(f"file {rel}: hash differs from the pinned upstream manifest")
+    for rel in sorted(upstream["files"]):
+        if not rel.startswith("vendor/") and rel not in m["files"]:
+            problems.append(f"upstream file {rel} missing from the integrated manifest")
     return problems
