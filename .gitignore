@@ -5,6 +5,8 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/README.ru.md
+!/.github/
 !/requirements-dev.txt
 !/start-report.cmd
 !/build-site.cmd
