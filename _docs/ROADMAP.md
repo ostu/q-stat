@@ -1,7 +1,7 @@
 # Q-Stat Revival — Roadmap
 
-Обновлено: 2026-11-29 (Stage 21d).
-**Текущий статус: Stage 21d (исправления по ревью Stage 21c) → FIXES-COMPLETE / OWNER-HOLD: S21C-01…S21C-04 исправлены (FIXED_PENDING_INDEPENDENT_REVIEW); следующий шаг — короткая перепроверка Codex, затем визуальная приёмка и тестовое размещение. Перед загрузкой: `.\build-site.cmd`, `.\check-site.cmd`, `.\check-release.cmd` (QSTAT_STAGE21D_REPORT §6). push, merge, FTP не выполнялись; действующий сайт не менялся.**
+Обновлено: 2026-11-29 (завершение Stage 21).
+**Текущий статус: Stage 21 завершён (решение владельца, 29.11.2026): Stage 21e — CONDITIONAL PASS принят для закрытого тестового размещения проверенного артефакта, коммит `21a9465`. Дальнейшие итерации технического аудита генератора прекращены; оставшиеся замечания — в техническом backlog (§2.0zb). Следующий шаг — Stage 22: тестовое размещение владельцем по QSTAT_OWNER_DEPLOYMENT_GUIDE (резервная копия выпуска — `C:\dev\_backups\q-stat\2026-11-29_stage21e_21a9465`). push, merge, FTP не выполнялись; действующий сайт не менялся.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
 - **Stage 21b — одна публичная сборка** (QSTAT_STAGE21B_REPORT):
@@ -91,9 +91,10 @@
 | Stage 21a — Publication Policy Review & Simplified Build Plan | ⏸ **OWNER-HOLD** (Q0 — архитектура; Q1–Q14) | QSTAT_PUBLICATION_DECISIONS, QSTAT_SOURCE_LICENSES, QSTAT_SIMPLIFIED_BUILD_PLAN, QSTAT_PUBLICATION_BLOCKERS (пересмотр); S20-06 — активное подключение ECharts |
 | Stage 21b — Single Public Build | ✅ **выполнен** (READY FOR OWNER VISUAL ACCEPTANCE / OWNER-HOLD) | QSTAT_STAGE21B_REPORT; `dist\site`, `site/publish.toml`; тесты AC-1…AC-14 |
 | Stage 21c — Independent Review of the Single Build | ✅ Codex: CONDITIONAL PASS (S21C-01 High, S21C-02/03 Medium, S21C-04 Low) | `C:\dev\_reviews\q-stat\stage21c` |
-| Stage 21d — Final Release Fixes | ✅ **FIXES-COMPLETE / OWNER-HOLD** (перепроверка Codex) | QSTAT_STAGE21D_REPORT; `src/site/boundary.py`, `release_check.py`, `check-release.cmd` |
-| Stage 21 — Licensing, Security & Production Build | ⬜ (объём — в 21a/21b) | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
-| Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
+| Stage 21d — Final Release Fixes | ✅ выполнен | QSTAT_STAGE21D_REPORT; `src/site/boundary.py`, `release_check.py`, `check-release.cmd` |
+| Stage 21e — Final Targeted Review (Codex) | ✅ CONDITIONAL PASS — **принят владельцем** для закрытого тестового размещения | `C:\dev\_reviews\q-stat\stage21e`; манифест SHA-256 выпуска |
+| Stage 21 — Licensing, Security & Production Build | ✅ **завершён** (2026-11-29, коммит `21a9465`; остаток — backlog §2.0zb) | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
+| Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ **следующий** — действия владельца по QSTAT_OWNER_DEPLOYMENT_GUIDE | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
 | Stage 23 — GitHub Portfolio & Showcase | ⬜ (бывший этап «Showcase») | README `ostu/q-stat`, showcase, карточка в профиле `ostu/ostu`; push и публичный репозиторий — только по решению владельца (I2) |
 | Stage 24 — Master Resume Update | ⬜ | обновление резюме владельца по итогам проекта |
 
@@ -605,7 +606,24 @@
 - [x] **S21C-02** (Medium, S20-06): инертные контейнеры (`noscript` и др.), SRI и CSP в разборе страницы CS2; браузерная проверка артефакта.
 - [x] **S21C-03** (Medium): прежняя сборка сохраняется и восстанавливается при сбое замены каталога.
 - [x] **S21C-04** (Low): `check-release.cmd` — Chromium-проверка точного каталога загрузки.
-- [ ] **R21-1** Короткая независимая перепроверка Codex — следующий шаг.
+- [x] **R21-1** Перепроверка Codex (Stage 21e): S21C-02 CLOSED; S21C-01, S21C-03, S21C-04 PARTIALLY_FIXED — остатки перенесены в backlog §2.0zb по решению владельца.
+
+### 2.0zb Завершение Stage 21 (решение владельца, 2026-11-29)
+- [x] Stage 21e CONDITIONAL PASS принят для **закрытого тестового размещения** проверенного артефакта; контрольный коммит `21a94651e07556ee77e63736d0d0f688a1c2b6a4`. Новых этапов технического аудита не создаётся.
+- [x] `dist\site` и `dist\staging` сверены с манифестом SHA-256 ревью Stage 21e без пересборки: 360/360 файлов в каждом, карты `1890b4bd…de6d45` (site) и `41ca98c8…8d702e` (staging) совпали.
+- [x] Резервная копия проверенного выпуска вне `dist`: `C:\dev\_backups\q-stat\2026-11-29_stage21e_21a9465` (папки `site`, `staging`, zip-архивы, SHA256SUMS, `verify_upload.py`, README); копии и архивы сверены побайтно.
+- [x] Инструкция владельца: QSTAT_OWNER_DEPLOYMENT_GUIDE (локальный просмотр, тестовый поддомен, закрытый доступ, загрузка, сверка, замена WordPress, откат, действия в панели).
+
+**Технический backlog (не исправляется на этом этапе; не блокирует тестовое размещение проверенного артефакта):**
+
+| ID | Замечание (Stage 21e) | Влияние | Временная мера |
+|---|---|---|---|
+| BL-1 | Сырой Street View `.jsonl`, случайно положенный прямо в `web/reports/panoramas/`, попадёт в **новую** сборку: расширение `.jsonl` не сканируется | только при будущей пересборке | не класть сырые выгрузки в `web/`; загружать проверенный артефакт из резервной копии |
+| BL-2 | Двойной сбой переименования: при повторной сборке после сохранённого `_prev-site` резерв удаляется | только при сбое и повторной сборке | держать резерв вне `dist` (сделано); при сообщении о `_prev-site` сначала сохранить его |
+| BL-3 | `check-release.cmd` возвращает код 0 и при `RELEASE CHECK FAILED` (прямой запуск `python -m src.site.release_check` возвращает 1) | автоматизация по коду возврата | требовать текст `RELEASE CHECK PASSED` и `"ok": true` в `release-check.json` |
+| BL-4 | Изменение файлов дерева после начальной сверки манифеста, во время браузерного этапа, не обнаруживается | параллельная запись в каталог | не писать в каталог во время проверки; сверять загружаемую копию по SHA256SUMS (`verify_upload.py`) |
+| BL-5 | Реальная символьная ссылка не проверена тестом (WinError 1314; проверены синтетический `lstat` и junction) | непроверенный сценарий | не создавать ссылок в `site/` и `web/` |
+
 - [ ] Визуальная приёмка владельцем; тестовое размещение на WebHost1 (WEB-O) — после перепроверки.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
