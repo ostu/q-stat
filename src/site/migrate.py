@@ -4,12 +4,15 @@
     python -m src.site.migrate --check    # verify that a re-run gives byte-identical files (no writes)
 
 Reads the SQL dump in data/q-stat.ru as data (no MySQL, no PHP, nothing written to the archive).
-Two layers are produced:
-  * site/content/posts/<id>-<slug>/body.<lang>.html — committed text. Names of hackathon team members,
-    links to published Google Sheets (A9), personal map/social links (WEB-B3/B8) are withheld;
-    Power BI iframes are replaced by a neutral marker (no report key is stored).
-  * data/derived/site/originals/<id>/body.<lang>.html — the same cleaning without withholding, outside
-    Git, used only by the local build for the owner.
+This is the single preparation step of the public text (Stage 21b, QSTAT_PUBLICATION_DECISIONS §3):
+site/content/posts/<id>-<slug>/body.<lang>.html is exactly what the site publishes.
+  * owner's social profiles, map links and the Google Maps contributor profile are kept (owner, 29.11.2026);
+  * links to Google Sheets (hs-duels: other players' nicknames, A9 / Q7) are withheld;
+  * team-member names are published only for the team whose rights the owner confirmed (TEAM_NAMES_PUBLIC);
+    other team lists keep role labels (Q6);
+  * Power BI iframes are replaced by a neutral marker (no report key is stored); the note links the
+    historical GitHub repository instead.
+There is no second, fuller text layer any more: what is not published is not produced.
 """
 from __future__ import annotations
 
@@ -29,12 +32,11 @@ from .tomlw import dumps
 
 ASCII_DIR = {387: "dax-2025", 415: "cs2-dashboard"}
 TEAM_HEADING = re.compile(r"(<h[2-6][^>]*>\s*(?:Наша команда|Our team)\s*</h[2-6]>\s*)<(ul|ol)>(.*?)</\2>", re.S | re.I)
-WITHHOLD = (  # host/path test -> blocker label
+WITHHOLD = (  # host/path test -> label (Stage 21b: social profiles and maps are published again)
     (lambda h, p: h == "docs.google.com", "A9"),
-    (lambda h, p: "google." in h and p.startswith("/maps"), "WEB-B8"),
-    (lambda h, p: h.endswith(("facebook.com", "vk.com", "instagram.com", "t.me")), "WEB-B3"),
     (lambda h, p: "powerbi.com" in h, "WEB-B2"),
 )
+TEAM_NAMES_PUBLIC = {85, 123}   # team «Путёвка» (waste 2019, wasteRussia): rights and names confirmed by the owner
 # technical fixes of broken links (text untouched); recorded as editorial notes
 LINK_FIXES = {
     (177, "en"): ("http://On the FORMAT", "https://docs.microsoft.com/en-us/dax/format-function-dax",
@@ -176,7 +178,7 @@ def migrate(write: bool = True) -> dict:
                 if n_txt and withhold:
                     notes.append({"date": TODAY, "lang": lang, "note": "a Power BI embed code that was displayed as plain text was replaced by the embed note (the report key is not kept)"})
                 if withhold:
-                    body, n = _withhold_team(body, lang)
+                    body, n = _withhold_team(body, lang) if pid not in TEAM_NAMES_PUBLIC else (body, 0)
                     team_withheld += n
                     withheld_all.update(res.withheld)
                     for n_ in sorted(set(rw.notes)):
@@ -189,8 +191,6 @@ def migrate(write: bool = True) -> dict:
                                       "note": "unwrapped unsupported tags: " + ", ".join(sorted(res.unknown_tags))})
                 variants[withhold] = body
             files[C.POSTS / folder / f"body.{lang}.html"] = variants[True]
-            if variants[False] != variants[True]:
-                files[C.ORIGINALS / f"{pid:04d}" / f"body.{lang}.html"] = variants[False]
             # iframes (and the embed code shown as text in post 282 EN) are replaced by a note, not text
             src_raw = re.sub(r"<iframe.*?</iframe>", " ", bodies[lang], flags=re.S)
             src_raw = re.sub(r"(?:&lt;figure&gt;)?&lt;iframe.*?&lt;/iframe&gt;(?:&lt;/figure&gt;)?", " ", src_raw, flags=re.S)
@@ -202,7 +202,7 @@ def migrate(write: bool = True) -> dict:
                 "original_identical_ignoring_spaces": re.sub(r"\s", "", plain_text(variants[False])) == re.sub(r"\s", "", src_txt),
             })
         if team_withheld:
-            notes.append({"date": TODAY, "lang": "*", "note": f"{team_withheld} team-member names replaced by role labels in the committed text (WEB-B5/WS-10/WR-11); the full text is kept in the local build only"})
+            notes.append({"date": TODAY, "lang": "*", "note": f"{team_withheld} team-member names replaced by role labels pending the owner's decision (Q6)"})
         for label in sorted(withheld_all):
             notes.append({"date": TODAY, "lang": "*", "note": f"links withheld in the committed text pending decision {label}"})
         if pbi:
@@ -225,7 +225,8 @@ def migrate(write: bool = True) -> dict:
             "categories": [c for c in item["categories"]], "languages": langs,
             "study": item.get("new_study") or "", "study_relation": item.get("study_relation") or "",
             "old_slugs": [unquote(s) for s in item.get("old_slugs", [])],
-            "github": item.get("github_links", []),
+            # the site owner's historical repository first (the Power BI note links the first one)
+            "github": sorted(item.get("github_links", []), key=lambda u: "github.com/q-stat-ru/" not in u),
             "flags": item.get("publication_flags", []),
             "historical_featured_image": item.get("featured_image") or "",
             "images": sorted(images), "powerbi_embeds": len(pbi),

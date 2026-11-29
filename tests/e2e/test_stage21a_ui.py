@@ -1,7 +1,7 @@
 """Stage 21a, S20-06: browser smoke test of the CS2 report — the static check and the browser must agree.
 
-For every CS2 variant that can be built here (local: the pinned full build; production copies: the public
-candidates teams-pseudonymized / aggregated, built in an isolated copy with the policy switched only there), the
+For both public CS2 variants (teams-pseudonymized / aggregated, built in an isolated copy with the publication
+list switched only there; the full variant is never published since Stage 21b), the
 page is opened in Chromium: ECharts is fetched from the shared address with 200, is the shared version, charts are
 drawn on a canvas of non-zero size in several sections, there are no errors and no requests to other hosts, and
 cs2.verify_integrated() of the same folder is empty. The negative case shows a page that passed the Stage 20e
@@ -17,11 +17,11 @@ import pytest
 from src.site import cs2
 from src.site.build import build
 from src.site.serve import make_server
-from test_stage20c import iso  # noqa: F401  (iso is a fixture)
+from site_iso import iso  # noqa: F401  (iso is a fixture)
 
 pytestmark = pytest.mark.e2e
 READY = "body[data-ready='1']"
-VARIANTS = [("local", None)] + [("production", v) for v in cs2.PUBLIC_VARIANTS]
+VARIANTS = [("production", v) for v in cs2.PUBLIC_VARIANTS] + [("staging", "aggregated")]
 
 
 def _serve(root):
@@ -31,8 +31,7 @@ def _serve(root):
 
 
 def _profile(iso, profile, variant):
-    if profile == "production":
-        iso.policy(lambda d: d["reports"]["cs2-tournament"].update(mode="full", variant=variant))
+    iso.publish(lambda d: d["reports"].update({"cs2-tournament": {"mode": "full", "variant": variant}}))
     build(profile)
     return iso.out(profile)
 
@@ -49,10 +48,10 @@ def _open(browser, base, path):
     return ctx, page, errors, external, echarts
 
 
-@pytest.mark.parametrize("profile,variant", VARIANTS, ids=[f"{p}-{v or 'full'}" for p, v in VARIANTS])
+@pytest.mark.parametrize("profile,variant", VARIANTS, ids=[f"{p}-{v}" for p, v in VARIANTS])
 def test_cs2_echarts_smoke(browser, iso, profile, variant):
     if not cs2.available(variant):
-        pytest.skip(f"pinned CS2 build {variant or 'full'} not present")
+        pytest.skip(f"pinned CS2 build {variant} not present")
     root = _profile(iso, profile, variant)
     d = root / "reports" / "cs2-tournament"
     assert cs2.verify_integrated(d, root, expected_variant=variant) == []
@@ -85,9 +84,9 @@ def test_cs2_echarts_smoke(browser, iso, profile, variant):
         srv.shutdown()
 
 
-@pytest.mark.skipif(not cs2.available(), reason="pinned CS2 build not present")
+@pytest.mark.skipif(not cs2.available("aggregated"), reason="pinned CS2 build not present")
 def test_cs2_page_that_passed_the_substring_rule_really_has_no_echarts(browser, iso):
-    root = _profile(iso, "local", None)
+    root = _profile(iso, "production", "aggregated")
     d = root / "reports" / "cs2-tournament"
     page_file = d / "index.html"
     tag = f'<script src="{cs2.ECHARTS_SRC}"></script>'

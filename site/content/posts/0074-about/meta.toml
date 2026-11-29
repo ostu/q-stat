@@ -19,6 +19,7 @@ flags = ["personal_social_links"]
 historical_featured_image = ""
 images = []
 powerbi_embeds = 0
+editorial_notes = []
 
 [title]
 ru = "О проекте"
@@ -28,8 +29,3 @@ en = "About me"
 table = "wp_posts"
 id = 74
 original_url = "https://q-stat.ru/about/"
-
-[[editorial_notes]]
-date = "2026-11-28"
-lang = "*"
-note = "links withheld in the committed text pending decision WEB-B3"

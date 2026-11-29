@@ -32,9 +32,4 @@ original_url = "https://q-stat.ru/google-street-view-panoramas-statistics/"
 [[editorial_notes]]
 date = "2026-11-28"
 lang = "*"
-note = "links withheld in the committed text pending decision WEB-B8"
-
-[[editorial_notes]]
-date = "2026-11-28"
-lang = "*"
 note = "2 Power BI publish-to-web iframe(s) replaced by a note; the historical embed is not loaded (WEB-B2)"

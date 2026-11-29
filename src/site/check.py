@@ -1,6 +1,10 @@
-"""Checks of a built site (QSTAT_WEBSITE_ARCHITECTURE §7).
+"""Checks of the public site (QSTAT_WEBSITE_ARCHITECTURE §7; one public build since Stage 21b).
 
-    python -m src.site.check --profile production [--build]
+    python -m src.site.check --profile production [--build]   # dist/site
+    python -m src.site.check --profile staging --build --base-url https://new.q-stat.ru
+
+public_source_errors() checks the public folders themselves (site/static, site/media, web/) before anything is
+built: a private or forbidden file there stops the build (QSTAT_SIMPLIFIED_BUILD_PLAN AC-3).
 
 Writes dist/_build/<profile>/check.json and prints a summary; exit code 1 if any error is found.
 Errors never print matched secret values — only the type and the file.
@@ -30,11 +34,20 @@ FORBIDDEN_SUFFIX = {".sql", ".php", ".pbix", ".pbit", ".xls", ".xlsx", ".csv", "
 FORBIDDEN_NAMES = {"wp-config.php", "error_log", "token.json", "credentials.json", ".env", "wp-login.php", "xmlrpc.php",
                    "php_errorlog", "php_error_log", ".DS_Store", "Thumbs.db", ".user.ini"}
 FORBIDDEN_PARTS = {"data", "_diagnostics", "tests", "test-results", "_docs", "src", "wp-admin", "wp-includes",
-                   "plugins", "themes", "private", "credentials", "originals", "__pycache__", ".git"}
+                   "plugins", "themes", "private", "credentials", "originals", "__pycache__", ".git",
+                   # Stage 21b: raw-data and historical source folders must never be copied into a public folder
+                   "raw", "derived", "release", "q-stat.ru", "_common_info", "coronavirus_src", "Panoramas",
+                   "long-term_constructions", "kartdtp", "snapshots"}
+# Content markers of private material (Stage 21b, AC-3): raw GIBDD accident cards, OAuth tokens and clients,
+# raw Street View Publish API answers. Matched in public folders and in the build.
+PRIVATE_MARKERS = {
+    "dtp_raw_cards": re.compile(r'"(?:dtpcardlist|info_dtp|uchInfo|coord_w)"'),
+    "oauth_token": re.compile(r'"(?:refresh_token|access_token|client_secret)"\s*:'),
+    "streetview_api_raw": re.compile(r'"(?:uploadReference|photoId)"\s*:\s*\{'),
+}
 FORBIDDEN_TEXT = {  # strings that must never appear in the production build
     "powerbi_url": re.compile(r"app\.powerbi\.com"),
     "google_sheet": re.compile(r"docs\.google\.com/spreadsheets"),
-    "google_maps_profile": re.compile(r"google\.[a-z.]+/maps/contrib"),
     "metrika_when_disabled": re.compile(r"mc\.yandex\.ru|metrika/tag\.js"),
     "local_marker": re.compile(r'class="local-(?:banner|flag)'),
     "wordpress_marker": re.compile(r"wp-json|wp-includes|wp-admin|wp-block-|<!-- wp:"),
@@ -84,10 +97,62 @@ def _target_file(root: Path, path: str) -> Path | None:
     return p if p.is_file() else None
 
 
+def forbidden_file(r: str) -> bool:
+    """Is the site path r a file that is never published (source, data dump, log, backup, private folder)?"""
+    name = r.rsplit("/", 1)[-1]
+    suffix = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name.lstrip(".") else ""
+    parts = set(r.split("/")[:-1])
+    if name in FORBIDDEN_NAMES or name.endswith("~") or name.startswith(".env"):
+        return True
+    if r.startswith("reports/") and (suffix == ".json" or (name.startswith("LICENSE") and suffix in ("", ".txt"))):
+        parts.discard("data")                    # reports/<id>/data/*.json and its licence notices: published
+    if r.startswith("assets/vendor/") and suffix == ".md":
+        return bool(parts & FORBIDDEN_PARTS)
+    return suffix in FORBIDDEN_SUFFIX or bool(parts & FORBIDDEN_PARTS)
+
+
+def public_source_errors() -> list:
+    """The public folders that the build copies (site/static, site/media, web/assets, web/components, web/reports)
+    must contain only publishable files: no source, dump, log or backup file, no private folder, no secret, no raw
+    accident card, OAuth token or raw API answer (AC-3). Checked before every build."""
+    roots = {"assets/site/": C.STATIC, "assets/site/analytics/": C.SITE / "analytics",
+             "wp-content/uploads/": C.MEDIA / "uploads", "assets/": C.WEB / "assets",
+             "components/": C.WEB / "components", "reports/": C.WEB / "reports"}
+    errors = []
+    for prefix, folder in roots.items():
+        if not folder.is_dir():
+            continue
+        for f in sorted(folder.rglob("*")):
+            if not f.is_file():
+                continue
+            r = prefix + f.relative_to(folder).as_posix()
+            src = f.relative_to(C.ROOT).as_posix() if f.is_relative_to(C.ROOT) else f.as_posix()
+            if forbidden_file(r):
+                errors.append(f"forbidden file in a public folder: {src}")
+            if f.stat().st_size > FILE_BUDGET:
+                errors.append(f"file over {FILE_BUDGET} bytes in a public folder: {src}")
+            if f.suffix.lower() in TEXT or f.name == ".htaccess":
+                text = f.read_text(encoding="utf-8", errors="replace")
+                for name, line in scan_text(text):
+                    if name == "ipv4_address" and ("vendor" in r or r.startswith("reports/")):
+                        continue
+                    errors.append(f"secret pattern {name}: {src}:{line}")
+                for name, rx in PRIVATE_MARKERS.items():
+                    if rx.search(text):
+                        errors.append(f"private data marker {name}: {src}")
+    return errors
+
+
+def _metrika_enabled() -> bool:
+    import tomllib
+    return bool(tomllib.loads((C.SITE / "analytics.toml").read_text(encoding="utf-8")).get("metrika", {}).get("enabled"))
+
+
 def check(profile: str) -> dict:
     root = C.PROFILES[profile]
-    prod = profile in C.PUBLIC_PROFILES          # production and staging: deny-by-default checks
+    prod = True                                  # one public build: every profile is public (Stage 21b)
     staging = profile == "staging"
+    metrika = _metrika_enabled()
     R = redirects.rules()
     errors, warnings = [], []
     files = sorted(p for p in root.rglob("*") if p.is_file())
@@ -96,11 +161,8 @@ def check(profile: str) -> dict:
     # 1-2: secrets, forbidden files and markers
     for p in files:
         r = rel[p]
-        parts = set(r.split("/")[:-1])
-        if (p.suffix.lower() in FORBIDDEN_SUFFIX or p.name in FORBIDDEN_NAMES or parts & FORBIDDEN_PARTS
-                or p.name.endswith("~") or p.name.startswith(".env")):
-            if not (r.startswith("reports/") and p.suffix == ".json") and not (r.startswith("assets/vendor/") and p.suffix in (".md",)):
-                errors.append(f"forbidden file: {r}")
+        if forbidden_file(r):
+            errors.append(f"forbidden file: {r}")
         if p.stat().st_size > FILE_BUDGET:
             errors.append(f"file over {FILE_BUDGET} bytes: {r}")
         if p.suffix.lower() in TEXT or p.name == ".htaccess":
@@ -109,9 +171,14 @@ def check(profile: str) -> dict:
                 if name == "ipv4_address" and ("vendor" in r or r.startswith("reports/")):
                     continue
                 errors.append(f"secret pattern {name}: {r}:{line}")
+            for name, rx in PRIVATE_MARKERS.items():
+                if rx.search(text):
+                    errors.append(f"private data marker {name}: {r}")
             if prod:
                 for name, rx in FORBIDDEN_TEXT.items():
                     if name == "wordpress_marker" and (r == ".htaccess" or r.startswith("assets/site/search-index")):
+                        continue
+                    if name == "metrika_when_disabled" and metrika:
                         continue
                     if rx.search(text):
                         errors.append(f"forbidden text {name}: {r}")
@@ -120,19 +187,16 @@ def check(profile: str) -> dict:
             if p.suffix == ".js" and FETCH_EXTERNAL.search(text) and "vendor" not in r:
                 errors.append(f"external fetch in script: {r}")
 
-    # production: no media without confirmed rights
-    if prod:
-        site_media = {m["path"]: m for m in json.loads((C.CONTENT / "media_registry.json").read_text(encoding="utf-8"))}
-        from .content import Policy
-        import tomllib
-        pol = Policy("production", tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
-        for p in files:
-            r = rel[p]
-            if r.startswith("wp-content/uploads/"):
-                up = r[len("wp-content/uploads/"):]
-                ok, why = pol.media_allowed(up, site_media.get(up))
-                if not ok:
-                    errors.append(f"media without confirmed rights: {r} ({why})")
+    # old-site images: only the listed, prepared copies of site/media (publish.toml [media])
+    import tomllib
+    listed = set(tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8")).get("media", {}).get("files", []))
+    for p in files:
+        r = rel[p]
+        if r.startswith("wp-content/uploads/"):
+            up = r[len("wp-content/uploads/"):]
+            src = C.MEDIA / "uploads" / up
+            if up not in listed or not src.is_file() or src.read_bytes() != p.read_bytes():
+                errors.append(f"image not listed in publish.toml or not the prepared copy: {r}")
 
     # 3-4: links, anchors, SEO tags
     pages = [p for p in files if p.suffix == ".html"]
@@ -150,7 +214,8 @@ def check(profile: str) -> dict:
         is_page = 'class="site-header"' in text or 'id="qs-site"' in text   # site pages and integrated reports
         if prod and "<!--" in text:
             errors.append(f"HTML comment in production page: {r}")
-        if profile == "production" and is_page and "noindex" in text and r not in ("404.html", "search/index.html", "en/search/index.html"):
+        if profile == "production" and is_page and "noindex" in text and r not in ("404.html", "search/index.html", "en/search/index.html",
+                                                                                     "consent/index.html", "en/consent/index.html"):
             errors.append(f"noindex on a public page: {r}")
         if staging and is_page and "noindex" not in text:
             errors.append(f"staging page without noindex: {r}")
@@ -207,13 +272,9 @@ def check(profile: str) -> dict:
         if "x-default" not in alts:
             errors.append(f"hreflang without x-default: {canon}")
 
-    # owner-only and blocked material must not be reachable in production
-    if prod:
-        for bad in ("_owner", "reports/cs2-tournament/data.js", "reports/cs2-tournament/app.js"):
-            if (root / bad).exists():
-                errors.append(f"local-only path in production: {bad}")
-        for rep in (root / "reports").glob("*/data"):
-            errors.append(f"report data in production without a 'full' policy: {rep.relative_to(root).as_posix()}")
+    # owner-only pages of the former local build never exist
+    if (root / "_owner").exists():
+        errors.append("owner-only path in the public build: _owner")
     # search index and Open Graph images point to files of this build
     for lang in C.LANGS:
         idx = root / "assets" / "site" / f"search-index.{lang}.json"
@@ -245,10 +306,8 @@ def check(profile: str) -> dict:
             errors.append("staging robots.txt does not disallow everything")
         if 'X-Robots-Tag "noindex, nofollow"' not in (root / ".htaccess").read_text(encoding="utf-8"):
             errors.append("staging .htaccess does not send X-Robots-Tag noindex")
-    if prod:
-        errors += public_inventory_errors(root, profile)
-        errors += unapproved_text_errors(root, profile)
-    errors += [f"CS2 integrated manifest: {x}" for x in cs2_integrity_errors(root, profile)]   # every profile (S20-06)
+    errors += public_source_errors()
+    errors += [f"CS2 integrated manifest: {x}" for x in cs2_integrity_errors(root, profile)]   # S20-06
     for f in ("feed/index.xml", "en/feed/index.xml"):
         try:
             ch = ET.parse(root / f).getroot().find("channel")
@@ -271,106 +330,30 @@ def check(profile: str) -> dict:
 
 
 def cs2_integrity_errors(root: Path, profile: str) -> list:
-    """Stage 20e (S20-06): when the profile publishes the interactive CS2 report (local: the pinned build is
-    available; public: policy mode = full), the integrated package and its manifest are mandatory and are checked
-    against the variant the policy / lock prescribes. Without the interactive report only the study card page
-    (reports/cs2-tournament/index.html) may exist; any other file there is checked as an installed package too."""
+    """S20-06 (Stage 20e/21a): when site/publish.toml publishes the interactive CS2 report, the integrated package
+    and its manifest are mandatory and are checked against the listed variant and its pin, including the actual
+    loading of the shared ECharts. Without the interactive report only the study card page may exist; any other
+    file there is checked as an installed package too."""
     import tomllib
     from . import cs2
     from .content import Policy
-    pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
+    pol = Policy(profile, tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8")))
     d = root / "reports" / "cs2-tournament"
-    expected = pol.effective_report_mode("cs2-tournament") == "full"
+    expected = pol.report_mode("cs2-tournament") == "full"
     installed = d.is_dir() and any(f.is_file() and f.relative_to(d).as_posix() != "index.html" for f in d.rglob("*"))
     if not (expected or installed):
         return []
-    variant = pol.report_entry("cs2-tournament").get("variant") if pol.production else cs2.lock()["local_variant"]
+    variant = pol.report_entry("cs2-tournament").get("variant")
+    if variant not in cs2.PUBLIC_VARIANTS:
+        return [f"CS2 variant {variant!r} is not a public variant"]
     if not d.is_dir():
-        return ["interactive CS2 report expected by the policy but not installed"]
+        return ["interactive CS2 report expected by site/publish.toml but not installed"]
     return cs2.verify_integrated(d, root, expected_variant=variant)
 
 
-def public_inventory_errors(root: Path, profile: str) -> list:
-    """Every file of a public build must be explained (S20-01, S20-03, S20-08): a page listed in pages.json, a feed /
-    sitemap / robots / .htaccess, a generated image of a published item, an approved static or shared file, an
-    approved interactive report, an integrated CS2 file listed in its manifest, or media allowed by the policy."""
-    import tomllib
-    from . import assets
-    from .content import Policy
-    pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
-    appr = assets.load()
-    pages_json = C.DIST / "_build" / profile / "pages.json"
-    page_paths = {pg["path"] for pg in json.loads(pages_json.read_text(encoding="utf-8"))} if pages_json.exists() else set()
-    page_files = {(pth.lstrip("/") + "index.html") if not pth.endswith(".html") else pth.lstrip("/") for pth in page_paths}
-    posts = {}
-    for d in C.POSTS.iterdir():
-        if (d / "meta.toml").exists():
-            mid = tomllib.loads((d / "meta.toml").read_text(encoding="utf-8"))["id"]
-            posts[f"post-{mid:04d}"] = pol.effective_post_mode(mid)
-    studies = {f.stem for f in C.STUDIES.glob("*.toml")}
-    fixed = {"sitemap.xml", "robots.txt", ".htaccess", "feed/index.xml", "en/feed/index.xml", "assets/og/site.png",
-             "assets/site/favicon.svg", "assets/site/logo.png", "assets/site/search-index.ru.json", "assets/site/search-index.en.json"}
-    fixed |= {"assets/site/" + x for x in appr["static"]} | set(appr["shared"])
-    interactive = [rid for rid in list(C.REPORT_IDS) + ["cs2-tournament"] if pol.report_mode(rid) == "full"]
-    if interactive:
-        fixed |= set(appr["interactive"])
-    for rid in interactive:   # both approved parts of the report (Stage 20c: technical + materials)
-        fixed |= assets.approved_report_paths(appr).get(rid, set())
-    cs2_dir = root / "reports" / "cs2-tournament"
-    cs2_files = set()
-    if pol.report_mode("cs2-tournament") == "full" and (cs2_dir / "manifest.json").exists():
-        cs2_files = {"reports/cs2-tournament/" + k for k in json.loads((cs2_dir / "manifest.json").read_text(encoding="utf-8"))["files"]}
-        cs2_files.add("reports/cs2-tournament/manifest.json")
-    errors = [f"permission conflict: {e}" for e in assets.permission_errors(appr)]   # Stage 20e, S20-01
-    for f in root.rglob("*"):
-        if not f.is_file():
-            continue
-        r = f.relative_to(root).as_posix()
-        if r in fixed or r in page_files or r in cs2_files or r.startswith("wp-content/uploads/"):
-            continue
-        m = re.fullmatch(r"assets/(covers|og)/(post-\d{4}|study-[\w-]+)\.(svg|png)", r)
-        if m:
-            key = m.group(2)
-            if key.startswith("post-") and posts.get(key, "hidden") != "hidden":
-                continue
-            if key.startswith("study-") and key[6:] in studies:
-                continue
-            errors.append(f"derived file of an unpublished item: {r}")
-            continue
-        errors.append(f"unexplained file in public build: {r}")
-    return errors
-
-
-def unapproved_text_errors(root: Path, profile: str) -> list:
-    """Texts that the policy keeps out of this profile must not appear in ANY output file (S20-04): the 2026 update
-    blocks, changes and data period (WEB-B10) and the key indicators of the study cards."""
-    import tomllib
-    from .content import Policy
-    pol = Policy(profile, tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8")))
-    banned = []
-    for f in C.STUDIES.glob("*.toml"):
-        st = tomllib.loads(f.read_text(encoding="utf-8"))
-        for lang in C.LANGS:
-            if not pol.update_blocks():
-                banned += [st["update"][lang]] + list(st.get("changes", {}).get(lang, []))
-                banned.append(st.get("data_period", {}).get(lang, ""))   # S20-04 (Stage 20c): also the data period
-            if not pol.study_kpis():
-                shown = " ".join([st["title"][lang], st["question"][lang], " ".join(st["sources"][lang]), st["geography"][lang], st["period"]])
-                banned += [k for k in st.get("kpis", {}).get(lang, []) if k not in shown and any(ch.isdigit() for ch in k)]
-    banned = [b for b in banned if b and len(b) > 12]
-    errors = []
-    for f in root.rglob("*"):
-        if f.is_file() and f.suffix in (".html", ".json", ".xml", ".js", ".txt"):
-            t = f.read_text(encoding="utf-8", errors="replace")
-            for b in banned:   # plain, JSON-escaped (both forms) and HTML-escaped (Stage 20c)
-                if any(v in t for v in (b, json.dumps(b, ensure_ascii=False)[1:-1], json.dumps(b)[1:-1], html.escape(b))):
-                    errors.append(f"text withheld by the policy found in {f.relative_to(root).as_posix()}: {b[:40]}…")
-    return errors
-
-
 def url_map_coverage(root: Path, profile: str, R: dict | None = None) -> dict:
-    """Classify every Stage 17 URL-map row against the build. Rows withheld by the publication policy are
-    reported, not errors (deny by default)."""
+    """Classify every Stage 17 URL-map row against the build. Old-site media that are not published answer 404
+    (owner decision, Stage 19); they are reported, not errors."""
     R = R or redirects.rules()
     rows = json.loads(C.URL_MAP.read_text(encoding="utf-8"))
     summary: dict[str, int] = {}
@@ -397,7 +380,7 @@ def url_map_coverage(root: Path, profile: str, R: dict | None = None) -> dict:
             elif redirects.resolve(target, "", R)[0] == 301 and _target_file(root, redirects.resolve(target, "", R)[1]):
                 bump(f"{h}: redirected by decision (WEB-D3 date of the DTP article)")
             elif t.startswith("media"):
-                bump(f"{h} media: withheld by policy (404)")
+                bump(f"{h} media: not published (404)")
             elif t == "interactive report" or target.startswith("/reports/"):
                 errs.append(f"url map: report URL missing {target}") if not _target_file(root, target) else None
             else:
@@ -414,9 +397,9 @@ def url_map_coverage(root: Path, profile: str, R: dict | None = None) -> dict:
             st, _ = redirects.resolve(path, q, R)
             if t.startswith("media"):
                 if _target_file(root, path):
-                    bump("media (was 410): served — rights allowed")
+                    bump("media (was 410): served — listed in publish.toml")
                 else:
-                    bump("media (was 410): 404 until rights are confirmed")
+                    bump("media (was 410): not published (404)")
             elif st == 410:
                 bump("gone_410: ok")
             else:
@@ -432,12 +415,12 @@ def url_map_coverage(root: Path, profile: str, R: dict | None = None) -> dict:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", choices=["local", "production", "staging", "all"], default="production")
+    ap.add_argument("--profile", choices=["production", "staging", "all"], default="production")
     ap.add_argument("--build", action="store_true", help="rebuild the profile first")
     ap.add_argument("--base-url", default=C.BASE_URL, help="with --build: site URL (e.g. the staging subdomain)")
     a = ap.parse_args(argv)
     rc = 0
-    for prof in (["local", "production"] if a.profile == "all" else [a.profile]):
+    for prof in (list(C.PROFILES) if a.profile == "all" else [a.profile]):
         if a.build:
             from .build import build
             build(prof, a.base_url)

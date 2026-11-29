@@ -242,7 +242,7 @@ def extra_checks(port: int) -> dict:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", default="production", choices=["local", "production", "staging"])
+    ap.add_argument("--profile", default="production", choices=["production", "staging"])
     ap.add_argument("--port", type=int, default=8890)
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--out", default=None, help="write the full JSON result here")

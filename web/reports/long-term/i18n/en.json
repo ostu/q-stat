@@ -6,7 +6,7 @@
   "tab_overview": "Overview", "tab_map": "Map and buildings", "tab_timeline": "Deadlines", "tab_developers": "Developers", "tab_methodology": "Data and methodology",
   "period_banner": "Retrospective: 31 buildings from the Q-Stat report of <strong>{published}</strong> · status fixed as of <strong>{snapshot}</strong> · no automatic updates",
   "period_info_link": "methodology and sources",
-  "footer_sources": "Sources: Q-Stat 2019 historical sample (based on VL.ru) · Primorye fund for defrauded shareholders (fppk.info) · Territorial Development Fund (FRT) · newsvl.ru and local media · Internet Archive · map: © OpenStreetMap contributors (ODbL). Only single facts with links are used; third-party texts and photos are not reproduced. Q-Stat Revival, 2026. The report makes no external requests.",
+  "footer_sources": "Sources: Q-Stat 2019 historical sample (based on VL.ru) · Primorye fund for defrauded shareholders (fppk.info) · Territorial Development Fund (FRT) · newsvl.ru and local media · Internet Archive · map: © <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>, licence <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">ODbL 1.0</a>. Only single facts with links are used; third-party texts and photos are not reproduced. Q-Stat Revival, 2026. The report makes no external requests.",
   "na": "no data", "none": "none", "all": "all", "date_unknown": "date unknown",
   "n_of": "{n} of {of} ({pct})", "denominator": "denominator — the whole historical sample (n = {n})", "shown_n": "{n} of {of} shown",
   "buildings": "Buildings", "status": "Status", "complex": "Housing complex", "single_buildings": "single buildings", "developer_type": "Developer type",

@@ -3,7 +3,7 @@
 Emulates what the Apache .htaccess template does on the hosting: 301/410 rules from the URL map,
 DirectoryIndex index.html/index.xml, directory trailing-slash redirect, custom 404 page, MIME types.
 
-    python -m src.site.serve [--port 8848] [--profile local|production]
+    python -m src.site.serve [--port 8848] [--profile production|staging]   # production = dist/site
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8848)
-    ap.add_argument("--profile", choices=["local", "production", "staging"], default="local")
+    ap.add_argument("--profile", choices=["production", "staging"], default="production")
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args(argv)
     d = C.PROFILES[a.profile]

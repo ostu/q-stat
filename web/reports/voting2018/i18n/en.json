@@ -10,7 +10,7 @@
  "yes": "yes",
  "period_banner": "Precinct commission protocols: <strong>09/09/2018</strong> (first round), <strong>16/09/2018</strong> (runoff, results declared invalid), <strong>16/12/2018</strong> (repeat election) · historical export from the Primorsky Krai election commission website",
  "period_info_link": "methodology",
- "footer_sources": "Source: precinct election commission protocols (exported from the Primorsky Krai election commission website, September and December 2018). Krai outline — Natural Earth (public domain); Vladivostok basemap — © OpenStreetMap contributors (ODbL). Q-Stat Revival, 2026. The report makes no external requests. Data are for research viewing; public distribution only after the legal basis is confirmed.",
+ "footer_sources": "Source: precinct election commission protocols — official data of the Central Election Commission of Russia (GAS «Vybory») published on the website of the Primorsky Krai election commission. The data set was collected by the author from the official pages (exports of 18–19 September and 17 December 2018); the transformations are described in the methodology. Krai outline — Natural Earth (public domain); Vladivostok basemap — © <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>, licence <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">ODbL 1.0</a>. Q-Stat Revival, 2026. The report makes no external requests.",
  "tab_overview": "Overview",
  "tab_territories": "Territories",
  "tab_turnout": "Turnout",

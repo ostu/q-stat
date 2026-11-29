@@ -6,7 +6,7 @@
   "tab_overview": "Обзор", "tab_map": "Карта и объекты", "tab_timeline": "Сроки", "tab_developers": "Застройщики", "tab_methodology": "Данные и методология",
   "period_banner": "Ретроспектива: 31 дом из отчёта Q-Stat от <strong>{published}</strong> · состояние зафиксировано на <strong>{snapshot}</strong> · без автоматического обновления",
   "period_info_link": "методология и источники",
-  "footer_sources": "Источники: историческая выборка Q-Stat 2019 (по данным VL.ru) · Фонд поддержки обманутых дольщиков Приморского края (fppk.info) · Фонд развития территорий · newsvl.ru и местные СМИ · Internet Archive · карта: © участники OpenStreetMap (ODbL). Используются только отдельные факты со ссылками; тексты и фотографии сторонних авторов не воспроизводятся. Q-Stat Revival, 2026. Отчёт не обращается к внешним сервисам.",
+  "footer_sources": "Источники: историческая выборка Q-Stat 2019 (по данным VL.ru) · Фонд поддержки обманутых дольщиков Приморского края (fppk.info) · Фонд развития территорий · newsvl.ru и местные СМИ · Internet Archive · карта: © <a href=\"https://www.openstreetmap.org/copyright\">участники OpenStreetMap</a>, лицензия <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">ODbL 1.0</a>. Используются только отдельные факты со ссылками; тексты и фотографии сторонних авторов не воспроизводятся. Q-Stat Revival, 2026. Отчёт не обращается к внешним сервисам.",
   "na": "нет данных", "none": "нет", "all": "все", "date_unknown": "дата неизвестна",
   "n_of": "{n} из {of} ({pct})", "denominator": "знаменатель — вся историческая выборка (n = {n})", "shown_n": "показано {n} из {of}",
   "buildings": "Домов", "status": "Статус", "complex": "Жилой комплекс", "single_buildings": "отдельные дома", "developer_type": "Тип застройщика",

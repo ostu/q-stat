@@ -12,7 +12,7 @@
  "table": "Table",
  "period_banner": "Territorial waste scheme of Primorsky Krai (2019; data 2013–2017) · separately: Rosprirodnadzor 2-TP (waste), 2019–2025 · series are not spliced",
  "period_info_link": "history and methodology",
- "footer_sources": "Sources: Territorial scheme of waste management, including municipal solid waste, in Primorsky Krai (order of the Primorsky Krai Department of Natural Resources and Environmental Protection of 25.02.2019 No. 37-01-09/38); Rosprirodnadzor, form 2-TP (waste), 2019–2025, by subjects of the RF. Krai outline — Natural Earth (public domain). Object coordinates are unofficial (2019 hackathon team). Q-Stat Revival, 2026; original prototype — team «Putyovka», 2019. The report makes no external requests.",
+ "footer_sources": "Sources: Territorial scheme of waste management, including municipal solid waste, in Primorsky Krai (order of the Primorsky Krai Department of Natural Resources and Environmental Protection of 25.02.2019 No. 37-01-09/38); Rosprirodnadzor, form <a href=\"https://rpn.gov.ru/open-service/analytic-data/statistic-reports/production-consumption-waste/\">2-TP (waste)</a>, 2019–2025, by subjects of the RF. Krai outline — Natural Earth (public domain). Object coordinates are unofficial (2019 hackathon team). Q-Stat Revival, 2026; original prototype — team «Putyovka», 2019. The report makes no external requests.",
  "tab_overview": "Overview",
  "tab_tko": "MSW by municipality",
  "tab_balance": "Waste balance",

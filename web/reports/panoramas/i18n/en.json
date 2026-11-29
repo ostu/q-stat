@@ -154,7 +154,7 @@
  "tab_popularity": "Popularity",
  "tab_generations": "Content generations",
  "tab_statuses": "Publication statuses",
- "footer_catalog": "Panorama catalogue: Google Street View Publish API (metadata, snapshot 27.11.2026, exported by the owner). Boundaries: Natural Earth (public domain). Places: GeoNames (geonames.org), CC BY 4.0. Google Maps Impact: owner's screenshot of 27.11.2026.",
+ "footer_catalog": "Panorama catalogue: Google Street View Publish API (metadata, snapshot 27.11.2026, exported by the owner). Boundaries: Natural Earth (public domain). Places: GeoNames (geonames.org), CC BY 4.0. Google Maps Impact: owner's screenshot of 27.11.2026. View counts as reported by Google Maps. The project is not affiliated with Google; no Google imagery or logos are used.",
  "src_catalog": "Source: Street View Publish API catalogue, snapshot {date}",
  "cset": "Set",
  "cset_all": "Whole catalogue",

@@ -1,0 +1,46 @@
+# Q-Stat — the one publication list (Stage 21b, QSTAT_SIMPLIFIED_BUILD_PLAN).
+#
+# The site is built from public content only: site/ and web/ (plus the pinned CS2 package, checked against its pin).
+# Whatever lies in those folders is public; whatever must not be published is never put there (private sources stay
+# in data/ and in the historical folders, which the generator does not read). This file only says which reports and
+# articles are shown and how — it lists no files and no hashes. Local preview, staging and production use the same
+# content; staging differs only in server, access and indexing settings.
+version = "stage-21b"
+
+[site]
+update_blocks = true   # "Updated interactive study, 2026" blocks (texts are drafts: Q13, reviewed on staging)
+study_kpis = true      # key indicators on study cards
+
+# Articles: "text" (default) or "card" (title, date and a note only). Owner decisions: QSTAT_PUBLICATION_DECISIONS §3.
+[posts]
+
+# Reports: "full" (interactive report) or "card" (information page at the report address).
+[reports]
+coronavirus = "full"
+dtp = "full"
+hs-duels = "full"
+long-term = "full"
+panoramas = "full"
+voting2018 = "full"
+waste = "full"
+wasteRussia = "full"
+# CS2: target variant teams-pseudonymized (owner); until the identifiability of participants is settled (Q2-Q4)
+# the aggregated variant (teams only, no individual player profiles) is published.
+cs2-tournament = { mode = "full", variant = "aggregated" }
+
+# Images of the old site that are published (copied to site/media/uploads by `python -m src.site.media`, metadata
+# removed). Excluded on purpose (QSTAT_PUBLICATION_DECISIONS §3.1, Q9): third-party photos, the Google interface
+# screenshot, the Power BI map screenshot, the AI cover, game artwork, team screenshots, the CS2 cover with names.
+[media]
+files = [
+  "2019/11/pbi02_s2-1-1024x314.jpg",   # 148: own Power BI tutorial, demo data
+  "2019/11/pbi02_s3.jpg",
+  "2019/11/s1-1024x136.jpg",
+  "2019/11/pbi03_s1.jpg",              # 172
+  "2020/01/pbi04_s1.jpg",              # 177
+  "2020/01/pbi04_s2.jpg",
+  "2020/01/pbi04_s3.jpg",
+  "2020/01/pbi04_s4.jpg",
+  "2020/01/pbi04_s5.jpg",
+  "2020/01/pbi04_s6.jpg",
+]

@@ -59,7 +59,7 @@ def head_extra(r, s, path: str, bilingual: bool = True) -> str:
         f'<meta name="description" content="{E(desc)}">',
         f'<link rel="canonical" href="{E(url)}">',
     ]
-    if r.noindex_all:   # local and staging (S20-07, Stage 20c): every report page, CS2 included; never production
+    if r.noindex_all:   # staging (S20-07): every report page, CS2 included; never production
         tags.append('<meta name="robots" content="noindex, nofollow">')
     if bilingual:
         tags += [f'<link rel="alternate" hreflang="ru" href="{E(url)}">',
@@ -107,21 +107,15 @@ def report_index(r, s) -> str:
 
 
 def cs2_files(r, s) -> dict:
-    """The pinned CS2 build (src/site/cs2.py) with the Q-Stat metadata and the #qs-site block.
-    Local build: the local variant of cs2_source.json. Public builds: ONLY the variant named in
-    publication_policy.toml ([reports.cs2-tournament] variant), which must be a public variant (S20-03)."""
+    """The pinned CS2 build (src/site/cs2.py) with the Q-Stat metadata and the #qs-site block. Only the variant
+    named in site/publish.toml, which must be a public variant (S20-03): the full variant is never published."""
     policy = r.site.policy
-    if policy.production:
-        variant = policy.report_entry("cs2-tournament").get("variant")
-        if variant not in cs2.PUBLIC_VARIANTS:
-            raise SystemExit(f"public build: CS2 mode=full needs variant = {' | '.join(cs2.PUBLIC_VARIANTS)} "
-                             f"in publication_policy.toml (got {variant!r}); the full variant is never published")
-        if not cs2.available(variant):
-            raise SystemExit(f"public build: CS2 variant '{variant}' is approved but its pinned build is missing")
-    else:
-        variant = cs2.lock()["local_variant"]
-        if not cs2.available(variant):
-            return {}
+    variant = policy.report_entry("cs2-tournament").get("variant")
+    if variant not in cs2.PUBLIC_VARIANTS:
+        raise SystemExit(f"CS2 mode=full needs variant = {' | '.join(cs2.PUBLIC_VARIANTS)} in site/publish.toml "
+                         f"(got {variant!r}); the full variant is never published")
+    if not cs2.available(variant):
+        raise SystemExit(f"CS2 variant '{variant}' is listed but its pinned build is missing")
     title = E(s["title"]["ru"]) + " — Q-Stat"
-    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title, variant, public=policy.production)
+    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title, variant, public=True)
     return {f"reports/cs2-tournament/{k}": v for k, v in files.items()}

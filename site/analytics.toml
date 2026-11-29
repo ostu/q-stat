@@ -1,15 +1,24 @@
-# Web analytics — central switch (WEB-B9). Final decision: Stage 21.
-# Default: OFF. No counter script, no cookies, no third-party requests.
-# To enable Yandex.Metrika the owner must: confirm the counter ID, choose the settings below, publish a
-# privacy notice (152-FZ: personal data processing, cookies) and set privacy_notice_url. The build refuses
-# to inject the counter if any of these is missing. Historical counter IDs are not stored in this repository.
+# Web analytics — Yandex.Metrika with prior consent (WEB-B9; owner decision 29.11.2026; Stage 21b).
+# Default: OFF. Then the site sets no cookies and makes no third-party requests.
+#
+# When enabled, the counter is still NOT loaded until the visitor accepts it in the consent banner
+# (site/analytics/consent.js): no request to mc.yandex.ru, no ym() call, no <noscript> pixel, no _ym_* cookie before
+# consent; declining or withdrawing consent stops it and removes the counter cookies of the site.
+# The build refuses to enable it unless all the owner's details below are filled in (QSTAT_PUBLICATION_DECISIONS Q11):
+#   counter_id        the confirmed numeric counter ID (a new counter with the settings below is recommended)
+#   operator_contact  e-mail of the operator for the privacy notice and the consent text
+#   rkn_notification  how/when Roskomnadzor was notified (152-FZ art. 22), e.g. "Gosuslugi, 2026-12-01"
+#   privacy_notice_url "/privacy/" (the page is always built; with Metrika it describes the counter)
+# In the Metrika interface: Webvisor off, "Не сохранять полные IP-адреса" on, extra contact-data tracking off.
 
 [metrika]
 enabled = false
-counter_id = ""            # digits only, confirmed by the owner
-webvisor = false           # session recording — keep off unless explicitly agreed
+counter_id = ""
+operator_contact = ""
+rkn_notification = ""
+privacy_notice_url = "/privacy/"
+webvisor = false           # session recording — keep off
 clickmap = false
-track_links = false
-accurate_track_bounce = false
-privacy_notice_url = ""    # e.g. "/privacy/" — page must exist in the build
-profiles = ["production"]  # never injected into the local build
+track_links = true
+accurate_track_bounce = true
+profiles = ["production"]  # never on the staging subdomain

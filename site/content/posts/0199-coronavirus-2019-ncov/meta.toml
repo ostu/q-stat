@@ -14,7 +14,7 @@ languages = ["ru", "en"]
 study = "coronavirus"
 study_relation = "direct"
 old_slugs = []
-github = ["https://github.com/CSSEGISandData/COVID-19", "https://github.com/q-stat-ru/coronavirus"]
+github = ["https://github.com/q-stat-ru/coronavirus", "https://github.com/CSSEGISandData/COVID-19"]
 flags = ["personal_maps_contributor_link"]
 historical_featured_image = "2020/01/pbi_coronavirus_main2.jpg"
 images = []
@@ -28,11 +28,6 @@ en = "Coronavirus (2019-nCoV)"
 table = "wp_posts"
 id = 199
 original_url = "https://q-stat.ru/coronavirus-2019-ncov/"
-
-[[editorial_notes]]
-date = "2026-11-28"
-lang = "*"
-note = "links withheld in the committed text pending decision WEB-B8"
 
 [[editorial_notes]]
 date = "2026-11-28"

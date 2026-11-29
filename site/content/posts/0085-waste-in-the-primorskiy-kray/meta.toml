@@ -19,7 +19,6 @@ flags = ["team_members_named_in_text (WS-10)"]
 historical_featured_image = "2019/06/r5_213_2030_1357_w1200_h678_fmax.jpg"
 images = []
 powerbi_embeds = 2
-team_names_withheld = 8
 
 [title]
 ru = "Отходы в Приморском крае"
@@ -29,11 +28,6 @@ en = "Waste in the Primorskiy kray"
 table = "wp_posts"
 id = 85
 original_url = "https://q-stat.ru/waste-in-the-primorskiy-kray/"
-
-[[editorial_notes]]
-date = "2026-11-28"
-lang = "*"
-note = "8 team-member names replaced by role labels in the committed text (WEB-B5/WS-10/WR-11); the full text is kept in the local build only"
 
 [[editorial_notes]]
 date = "2026-11-28"

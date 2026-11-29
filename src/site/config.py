@@ -13,15 +13,19 @@ STUDIES = CONTENT / "studies"
 STATIC = SITE / "static"
 WEB = ROOT / "web"
 DIST = ROOT / "dist"
-PROFILES = {"local": DIST / "local", "production": DIST / "production", "staging": DIST / "staging"}
-PUBLIC_PROFILES = ("production", "staging")   # deny-by-default policy applies; staging = production content + noindex
+MEDIA = SITE / "media"          # prepared copies of the published old-site images (python -m src.site.media)
+# One public build (Stage 21b). "production" is the site itself (also the local preview); "staging" is the same
+# content with the test-subdomain settings (noindex, robots Disallow, X-Robots-Tag, Basic Auth in .htaccess).
+PROFILES = {"production": DIST / "site", "staging": DIST / "staging"}
+PUBLIC_PROFILES = ("production", "staging")
+# Folders the site generator may read (AC-2): public content, generator code and its tables. Everything else —
+# data/ (archive, raw and private data), the historical folders, _docs, tests — is never read by a build.
+PUBLIC_ROOTS = ("site", "web", "src/site", "_diagnostics/website/url_map.json")
 
 # read-only historical sources (never written to; absent on a fresh clone)
 ARCHIVE = ROOT / "data" / "q-stat.ru"
 DUMP = ARCHIVE / "u946446_q-stat.sql"
 UPLOADS = ARCHIVE / "wp-content" / "uploads"
-# full-fidelity migrated text (names, withheld links) — outside Git, local build only
-ORIGINALS = ROOT / "data" / "derived" / "site" / "originals"
 URL_MAP = ROOT / "_diagnostics" / "website" / "url_map.json"
 REGISTRY = ROOT / "_diagnostics" / "website" / "content_registry.json"
 MEDIA_INVENTORY = ROOT / "_diagnostics" / "website" / "media_inventory.json"

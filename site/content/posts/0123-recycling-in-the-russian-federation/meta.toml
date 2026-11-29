@@ -19,7 +19,6 @@ flags = ["team_members_named_in_text (WR-11)"]
 historical_featured_image = "2019/09/1516966401_gulflifestyle-15062017-business-01.jpg"
 images = []
 powerbi_embeds = 2
-team_names_withheld = 6
 
 [title]
 ru = "Переработка мусора в РФ"
@@ -29,11 +28,6 @@ en = "Recycling in the Russian Federation"
 table = "wp_posts"
 id = 123
 original_url = "https://q-stat.ru/recycling-in-the-russian-federation/"
-
-[[editorial_notes]]
-date = "2026-11-28"
-lang = "*"
-note = "6 team-member names replaced by role labels in the committed text (WEB-B5/WS-10/WR-11); the full text is kept in the local build only"
 
 [[editorial_notes]]
 date = "2026-11-28"

@@ -36,14 +36,12 @@ def analytic_runs(snap: Snapshot) -> list:
 
 
 def funnel(snap: Snapshot) -> list[dict]:
-    rows = snap.runs
-    main = [r for r in rows if r.source == "main"]
-    author = [r for r in main if r.is_author]
+    """Selection of the author's runs. Stage 21b (D-HSD-1): the public data start from the author's own records;
+    the number of other players' records is not published."""
+    author = [r for r in snap.runs if r.source == "main" and r.is_author]
     heroic = [r for r in author if r.mode == "heroic"]
     return [
-        {"step": "s2_rows", "runs": len(rows)},
-        {"step": "excluded_free_sheet", "runs": -(len(rows) - len(main))},
-        {"step": "excluded_other_recorders", "runs": -(len(main) - len(author))},
+        {"step": "author_rows", "runs": len(author)},
         {"step": "excluded_casual", "runs": -(len(author) - len(heroic))},
         {"step": "excluded_duplicates", "runs": 0},
         {"step": "analytic_runs", "runs": len(heroic)},
@@ -259,7 +257,6 @@ def quality(snap: Snapshot, runs: list) -> dict:
         "turns_zero": sum(1 for r in runs if "fights" in r.sets for f in r.fights if f.status == "ok" and f.turns == 0),
         "s1_reproduction": snap.s1_repro,
         "s1_s2_sync": snap.sync,
-        "recorders": snap.recorders,
     }
 
 
@@ -292,7 +289,6 @@ def build(log=print, write: bool = True) -> dict:
         "period": [min(r.date for r in runs), max(r.date for r in runs)],
         "thresholds": {"min_show": MIN_SHOW, "min_solid": MIN_SOLID},
         "funnel": funnel(snap),
-        "recorders": snap.recorders,
         "entities": entities,
         "dict": {"hero_power": names("hero_power", used["hero_power"]), "treasure": names("treasure", used["treasure"]),
                  "feature": names("feature", used["feature"], "ruDeckFeature", "enDeckFeature"),

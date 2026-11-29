@@ -47,8 +47,7 @@ class Renderer:
         self.files: dict[str, str | bytes] = {}
         self.uploads: dict[str, str] = {}          # upload path (decoded) -> reason copied
         self.pages: list[dict] = []
-        self.local = site.profile == "local"
-        self.noindex_all = site.profile in ("local", "staging")   # staging must never be indexed (S20-07)
+        self.noindex_all = site.profile == "staging"   # staging must never be indexed (S20-07)
 
     # ------------------------------------------------------------------ helpers
     def t(self, lang, key, **kw):
@@ -68,7 +67,7 @@ class Renderer:
         return self.site.policy.effective_post_mode(p.id)
 
     def visible_posts(self, pages=False):
-        return [p for p in self.site.posts if (pages or p.type == "post") and self.post_mode(p) != "hidden"]
+        return [p for p in self.site.posts if pages or p.type == "post"]
 
     def post_link(self, p, lang):
         """(href, label-suffix) for a post in the context of `lang` (RU-only posts link to RU)."""
@@ -106,8 +105,8 @@ class Renderer:
             "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; img-src 'self' data:; "
             "script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; "
             "base-uri 'self'; form-action 'self'; frame-src 'none'\">" if not self.analytics_enabled() else
-            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; img-src 'self' data: https://mc.yandex.ru; "
-            "script-src 'self' https://mc.yandex.ru; style-src 'self'; font-src 'self'; connect-src 'self' https://mc.yandex.ru; "
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com; "
+            "script-src 'self' https://mc.yandex.ru; style-src 'self'; font-src 'self'; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; "
             "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'\">",
             f"<title>{E(full_title)}</title>",
             f'<meta name="description" content="{E(description)}">',
@@ -142,7 +141,7 @@ class Renderer:
             head.append(extra_head)
         if jsonld:
             head.append('<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False, sort_keys=True).replace("</", "<\\/") + "</script>")
-        head.append(self.analytics_tag())
+        head.append(self.analytics_tag(lang))
         other = "en" if lang == "ru" else "ru"
         other_href = alternates.get(other) or C.lang_path("/", other)
         nav = [("studies", "/reports/", "nav_studies"), ("articles", "/articles/", "nav_articles"),
@@ -162,7 +161,7 @@ class Renderer:
 <a class="site-lang" href="{href(other_href)}" hreflang="{other}" lang="{other}" data-lang-set="{other}">{"EN" if other == "en" else "RU"}</a>
 <div class="qs-toggle site-theme" role="group" aria-label="{E(self.t(lang, "theme"))}" hidden>{theme_btns}</div>
 </div></div></header>"""
-        banner = f'<div class="local-banner" role="note">{E(self.t(lang, "local_banner"))}</div>' if self.local else ""
+        banner = ""
         crumbs_html = ""
         if crumbs:
             items = "".join(f'<li><a href="{href(p)}">{E(n)}</a></li>' for n, p in crumbs)
@@ -172,7 +171,9 @@ class Renderer:
 <ul class="site-footer__links"><li><a href="{href(C.lang_path("/methodology/", lang))}">{E(self.t(lang, "footer_method"))}</a></li>
 <li><a href="{href(C.lang_path("/about/", lang))}">{E(self.t(lang, "nav_about"))}</a></li>
 <li><a href="{href(C.lang_path("/feed/", lang))}">{E(self.t(lang, "footer_rss"))}</a></li>
-<li><a href="{E(site.texts["github"])}" rel="noopener noreferrer">GitHub</a></li></ul>
+<li><a href="{E(site.texts["github"])}" rel="noopener noreferrer">GitHub</a></li>
+<li><a href="{href(C.lang_path("/privacy/", lang))}">{E(self.t(lang, "privacy_title"))}</a></li>{
+f'<li><button type="button" class="linklike" data-consent-settings>{E(self.t(lang, "consent_settings"))}</button></li>' if self.analytics_enabled() else ""}</ul>
 <p class="muted">{E(self.t(lang, "footer_rights"))} {E(self.t(lang, "footer_static")) if not self.analytics_enabled() else ""}</p>
 <p class="muted">© 2018–2026 Q-Stat</p>
 </div></footer>"""
@@ -197,13 +198,18 @@ class Renderer:
         m = self.analytics_cfg()
         return bool(m.get("enabled")) and self.site.profile in m.get("profiles", [])
 
-    def analytics_tag(self) -> str:
+    def analytics_tag(self, lang: str) -> str:
+        """consent.js: Yandex.Metrika is loaded only after the visitor's consent (152-FZ art. 9; Stage 21b).
+        Nothing from mc.yandex.ru is requested and no counter cookie is set before that."""
         if not self.analytics_enabled():
             return ""
         m = self.analytics_cfg()
-        opts = {k: bool(m.get(k)) for k in ("webvisor", "clickmap", "track_links", "accurate_track_bounce")}
-        return (f'<script src="/assets/site/metrika.js" defer data-counter="{E(m["counter_id"])}" '
-                f'data-options="{E(json.dumps(opts, sort_keys=True))}"></script>')
+        opts = {"webvisor": bool(m.get("webvisor")), "clickmap": bool(m.get("clickmap")),
+                "trackLinks": bool(m.get("track_links")), "accurateTrackBounce": bool(m.get("accurate_track_bounce"))}
+        texts = {k: self.t(lang, "consent_" + k) for k in ("text", "accept", "decline", "more")}
+        return (f'<script src="/assets/site/consent.js" defer data-counter="{E(m["counter_id"])}" '
+                f'data-options="{E(json.dumps(opts, sort_keys=True))}" data-texts="{E(json.dumps(texts, ensure_ascii=False, sort_keys=True))}" '
+                f'data-consent-url="{href(C.lang_path("/consent/", lang))}" data-privacy-url="{href(C.lang_path("/privacy/", lang))}"></script>')
 
     # ------------------------------------------------------------------ cards and lists
     def study_articles(self, s, lang, related=True):
@@ -336,10 +342,10 @@ class Renderer:
 
         def embed(m):
             links = []
-            if study and site.policy.update_blocks():
+            if study:
                 target, _ = self.study_target(study, lang)
                 links.append(f'<a href="{target}">{E(self.t(lang, "legacy_embed_study"))}: {E(study["title"][lang])}</a>')
-            for g in p.meta.get("github", [])[:1]:
+            for g in [g for g in p.meta.get("github", []) if "github.com/q-stat-ru/" in g][:1]:
                 links.append(f'<a href="{E(g)}" rel="noopener noreferrer">{E(self.t(lang, "legacy_embed_github"))}</a>')
             extra = f'<span class="legacy-note__links">{" · ".join(links)}</span>' if links else ""
             return (f'<aside class="legacy-note" data-legacy-embed="{m.group(1)}"><span class="legacy-note__icon" aria-hidden="true">▦</span>'
@@ -359,18 +365,12 @@ class Renderer:
             src = re.search(r'src="([^"]+)"', tag).group(1)
             from urllib.parse import unquote
             path = unquote(src).replace("/wp-content/uploads/", "", 1)
-            entry = site.media.get(path)
-            ok, reason = site.policy.media_allowed(path, entry)
-            file = C.UPLOADS / path
-            if ok and file.exists():
-                self.uploads[path] = reason or "allowed"
+            if site.policy.media_allowed(path):   # listed in publish.toml and prepared in site/media
+                file = C.MEDIA / "uploads" / path
+                self.uploads[path] = "listed"
                 size = image_size(file.read_bytes()[:200000])
                 if size and "width=" not in tag:
                     tag = tag.replace("<img", f'<img width="{size[0]}" height="{size[1]}"', 1)
-                if self.local:
-                    prod_ok, prod_reason = _prod_media(site, path, entry)
-                    if not prod_ok:
-                        return (f'<span class="local-flag">{tag}<span class="local-flag__note">{E(self.t(lang, "local_excluded"))}: {E(prod_reason)}</span></span>')
                 return tag
             return f'<span class="img-withheld" role="note">{E(self.t(lang, "img_withheld"))}</span>'
         body = re.sub(r"<img\b[^>]*>", img, body)
@@ -420,10 +420,6 @@ class Renderer:
             update_html = self.update_block(p, lang)
         else:
             body_html = f'<p class="notice notice--info">{E(self.t(lang, "card_note_post"))}</p>'
-        if self.local and site.policy.post_mode(p.id) != "text":
-            basis = site.policy.post_entry(p.id).get("basis", "not listed in publication_policy.toml")
-            flags_html = (f'<p class="local-flag-block">{E(self.t(lang, "local_excluded"))} '
-                          f'({E(site.policy.post_mode(p.id))}): {E(basis)}</p>')
         date_note = ""
         if p.meta.get("date_note"):
             cms = datetime.fromisoformat(p.meta["published_cms"])
@@ -606,31 +602,32 @@ class Renderer:
                   extra_head=f'<script src="/assets/site/search.js" defer data-index="/assets/site/search-index.{lang}.json"></script>',
                   body_class="search")
 
-    def owner_images(self):
-        """Local-only page: the images whose rights need the owner's confirmation (WEB-M1)."""
-        import tomllib
-        review = tomllib.loads((C.CONTENT / "media_review.toml").read_text(encoding="utf-8"))["files"]
-        rows = []
-        for path, rv in sorted(review.items()):
-            if rv.get("recommendation") != "ok-after-owner-confirms":
-                continue
-            entry = self.site.media.get(path, {})
-            used = []
-            for pid in entry.get("used_by", []):
-                p = self.site.post(pid)
-                if p:
-                    used.append(f'<a href="{href(p.path("ru"))}">{E(p.title("ru"))}</a> ({p.published.year})')
-            if (C.UPLOADS / path).exists():
-                self.uploads[path] = "owner review page"
-            rows.append(f"""<tr><td><a href="{href("/wp-content/uploads/" + path)}"><img src="{href("/wp-content/uploads/" + path)}" alt="" width="240" loading="lazy"></a></td>
-<td><code>{E(path.rsplit("/", 1)[-1])}</code><br><span class="muted">{E(path)} · {E(entry.get("rights", ""))} · {entry.get("bytes", 0) // 1024} КБ</span></td>
-<td>{"<br>".join(used) or "—"}<br><span class="muted">{E(entry.get("use", ""))}</span></td>
-<td>{E(rv.get("origin", rv.get("review", "")))}</td><td>{E(rv.get("reason", ""))}</td></tr>""")
-        main = f"""<header class="page-head"><p class="eyebrow">Только локальная сборка · не публикуется</p><h1>Изображения: нужно подтверждение прав</h1>
-<p class="lead">Пять изображений из старого сайта, которые по визуальной проверке выглядят допустимыми, но требуют подтверждения владельца (WEB-B4 / WEB-M1). До решения они не попадают в публичную сборку. Решение записывается в <code>site/publication_policy.toml</code> (<code>media_files</code>).</p></header>
-<div class="table-scroll"><table class="owner-table"><thead><tr><th>Миниатюра</th><th>Файл</th><th>Публикация</th><th>Предполагаемое происхождение</th><th>Что подтвердить</th></tr></thead>
-<tbody>{"".join(rows)}</tbody></table></div>"""
-        self.page("ru", "/_owner/images/", "Изображения: подтверждение прав", "Локальная страница владельца", main, noindex=True, body_class="owner")
+    def privacy(self, lang):
+        """Privacy notice (152-FZ art. 18.1). Describes the site as built: without Metrika — no cookies, no counters;
+        with Metrika — the counter, Yandex as processor, consent and its withdrawal (QSTAT_SOURCE_LICENSES §8)."""
+        pv = self.site.texts["privacy"]
+        parts = [pv["intro"][lang], pv["static"][lang]]
+        if self.analytics_enabled():
+            m = self.analytics_cfg()
+            parts.append(pv["metrika"][lang].replace("{contact}", E(m.get("operator_contact", ""))))
+            self.consent_page(lang)
+        else:
+            parts.append(pv["metrika_off"][lang])
+        parts.append(pv["contact"][lang])
+        main = f"""<article class="article"><header class="article__head"><h1>{E(self.t(lang, "privacy_title"))}</h1>
+<p class="article__meta">{E(self.t(lang, "privacy_updated"))} <time datetime="{pv["updated"]}">{short_date(datetime.fromisoformat(pv["updated"]), lang)}</time></p></header>
+<div class="prose">{"".join(parts)}</div></article>"""
+        self.page(lang, C.lang_path("/privacy/", lang), self.t(lang, "privacy_title"), self.t(lang, "privacy_lead"), main,
+                  alternates={l: C.lang_path("/privacy/", l) for l in C.LANGS}, body_class="privacy")
+
+    def consent_page(self, lang):
+        """The consent text as a separate document (152-FZ art. 9 as amended by 156-FZ). Built only with Metrika."""
+        pv = self.site.texts["privacy"]
+        m = self.analytics_cfg()
+        main = f"""<article class="article"><header class="article__head"><h1>{E(self.t(lang, "consent_title"))}</h1></header>
+<div class="prose">{pv["consent"][lang].replace("{contact}", E(m.get("operator_contact", "")))}</div></article>"""
+        self.page(lang, C.lang_path("/consent/", lang), self.t(lang, "consent_title"), self.t(lang, "consent_title"), main,
+                  alternates={l: C.lang_path("/consent/", l) for l in C.LANGS}, noindex=True, body_class="privacy")
 
     def not_found(self):
         blocks = "".join(
@@ -640,13 +637,6 @@ class Renderer:
             f'<a class="btn" href="{href(C.lang_path("/archive/", l))}">{E(self.t(l, "nav_archive"))}</a></p></section>'
             for l in C.LANGS)
         self.page("ru", "/404.html", self.t("ru", "not_found_title"), self.t("ru", "not_found_text"), blocks, noindex=True, body_class="not-found")
-
-
-def _prod_media(site, path, entry):
-    """What the production policy would decide for this media (for local flags)."""
-    from .content import Policy
-    prod = Policy("production", site.policy.data)
-    return prod.media_allowed(path, entry)
 
 
 NOTE_RU = [

@@ -1,11 +1,15 @@
-"""Build the Q-Stat static site.
+"""Build the Q-Stat static site — one public build (Stage 21b, QSTAT_SIMPLIFIED_BUILD_PLAN).
 
-    python -m src.site.build                       # local profile -> dist/local
-    python -m src.site.build --profile production  # deny-by-default public build -> dist/production
+    python -m src.site.build                                          # -> dist/site (the site; also the local preview)
+    python -m src.site.build --profile staging --base-url https://new.q-stat.ru   # -> dist/staging
     python -m src.site.build --profile all
 
-The build is deterministic: same content -> byte-identical files (MANIFEST.json lists SHA-256 of every file).
-Build reports (manifest, redirect table, media decisions) go to dist/_build/<profile>/, outside the web root.
+Input is public content only: site/ (texts, static files, prepared images in site/media), web/ (reports and shared
+assets) and the pinned CS2 package (checked against its pin). The archive, raw and private data are never read.
+Staging is the same content with the test-subdomain settings: robots Disallow, noindex, X-Robots-Tag, Basic Auth.
+The build writes into an empty temporary folder and replaces the output folder only when everything succeeded.
+It is deterministic: same content -> byte-identical files (MANIFEST.json lists SHA-256 of every file).
+Build reports go to dist/_build/<profile>/, outside the web root.
 """
 from __future__ import annotations
 
@@ -20,7 +24,7 @@ from html import escape as E
 from pathlib import Path
 
 from . import config as C
-from . import assets, covers, redirects, reports
+from . import covers, redirects, reports
 from .content import load, published_view
 from .htmlclean import plain_text
 from .render import Renderer, excerpt
@@ -94,8 +98,6 @@ def sitemap(r: Renderer) -> str:
 
 
 def robots(r: Renderer) -> str:
-    if r.site.profile == "local":
-        return "# Local build — not for indexing\nUser-agent: *\nDisallow: /\n"
     if r.site.profile == "staging":
         return "# Staging build — not for indexing (S20-07)\nUser-agent: *\nDisallow: /\n"
     return f"User-agent: *\nDisallow: /search/\nDisallow: /en/search/\n\nSitemap: {r.base}/sitemap.xml\n"
@@ -110,15 +112,29 @@ def _analytics(site, profile: str) -> dict:
             problems.append("counter_id must be the confirmed numeric ID")
         if not m.get("privacy_notice_url"):
             problems.append("privacy_notice_url is required (152-FZ notice)")
+        if not m.get("operator_contact"):
+            problems.append("operator_contact is required (privacy notice, Q11)")
+        if not m.get("rkn_notification"):
+            problems.append("rkn_notification must record the notification of Roskomnadzor (152-FZ art. 22, Q11)")
         if problems:
             raise SystemExit("analytics.toml: Metrika enabled but " + "; ".join(problems))
     return cfg
 
 
-def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> dict:
-    site = published_view(load(profile))   # every output is generated from the allowed view (S20-04)
-    if site.policy.production:   # one permission check before anything is generated or written (Stage 20e, S20-01)
-        assets.ensure_permissions(assets.load())
+def _public_files(folder: Path, prefix: str) -> dict[str, Path]:
+    """Every file of a public folder, by its site path. Nothing is filtered here: a file that must not be published
+    must not be in a public folder (check.public_source_errors stops the build before anything is written)."""
+    return {prefix + f.relative_to(folder).as_posix(): f for f in sorted(folder.rglob("*")) if f.is_file()}
+
+
+def build(profile: str = "production", base_url: str = C.BASE_URL, out: Path | None = None) -> dict:
+    if profile not in C.PROFILES:
+        raise SystemExit(f"unknown profile {profile!r}: production | staging (one public build, Stage 21b)")
+    from .check import public_source_errors
+    problems = public_source_errors()
+    if problems:   # a private or forbidden file inside a public folder: nothing is built (AC-3)
+        raise SystemExit("public content contains files that must not be published:\n  " + "\n  ".join(problems[:20]))
+    site = published_view(load(profile))
     site.texts["_analytics"] = _analytics(site, profile)
     r = Renderer(site, base_url)
     out = out or C.PROFILES[profile]
@@ -131,17 +147,16 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
         r.archive_pages(lang)
         r.about(lang)
         r.methodology(lang)
+        r.privacy(lang)
         r.search(lang)
         for p in site.posts:
-            if p.id == 74 or lang not in p.langs or r.post_mode(p) == "hidden":
+            if p.id == 74 or lang not in p.langs:
                 continue  # 74 = historical About page, rendered inside /about/
             r.article(p, lang)
         for s in site.studies:
-            if site.policy.effective_report_mode(s["id"]) != "full":
+            if site.policy.report_mode(s["id"]) != "full":
                 r.study_card_page(s, lang)
     r.not_found()
-    if r.local:
-        r.owner_images()   # local-only page for the owner (WEB-M1); never in production
 
     files = dict(r.files)
     for lang in C.LANGS:
@@ -156,8 +171,6 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
     files["assets/site/logo.png"] = covers.logo_png()
     files["assets/og/site.png"] = covers.og_png("site", "open-data", "bars")
     for p in site.posts:
-        if r.post_mode(p) == "hidden":
-            continue   # a hidden post leaves no derived files (S20-08)
         theme = _post_theme(site, p)
         label, sub = _post_label(site, p)
         files[f"assets/covers/{p.key()}.svg"] = covers.svg_cover(p.key(), theme, _motif(site, p), label, sub)
@@ -167,67 +180,41 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
                                                                        s["title"]["ru"].split(":")[0][:34], s["period"])
         files[f"assets/og/study-{s['id']}.png"] = covers.og_png("study-" + s["id"], s["theme"], s["cover_motif"])
 
-    # static site assets + shared report assets
-    public = site.policy.production
+    # public folders, copied as they are: site/static, web/assets, web/components, the published reports
     copies: dict[str, Path] = {}
-    excluded_unapproved: list[str] = []
-    full_reports = [rid for rid in C.REPORT_IDS if site.policy.effective_report_mode(rid) == "full"]
-    cs2_full = site.policy.effective_report_mode("cs2-tournament") == "full"
-    if public:
-        # deny by default (S20-01): only files listed in site/release_assets.toml, with verified hashes
-        approved = assets.load()
-        static, excluded = assets.static_for_public(approved)
-        files.update({"assets/site/" + rel: data for rel, data in static.items()})
-        excluded_unapproved += ["site/static/" + x for x in excluded]
-        files.update(assets.approved_files("shared", ["assets/css/qstat.css", "components/theme-boot.js"], approved))
-        if r.analytics_enabled():
-            files.update({"assets/site/metrika.js": assets.approved_files("static", ["metrika.js"], approved)["metrika.js"]})
-        if full_reports or cs2_full:
-            files.update(assets.approved_files("interactive", sorted(approved["interactive"]), approved))
-        for rid in full_reports:
-            files.update(assets.report_files(rid, approved))
-    else:
-        for f in sorted((C.STATIC).rglob("*")):
-            if f.is_file():
-                files["assets/site/" + f.relative_to(C.STATIC).as_posix()] = f.read_bytes()
-        if r.analytics_enabled():
-            files["assets/site/metrika.js"] = (C.SITE / "optional" / "metrika.js").read_bytes()
-        files["assets/css/qstat.css"] = (C.WEB / "assets" / "css" / "qstat.css").read_bytes()
-        files["components/theme-boot.js"] = (C.WEB / "components" / "theme-boot.js").read_bytes()
-        if full_reports or cs2_full:
-            for sub in ("assets", "components"):
-                for f in sorted((C.WEB / sub).rglob("*")):
-                    if f.is_file():
-                        copies[f.relative_to(C.WEB).as_posix()] = f
-            for rid in full_reports:
-                for f in sorted((C.WEB / "reports" / rid).rglob("*")):
-                    if f.is_file():
-                        copies[f.relative_to(C.WEB).as_posix()] = f
-    for rid in full_reports:   # the report page itself: a copy of index.html with site metadata (sources unchanged)
-        st = site.study(rid)
+    copies.update(_public_files(C.STATIC, "assets/site/"))
+    if r.analytics_enabled():   # the consent script is shipped only with Metrika (QSTAT_SIMPLIFIED_BUILD_PLAN §6)
+        copies["assets/site/consent.js"] = C.SITE / "analytics" / "consent.js"
+    copies.update(_public_files(C.WEB / "assets", "assets/"))
+    copies.update(_public_files(C.WEB / "components", "components/"))
+    full_reports = [rid for rid in C.REPORT_IDS if site.policy.report_mode(rid) == "full"]
+    cs2_full = site.policy.report_mode("cs2-tournament") == "full"
+    for rid in full_reports:
+        copies.update(_public_files(C.WEB / "reports" / rid, f"reports/{rid}/"))
+        st = site.study(rid)   # the report page itself: a copy of index.html with site metadata
         files[f"reports/{rid}/index.html"] = reports.report_index(r, st)
         r.pages.append({"path": st["report"], "lang": "ru", "title": st["title"]["ru"], "description": st["question"]["ru"],
-                        "alternates": {"ru": st["report"]}, "indexable": not r.local, "kind": "report"})
+                        "alternates": {"ru": st["report"]}, "indexable": profile == "production", "kind": "report"})
     if cs2_full:
         st = site.study("cs2-tournament")
         files.update(reports.cs2_files(r, st))
         full_reports = full_reports + ["cs2-tournament"]
         r.pages.append({"path": st["report"], "lang": "ru", "title": st["title"]["ru"], "description": st["question"]["ru"],
-                        "alternates": {"ru": st["report"]}, "indexable": not r.local, "kind": "report"})
-    for name in site.policy.defaults.get("verification_files", []):   # webmaster verification (owner decision)
-        if "/" not in name and (C.ARCHIVE / name).is_file():
-            copies[name] = C.ARCHIVE / name
-    for up in sorted(r.uploads):
-        copies["wp-content/uploads/" + up] = C.UPLOADS / up
+                        "alternates": {"ru": st["report"]}, "indexable": profile == "production", "kind": "report"})
+    for up in sorted(r.uploads):   # old-site images: the prepared copies in site/media (python -m src.site.media)
+        copies["wp-content/uploads/" + up] = C.MEDIA / "uploads" / up
 
     files["sitemap.xml"] = sitemap(r)
+    for k in files:
+        copies.pop(k, None)   # generated files replace copied sources (report index.html with site metadata)
 
-    # write (clean output dir first: the build is the only writer of dist/<profile>)
-    if out.exists():
-        shutil.rmtree(out)
+    # write into an empty temporary folder; replace the output only when everything was written (AC-4)
+    tmp = out.parent / ("_tmp-" + out.name)
+    if tmp.exists():
+        shutil.rmtree(tmp)
     manifest = {}
     for rel in sorted(set(files) | set(copies)):
-        dest = out / rel
+        dest = tmp / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         if rel in files:
             data = files[rel]
@@ -236,18 +223,22 @@ def build(profile: str, base_url: str = C.BASE_URL, out: Path | None = None) -> 
             data = copies[rel].read_bytes()
         dest.write_bytes(data)
         manifest[rel] = hashlib.sha256(data).hexdigest()
+    if out.exists():
+        shutil.rmtree(out)
+    tmp.rename(out)
 
     meta = C.DIST / "_build" / profile
     meta.mkdir(parents=True, exist_ok=True)
     report = {
-        "profile": profile, "base_url": base_url, "files": len(manifest), "bytes": sum((out / k).stat().st_size for k in manifest),
+        "profile": profile, "output": out.relative_to(C.ROOT).as_posix() if out.is_relative_to(C.ROOT) else out.as_posix(),
+        "base_url": base_url, "files": len(manifest), "bytes": sum((out / k).stat().st_size for k in manifest),
         "pages": len(r.pages), "uploads_copied": sorted(r.uploads), "full_reports": full_reports,
-        "policy_version": site.policy.data.get("version"), "production_ready": bool(site.policy.data.get("production_ready")),
-        "posts": {str(p.id): site.policy.effective_post_mode(p.id) for p in site.posts},
-        "reports": {s["id"]: site.policy.effective_report_mode(s["id"]) for s in site.studies},
+        "publish_version": site.policy.data.get("version"),
+        "posts": {str(p.id): site.policy.post_mode(p.id) for p in site.posts},
+        "reports": {s["id"]: site.policy.report_mode(s["id"]) for s in site.studies},
         "media_410_reclassified_404": R["media_410_reclassified_404"],
-        "excluded_unapproved": excluded_unapproved,
-        "cs2_variant": (site.policy.report_entry("cs2-tournament").get("variant") if public else reports.cs2.lock()["local_variant"]) if cs2_full else None,
+        "cs2_variant": site.policy.report_entry("cs2-tournament").get("variant") if cs2_full else None,
+        "analytics": r.analytics_enabled(),
     }
     (meta / "MANIFEST.json").write_text(json.dumps(manifest, indent=0, sort_keys=True), encoding="utf-8")
     (meta / "build.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
@@ -299,13 +290,13 @@ def _post_label(site, p) -> tuple[str, str]:
 def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", choices=["local", "production", "staging", "all"], default="local")
+    ap.add_argument("--profile", choices=["production", "staging", "all"], default="production",
+                    help="production = the site (dist/site, also the local preview); staging = the same content for the test subdomain")
     ap.add_argument("--base-url", default=C.BASE_URL, help="absolute site URL used in canonical/OG/redirects (e.g. a staging subdomain)")
     a = ap.parse_args(argv)
-    for prof in (["local", "production"] if a.profile == "all" else [a.profile]):
+    for prof in (list(C.PROFILES) if a.profile == "all" else [a.profile]):
         rep = build(prof, a.base_url)
-        print(f"[{prof}] {rep['pages']} pages, {rep['files']} files, {rep['bytes'] / 1e6:.1f} MB -> {C.PROFILES[prof].relative_to(C.ROOT)}"
-              f"{'' if prof == 'local' else ' (PRELIMINARY — not for upload)' if not rep['production_ready'] else ''}")
+        print(f"[{prof}] {rep['pages']} pages, {rep['files']} files, {rep['bytes'] / 1e6:.1f} MB -> {rep['output']}")
     return 0
 
 

@@ -38,7 +38,7 @@ export function render(main, ctx) {
       p('m_sources_repro', { both: i18n.pct(repro.winrate_both_perspectives, 2), own: i18n.pct(repro.winrate_player_perspective, 1), avg: i18n.num(repro.avg_wins_per_run, 2) }),
       tbl('m-sha', [t('col_file'), 'SHA-256', t('col_bytes')], shaRows, [0, 1])),
     sec('selection', t('m_selection_title'), p('m_selection_1'), funnel,
-      p('m_privacy_toggle', { others: n(m.recorders.other_main), runs: n(m.recorders.other_main_runs) }),
+      p('m_privacy_toggle'),
       p('m_status_1', { mismatch: n((q.declared_vs_recorded_mismatch.contradictory || 0) + (q.declared_vs_recorded_mismatch.partial_log || 0)), incomplete: n(q.log_incomplete_total) }),
       statusTbl, p('m_sets_1'), setsTbl),
     sec('codes', t('m_codes_title'), p('m_codes_1', { total: n(q.fight_codes.total), ok: n(q.fight_codes.ok) }), codesTbl,

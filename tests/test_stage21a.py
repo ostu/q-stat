@@ -13,7 +13,7 @@ import json
 import pytest
 
 from src.site import check, cs2
-from test_stage20c import iso  # noqa: F401  (iso is a fixture)
+from site_iso import iso  # noqa: F401  (iso is a fixture)
 
 T = cs2.ECHARTS_SRC
 FILES = {"theme-boot.js", "i18n.js", "build.js", "data.js", "app.js", "styles.css", "index.html"}
@@ -60,16 +60,16 @@ def test_s20_06_substring_bypasses_are_rejected(case):
 
 
 def _installed():
-    """The local profile's installed CS2 page as produced by the build (the real integrated index.html)."""
+    """The installed CS2 page of the public build (the real integrated index.html)."""
     from src.site import config as C
     from src.site.build import build
-    d = C.PROFILES["local"] / "reports" / "cs2-tournament"
+    d = C.PROFILES["production"] / "reports" / "cs2-tournament"
     if not (d / "manifest.json").is_file():
-        build("local")
+        build("production")
     return d
 
 
-@pytest.mark.skipif(not cs2.available(), reason="pinned CS2 build not present")
+@pytest.mark.skipif(not cs2.available("aggregated"), reason="pinned CS2 build not present")
 def test_s20_06_real_integrated_page_passes_the_parsed_check():
     d = _installed()
     files = json.loads((d / "manifest.json").read_text(encoding="utf-8"))["files"]
@@ -77,14 +77,14 @@ def test_s20_06_real_integrated_page_passes_the_parsed_check():
     assert cs2.verify_integrated(d) == []
 
 
-@pytest.mark.skipif(not cs2.available(), reason="pinned CS2 build not present")
+@pytest.mark.skipif(not cs2.available("aggregated"), reason="pinned CS2 build not present")
 def test_s20_06_codex_style_rewrite_with_consistent_manifest_is_detected(iso):
     """The page is rewritten (trusted tag commented out, ECharts from another host) and the manifest hash of
     index.html is updated so that every hash check passes: only the parsed check can see it — in the site check of
     the local profile as well."""
     from src.site.build import build
-    build("local")
-    root = iso.out("local")
+    build("production")
+    root = iso.out("production")
     d = root / "reports" / "cs2-tournament"
     page = d / "index.html"
     html = page.read_text(encoding="utf-8")
@@ -97,4 +97,4 @@ def test_s20_06_codex_style_rewrite_with_consistent_manifest_is_detected(iso):
     (d / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
     probs = cs2.verify_integrated(d)
     assert any("does not load ECharts from the trusted shared address" in p for p in probs), probs
-    assert "index.html does not load ECharts from the trusted shared address" in check.cs2_integrity_errors(root, "local")
+    assert "index.html does not load ECharts from the trusted shared address" in check.cs2_integrity_errors(root, "production")

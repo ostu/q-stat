@@ -44,7 +44,7 @@ export function render(main, ctx) {
   const rows = f.map((x) => h('tr', {}, h('td', { class: 'l' }, i18n.t('funnel_' + x.step)), h('td', {}, i18n.num(x.runs))));
 
   main.append(h('div', { class: 'qs-grid' },
-    h('div', { class: 'qs-col-12 qs-info', 'data-testid': 'ov-how-to-read', html: i18n.t('ov_how_to_read', { runs: i18n.num(author), others: i18n.num(model.meta.recorders.other_main_runs) }) }),
+    h('div', { class: 'qs-col-12 qs-info', 'data-testid': 'ov-how-to-read', html: i18n.t('ov_how_to_read', { runs: i18n.num(author) }) }),
     kpi('runs', i18n.t('kpi_runs'), i18n.num(s.n.runs), i18n.t('kpi_runs_meta', { final: i18n.num(s.n.final), fights: i18n.num(s.n.fights) })),
     kpi('winrate', i18n.t('kpi_winrate'), wr ? pct(wr[2]) : i18n.t('na'),
       wr ? i18n.t('kpi_winrate_meta', { ci: ci([wr[3], wr[4]], pct), cci: ci(k.winrate_cluster_ci, pct) }) : ''),

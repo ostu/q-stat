@@ -154,7 +154,7 @@
  "tab_popularity": "Популярность",
  "tab_generations": "Поколения контента",
  "tab_statuses": "Статусы публикации",
- "footer_catalog": "Каталог панорам: Google Street View Publish API (метаданные, срез 27.11.2026, выгрузка владельцем). Границы: Natural Earth (public domain). Населённые пункты: GeoNames (geonames.org), лицензия CC BY 4.0. Google Maps Impact: скриншот владельца 27.11.2026.",
+ "footer_catalog": "Каталог панорам: Google Street View Publish API (метаданные, срез 27.11.2026, выгрузка владельцем). Границы: Natural Earth (public domain). Населённые пункты: GeoNames (geonames.org), лицензия CC BY 4.0. Google Maps Impact: скриншот владельца 27.11.2026. Число просмотров — по данным Google Maps. Проект не связан с Google; изображения и логотипы Google не используются.",
  "src_catalog": "Источник: каталог Street View Publish API, срез {date}",
  "cset": "Набор",
  "cset_all": "Весь каталог",

@@ -171,7 +171,7 @@ class Snapshot:
     entity_ids: set
     sync: dict                          # S1 <-> S2 reconciliation (counts only)
     s1_repro: dict                      # historical measures reproduced on S1
-    recorders: dict                     # counts only: {"author": 1, "other_main": n, "free": n}
+    recorders: dict                     # Stage 21b: empty — nothing about other recorders is kept for publication
     lock: dict
 
 
@@ -222,21 +222,20 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def _s1(snapshot: Path, author: str) -> tuple[list[dict], dict]:
-    """S1 runs (for reconciliation) and the original measures recomputed from the cached tables."""
+    """The author's S1 runs (for reconciliation) and the original measures recomputed on them from the cached
+    tables. Stage 21b (D-HSD-1): the public report contains only the owner's runs — measures over the whole S1
+    cache (other recorders included) are no longer computed for publication."""
     cache = snapshot / "pbix_cache"
-    game = [r for r in _read_csv(cache / "game.csv") if norm(r.get("player"))]
-    fights = _read_csv(cache / "fights.csv")
-    ft = [r for r in _read_csv(cache / "_fTable.csv") if r.get("language") == "ru"]
+    game = [r for r in _read_csv(cache / "game.csv") if norm(r.get("player")) == author]
+    gi_author = {norm(r["gIndex"]) for r in game}
+    fights = [r for r in _read_csv(cache / "fights.csv") if norm(r["gIndex"]) in gi_author]
     pf = [r for r in fights if r.get("deck") == "playerDeck"]
-    gi_author = {norm(r["gIndex"]) for r in game if norm(r["player"]) == author}
-    pfa = [r for r in pf if norm(r["gIndex"]) in gi_author]
     rate = lambda rows: sum(int(norm(r["win"])) for r in rows) / len(rows)  # noqa: E731
     repro = {
         "runs": len(game), "fights_player_perspective": len(pf),
-        "winrate_both_perspectives": round(rate(ft), 4),
+        "winrate_both_perspectives": round(rate(fights), 4),     # the original measure counts both sides (E1)
         "winrate_player_perspective": round(rate(pf), 4),
         "avg_wins_per_run": round(sum(int(norm(r["wins"])) for r in game) / len(game), 3),
-        "saved_state_author_runs": len(gi_author), "saved_state_author_winrate": round(rate(pfa), 4),
     }
     return game, repro
 
@@ -255,7 +254,6 @@ def load(snapshot: Path = SNAPSHOT, pbit: Path = PBIT, verify: bool = True) -> S
     entity_ids = set(dicts["classes"])
     raw_main = [r for r in sheet_records(main["figths"]) if norm(r.get("player"))]
     raw_free = [r for r in sheet_records(free["fights"]) if norm(r.get("player"))]
-    others = {norm(r["player"]) for r in raw_main} - {author}
     runs = []
     for source, rows in (("main", raw_main), ("free", raw_free)):
         for r in rows:
@@ -267,18 +265,19 @@ def load(snapshot: Path = SNAPSHOT, pbit: Path = PBIT, verify: bool = True) -> S
             run.patch = patch_of(run.date, patches)
             classify(run)
             runs.append(run)
-    # S1 <-> S2 (same nickname-based keys as the Stage 5 diagnostics; only counts are kept)
+    # S1 <-> S2 for the author's runs (same nickname-based keys as the Stage 5 diagnostics; only counts are kept)
     s1_game, repro = _s1(snapshot, author)
     s1_max = max(norm_date(r["duelDate"]) for r in s1_game)
     k1 = {}
     for r in s1_game:
         k1[_run_key(r)] = k1.get(_run_key(r), 0) + 1
-    s2_upto = [r for r in raw_main + raw_free if norm_date(r.get("duelDate")) <= s1_max]
+    own = [r for r in raw_main if norm(r["player"]) == author]
+    s2_upto = [r for r in own if norm_date(r.get("duelDate")) <= s1_max]
     k2 = {}
     for r in s2_upto:
         k2[_run_key(r)] = k2.get(_run_key(r), 0) + 1
     exact = sum(min(c, k2.get(k, 0)) for k, c in k1.items())
-    after = [r for r in raw_main + raw_free if norm_date(r.get("duelDate")) > s1_max]
+    after = [r for r in own if norm_date(r.get("duelDate")) > s1_max]
     loose = lambda r: (norm(r["player"]), norm_date(r.get("duelDate")))  # noqa: E731
     changed_fields = {}
     s2_unmatched = [r for r in s2_upto if k1.get(_run_key(r), 0) == 0]
@@ -294,11 +293,7 @@ def load(snapshot: Path = SNAPSHOT, pbit: Path = PBIT, verify: bool = True) -> S
             "exact_matches": exact, "s1_only": len(s1_game) - exact, "s2_only_upto": len(s2_upto) - exact,
             "changed_fields": changed_fields, "s2_runs_after": len(after),
             # months only: exact dates of individual runs are not published
-            "s2_after_months": sorted({norm_date(r["duelDate"])[:7] for r in after}),
-            "s2_after_all_author": all(norm(r["player"]) == author for r in after)}
-    recorders = {"author": 1, "other_main": len(others),
-                 "free": len({norm(r["player"]) for r in raw_free}),
-                 "other_main_runs": sum(1 for r in raw_main if norm(r["player"]) != author)}
-    del author, others
+            "s2_after_months": sorted({norm_date(r["duelDate"])[:7] for r in after})}
+    del author
     return Snapshot(runs=runs, dicts=dicts, patches=patches, entity_ids=entity_ids, sync=sync, s1_repro=repro,
-                    recorders=recorders, lock=lock)
+                    recorders={}, lock=lock)
