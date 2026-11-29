@@ -148,7 +148,7 @@ def test_methodology_errors_rights_comparability(browser, base_url):
         assert page.locator("[data-testid='comparability-table'] tbody tr").count() == 8
         assert page.locator("[data-testid='provenance-table'] tbody tr").count() == 8
         t = page.locator("main").inner_text()
-        for must in ("WS-10", "1259", "Natural Earth", "«Путёвка»", "q-stat-ru/waste", "data.csv"):
+        for must in ("29.11.2026", "1259", "Natural Earth", "«Путёвка»", "q-stat-ru/waste", "data.csv"):
             assert must in t, must
     finally:
         close(page)

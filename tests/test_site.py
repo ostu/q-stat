@@ -43,8 +43,11 @@ def _meta() -> dict:
 
 @pytest.fixture(scope="module")
 def builds():
-    out = {p: build(p) for p in ("local", "production")}
-    return out
+    """The one public build (dist/site) and its staging variant (Stage 21b)."""
+    return {"production": build("production"), "staging": build("staging")}
+
+
+PUTYOVKA = (85, 123)   # team «Путёвка»: the owner confirmed the rights and the publication of the names (Stage 21a)
 
 
 # ------------------------------------------------------------------ content migration
@@ -104,26 +107,34 @@ def test_powerbi_embeds_replaced_and_inventoried():
         assert "powerbi.com/view" not in t and "<iframe" not in t, f
 
 
-def test_team_names_withheld_in_repository_content():
+def test_team_names_only_for_the_confirmed_team():
+    """Names of team members appear only in the articles of the team whose rights the owner confirmed (85, 123);
+    the 2020 hackathon teams keep role labels (Q6)."""
+    allowed = {_meta()[pid] for pid in PUTYOVKA}
     for f in list(C.POSTS.rglob("*")) + list(C.CONTENT.glob("*.toml")) + list(C.STUDIES.glob("*.toml")):
-        if f.is_file():
+        if f.is_file() and f.parent not in allowed:
             assert not _tokens(f.read_text(encoding="utf-8")) & TEAM_TOKEN_HASHES, f.name
-    for pid in (85, 123, 270, 282):
+    for pid in (270, 282):
         m = tomllib.loads((_meta()[pid] / "meta.toml").read_text(encoding="utf-8"))
         assert m["team_names_withheld"] >= 3
+    for pid in PUTYOVKA:
+        m = tomllib.loads((_meta()[pid] / "meta.toml").read_text(encoding="utf-8"))
+        assert "team_names_withheld" not in m
 
 
-@pytest.mark.skipif(not (C.ORIGINALS / "0270").exists(), reason="local full-text layer not present")
-def test_name_check_is_effective_on_originals():
-    t = (C.ORIGINALS / "0270" / "body.ru.html").read_text(encoding="utf-8")
-    assert _tokens(t) & TEAM_TOKEN_HASHES  # the hashes do detect the names in the local full text
+def test_name_check_is_effective():
+    t = (_meta()[85] / "body.ru.html").read_text(encoding="utf-8")
+    assert _tokens(t) & TEAM_TOKEN_HASHES  # the hashes do detect the names (published for team «Путёвка»)
 
 
-def test_withheld_links_in_committed_text():
+def test_withheld_and_restored_links_in_committed_text():
     for f in C.POSTS.rglob("body.*.html"):
         t = f.read_text(encoding="utf-8")
-        assert "docs.google.com/spreadsheets" not in t and "facebook.com/" not in t and "vk.com/" not in t, f
-        assert not re.search(r"google\.[a-z.]+/maps", t), f
+        assert "docs.google.com/spreadsheets" not in t, f                     # hs-duels sheets (A9 / Q7)
+        if "facebook.com/" in t or "vk.com/" in t:
+            assert f.parent == _meta()[74], f                                # only the owner's profiles on «About»
+        if re.search(r"google\.[a-z.]+/maps", t):
+            assert f.parent in (_meta()[199], _meta()[250]), f               # public maps restored (owner, Stage 21a)
 
 
 PBI = "https://app.powerbi" + ".com/view" + "?r=abc"   # split so that the secrets scanner does not flag the fixture
@@ -140,13 +151,13 @@ def test_cleaner_whitelist():
 
 # ------------------------------------------------------------------ builds
 def test_builds_pass_checks(builds):
-    for prof in ("local", "production"):
+    for prof in ("production", "staging"):
         res = check(prof)
         assert res["errors"] == [], res["errors"][:10]
 
 
 def test_all_historical_urls_exist(builds):
-    for prof in ("local", "production"):
+    for prof in ("production", "staging"):
         root = C.PROFILES[prof]
         for r in REGISTRY:
             slug = unquote(r["slug"])
@@ -199,44 +210,32 @@ def test_sitemap_rss_robots(builds):
     items = ET.parse(root / "feed" / "index.xml").getroot().findall("channel/item")
     assert len(items) >= 15
     assert "Sitemap: https://q-stat.ru/sitemap.xml" in (root / "robots.txt").read_text(encoding="utf-8")
-    assert "Disallow: /" in (C.PROFILES["local"] / "robots.txt").read_text(encoding="utf-8")
+    assert "Disallow: /\n" in (C.PROFILES["staging"] / "robots.txt").read_text(encoding="utf-8")
 
 
 def test_search_index(builds):
     for lang in C.LANGS:
-        idx = json.loads((C.PROFILES["local"] / "assets" / "site" / f"search-index.{lang}.json").read_text(encoding="utf-8"))
+        idx = json.loads((C.PROFILES["production"] / "assets" / "site" / f"search-index.{lang}.json").read_text(encoding="utf-8"))
         urls = {i["u"] for i in idx}
         assert len([i for i in idx if i.get("k") == "study"]) == 9
         assert any(("мультимер" if lang == "ru" else "multimeasure") in i["x"] for i in idx)
         assert "/dtp-russia/" in urls or "/en/dtp-russia/" in urls
 
 
-def test_production_deny_by_default(builds):
+def test_public_build_contents(builds):
+    """One public build: all nine reports, only the listed old-site images, no local-only material."""
     root = C.PROFILES["production"]
-    assert not (root / "wp-content").exists()                # no screenshot or photo without confirmed rights
-    assert not list(root.glob("reports/*/app.js"))           # no interactive report before Stage 19-21 decisions
-    assert not (root / "reports" / "cs2-tournament" / "data").exists()
-    for f in root.rglob("*"):
-        if f.is_file() and f.suffix in (".html", ".json", ".xml"):
-            t = f.read_text(encoding="utf-8")
-            assert not _tokens(t) & TEAM_TOKEN_HASHES, f
-    card = (root / "lod2020-final" / "index.html").read_text(encoding="utf-8")
-    assert "Наша команда" not in card and "card_note_post" not in card
-    pol = tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8"))
-    assert pol["production_ready"] is False and pol["defaults"]["media_rights"] == []
-
-
-def test_local_build_flags_and_full_text(builds):
-    root = C.PROFILES["local"]
-    assert (root / "reports" / "waste" / "index.html").exists()
-    t = (root / "lod2020-final" / "index.html").read_text(encoding="utf-8")
-    assert 'class="local-flag-block"' in t and 'noindex, nofollow' in t
-    assert (root / "wp-content" / "uploads" / "2020" / "01" / "pbi04_s1.jpg").exists()
-    copied = {p.relative_to(root / "wp-content" / "uploads").as_posix() for p in (root / "wp-content" / "uploads").rglob("*") if p.is_file()}
-    reg = {m["path"]: m for m in json.loads((C.CONTENT / "media_registry.json").read_text(encoding="utf-8"))}
-    review = tomllib.loads((C.CONTENT / "media_review.toml").read_text(encoding="utf-8"))["files"]
-    owner_page = {p for p, v in review.items() if v["recommendation"] == "ok-after-owner-confirms"}   # local review page (Stage 19)
-    assert copied <= {p for p, m in reg.items() if m["copy_local"]} | owner_page   # never the whole uploads
+    pub = tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8"))
+    copied = sorted(p.relative_to(root / "wp-content" / "uploads").as_posix() for p in (root / "wp-content" / "uploads").rglob("*") if p.is_file())
+    assert copied == sorted(pub["media"]["files"])
+    for rid in C.REPORT_IDS:
+        assert (root / "reports" / rid / "app.js").exists(), rid
+    assert not (root / "_owner").exists() and not list(root.rglob("*local-flag*"))
+    for f in root.rglob("*.html"):
+        assert 'class="local-' not in f.read_text(encoding="utf-8"), f
+    for slug in ("lod2020-final", "lod2020-gazprombank"):                    # role labels, no names (Q6)
+        t = (root / slug / "index.html").read_text(encoding="utf-8")
+        assert not _tokens(t) & TEAM_TOKEN_HASHES and "Участник 1" in t
 
 
 def test_media_registry_covers_all_uploads():
@@ -347,10 +346,10 @@ def test_local_server_routes(builds):
 def test_metrika_off_by_default_and_guarded(tmp_path, monkeypatch, builds):
     cfg = tomllib.loads((C.SITE / "analytics.toml").read_text(encoding="utf-8"))
     assert cfg["metrika"]["enabled"] is False and cfg["metrika"]["counter_id"] == ""
-    for prof in ("local", "production"):
+    for prof in ("production", "staging"):
         for f in C.PROFILES[prof].rglob("*.html"):
             assert "mc.yandex" not in f.read_text(encoding="utf-8")
-        assert not (C.PROFILES[prof] / "assets" / "site" / "metrika.js").exists()
+        assert not (C.PROFILES[prof] / "assets" / "site" / "consent.js").exists()
     import src.site.build as B
     site_dir = tmp_path / "site"
     shutil.copytree(C.SITE, site_dir)

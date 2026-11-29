@@ -21,7 +21,7 @@ PAGES = ["/", "/en/", "/reports/", "/articles/", "/archive/", "/2019/11/", "/cat
 def site_urls():
     urls = {}
     servers = []
-    for prof in ("local", "production"):
+    for prof in ("production", "staging"):   # one public build and its staging variant (Stage 21b)
         if not (C.PROFILES[prof] / "index.html").exists():
             build(prof)
         srv = make_server(C.PROFILES[prof])
@@ -47,7 +47,7 @@ def open_page(browser, base, path, width=1440, height=900, scheme="light", mobil
     return page
 
 
-@pytest.mark.parametrize("prof", ["local", "production"])
+@pytest.mark.parametrize("prof", ["production", "staging"])
 @pytest.mark.parametrize("path", PAGES)
 def test_pages_clean(browser, site_urls, prof, path):
     page = open_page(browser, site_urls[prof], path)
@@ -63,7 +63,7 @@ def test_pages_clean(browser, site_urls, prof, path):
 @pytest.mark.parametrize("width", [390, 768, 1100])
 @pytest.mark.parametrize("path", ["/", "/reports/", "/creating-a-table-using-multimeasures/", "/date-total-vs-by-day/", "/archive/"])
 def test_responsive_no_horizontal_scroll(browser, site_urls, width, path):
-    page = open_page(browser, site_urls["local"], path, width=width, height=900, mobile=width < 768)
+    page = open_page(browser, site_urls["production"], path, width=width, height=900, mobile=width < 768)
     try:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
         # long code / tables scroll inside their own box
@@ -143,7 +143,7 @@ def test_search(browser, site_urls):
 
 
 def test_study_filter(browser, site_urls):
-    page = open_page(browser, site_urls["local"], "/reports/")
+    page = open_page(browser, site_urls["production"], "/reports/")
     try:
         page.click("[data-filter='waste']")
         visible = page.locator(".study-grid--catalogue .study-card:visible")
@@ -154,8 +154,8 @@ def test_study_filter(browser, site_urls):
         page._qs["ctx"].close()
 
 
-def test_local_report_links_work(browser, site_urls):
-    page = open_page(browser, site_urls["local"], "/dtp-russia/")
+def test_report_links_from_articles_work(browser, site_urls):
+    page = open_page(browser, site_urls["production"], "/dtp-russia/")
     try:
         link = page.locator(".update a.btn--primary")
         assert link.count() == 1
@@ -176,19 +176,19 @@ def test_404_page(browser, site_urls):
 
 
 SHOT_SPECS = [
-    ("home-desktop-light", "local", "/", 1440, 900, "light", False, True),
-    ("home-desktop-dark", "local", "/", 1440, 900, "dark", False, False),
-    ("home-mobile-light", "local", "/", 390, 844, "light", True, True),
+    ("home-desktop-light", "production", "/", 1440, 900, "light", False, True),
+    ("home-desktop-dark", "production", "/", 1440, 900, "dark", False, False),
+    ("home-mobile-light", "production", "/", 390, 844, "light", True, True),
     ("home-mobile-dark", "production", "/", 390, 844, "dark", True, False),
     ("home-production-desktop", "production", "/", 1440, 900, "light", False, True),
-    ("article-desktop", "local", "/creating-a-table-using-multimeasures/", 1440, 900, "light", False, False),
-    ("article-desktop-dark", "local", "/date-total-vs-by-day/", 1440, 900, "dark", False, False),
-    ("article-mobile", "local", "/coronavirus-2019-ncov/", 390, 844, "light", True, False),
-    ("article-update-block", "local", "/dtp-russia/", 1440, 900, "light", False, True),
+    ("article-desktop", "production", "/creating-a-table-using-multimeasures/", 1440, 900, "light", False, False),
+    ("article-desktop-dark", "production", "/date-total-vs-by-day/", 1440, 900, "dark", False, False),
+    ("article-mobile", "production", "/coronavirus-2019-ncov/", 390, 844, "light", True, False),
+    ("article-update-block", "production", "/dtp-russia/", 1440, 900, "light", False, True),
     ("article-team-card-production", "production", "/lod2020-final/", 1440, 900, "light", False, False),
-    ("article-local-flags", "local", "/time-period-selection/", 1440, 900, "light", False, False),
-    ("studies-desktop", "local", "/reports/", 1440, 900, "light", False, True),
-    ("studies-mobile", "local", "/reports/", 390, 844, "dark", True, False),
+    ("article-tutorial-images", "production", "/time-period-selection/", 1440, 900, "light", False, False),
+    ("studies-desktop", "production", "/reports/", 1440, 900, "light", False, True),
+    ("studies-mobile", "production", "/reports/", 390, 844, "dark", True, False),
     ("study-card-production", "production", "/reports/voting2018/", 1440, 900, "light", False, False),
     ("search-desktop", "production", "/search/?q=отходы", 1440, 900, "light", False, False),
     ("search-mobile", "production", "/search/?q=power bi", 390, 844, "dark", True, False),
@@ -209,8 +209,8 @@ def test_screenshots(browser, site_urls, spec):
     try:
         if path.startswith("/search/"):
             page.wait_for_selector("#search-results li", timeout=5000)
-        if name in ("article-update-block", "article-local-flags"):
-            page.locator(".update" if name == "article-update-block" else ".local-flag").first.scroll_into_view_if_needed()
+        if name in ("article-update-block", "article-tutorial-images"):
+            page.locator(".update" if name == "article-update-block" else ".prose img").first.scroll_into_view_if_needed()
             page.screenshot(path=str(SHOTS / f"{name}.png"))
         else:
             page.screenshot(path=str(SHOTS / f"{name}.png"), full_page=full)

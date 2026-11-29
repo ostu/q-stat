@@ -15,15 +15,15 @@ from src.site.serve import make_server
 pytestmark = pytest.mark.e2e
 SHOTS = C.ROOT / "_docs" / "screenshots" / "site19"
 SHOTS_PRIVATE = C.ROOT / "data" / "derived" / "site" / "screenshots"
-HAS_CS2 = cs2.available()
+HAS_CS2 = cs2.available("aggregated")   # the published CS2 variant (site/publish.toml)
 READY = "body[data-ready='1']"
 
 
 @pytest.fixture(scope="module")
 def base():
-    if not (C.PROFILES["local"] / "reports" / "waste" / "index.html").exists():
-        build("local")
-    srv = make_server(C.PROFILES["local"])
+    if not (C.PROFILES["production"] / "reports" / "waste" / "index.html").exists():
+        build("production")
+    srv = make_server(C.PROFILES["production"])
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_address[1]}"
     srv.shutdown()
@@ -147,7 +147,9 @@ def test_cs2_v2_in_site(browser, base, variant):
         assert page.evaluate("echarts.version") == "6.1.0"                    # the shared local copy
         assert page.get_attribute("html", "lang") == lang and page.get_attribute("html", "data-theme") == scheme
         assert page.get_by_test_id("site-home").get_attribute("href") == ("/en/" if lang == "en" else "/")
-        for sec in ("overview", "players", "teams", "teammap", "rating", "methodology"):
+        present = page.evaluate("""() => [...new Set([...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href').slice(1)))]""")
+        assert "players" not in present                                      # aggregated variant: no player profiles
+        for sec in [s for s in ("overview", "teams", "teammap", "rating", "methodology") if s in present]:
             page.goto(base + f"/reports/cs2-tournament/?lang={lang}#{sec}")
             page.wait_for_selector(f"main[data-section='{sec}']", timeout=30000)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), sec
@@ -187,12 +189,11 @@ SHOT_SPECS = [
     ("report-en-dark-waste", "/reports/waste/?lang=en", 1440, 900, "dark", False, False, SHOTS),
     ("report-mobile-wasteRussia-history", "/reports/wasteRussia/#history", 390, 844, "light", True, False, SHOTS),
     ("report-tablet-coronavirus", "/reports/coronavirus/", 768, 1024, "dark", False, False, SHOTS),
-    ("owner-images-local", "/_owner/images/", 1440, 900, "light", False, True, SHOTS_PRIVATE),
     ("cs2-v2-overview-desktop", "/reports/cs2-tournament/?lang=ru#overview", 1440, 900, "light", False, True, SHOTS_PRIVATE),
     ("cs2-v2-teammap-desktop-dark", "/reports/cs2-tournament/?lang=en#teammap", 1440, 900, "dark", False, False, SHOTS_PRIVATE),
     ("cs2-v2-rating-desktop", "/reports/cs2-tournament/?lang=ru#rating", 1440, 900, "light", False, True, SHOTS_PRIVATE),
     ("cs2-v2-overview-mobile", "/reports/cs2-tournament/?lang=ru#overview", 390, 844, "light", True, False, SHOTS_PRIVATE),
-    ("cs2-v2-players-mobile-dark", "/reports/cs2-tournament/?lang=en#players", 390, 844, "dark", True, False, SHOTS_PRIVATE),
+    ("cs2-v2-teams-mobile-dark", "/reports/cs2-tournament/?lang=en#teams", 390, 844, "dark", True, False, SHOTS_PRIVATE),
 ]
 
 

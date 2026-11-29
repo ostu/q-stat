@@ -143,8 +143,10 @@ def _close(a, b):
 def test_counts_and_subsets(built):
     q, meta = built["quality"], built["meta"]
     f = {x["step"]: x["runs"] for x in meta["funnel"]}
-    assert f["s2_rows"] + f["excluded_free_sheet"] + f["excluded_other_recorders"] + f["excluded_casual"] + f["excluded_duplicates"] == f["analytic_runs"]
-    assert f["analytic_runs"] == 260 and f["excluded_free_sheet"] == -5 and f["excluded_other_recorders"] == -25
+    # Stage 21b (D-HSD-1): the public funnel starts from the author's own records — nothing about other recorders
+    assert list(f) == ["author_rows", "excluded_casual", "excluded_duplicates", "analytic_runs"]
+    assert f["author_rows"] + f["excluded_casual"] + f["excluded_duplicates"] == f["analytic_runs"] == 260
+    assert f["excluded_casual"] == -4 and "recorders" not in meta and "recorders" not in q
     assert sum(q["status"].values()) == 260
     assert q["sets"] == {"final": 250, "fights": 250, "sequence": 249, "economy": 250}
     s = built["stats"]["all"]
@@ -161,9 +163,11 @@ def test_counts_and_subsets(built):
 @needs_snapshot
 def test_reconciliation_and_reproduction(built):
     q = built["quality"]
+    # Stage 21b (D-HSD-1): reproduction and reconciliation on the author's runs only
     assert q["s1_reproduction"]["winrate_both_perspectives"] == 0.5          # error E1 reproduced
-    assert q["s1_s2_sync"]["exact_matches"] == 275 and q["s1_s2_sync"]["changed_fields"] == {"deck": 1}
-    assert q["s1_s2_sync"]["s2_runs_after"] == 18 and q["s1_s2_sync"]["s2_after_all_author"]
+    assert q["s1_reproduction"]["runs"] == q["s1_s2_sync"]["s1_runs"] == 246
+    assert q["s1_s2_sync"]["exact_matches"] == 245 and q["s1_s2_sync"]["changed_fields"] == {"deck": 1}
+    assert q["s1_s2_sync"]["s2_runs_after"] == 18 and "s2_after_all_author" not in q["s1_s2_sync"]
 
 
 @needs_snapshot

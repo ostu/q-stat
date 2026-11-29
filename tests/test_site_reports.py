@@ -13,30 +13,31 @@ from src.site.build import build
 from src.site.check import check
 
 STUDIES = {s["id"]: s for s in (tomllib.loads(f.read_text(encoding="utf-8")) for f in C.STUDIES.glob("*.toml"))}
-HAS_CS2 = cs2.available()
+HAS_CS2 = cs2.available("aggregated")   # the published CS2 variant (site/publish.toml, Stage 21b)
 
 
 @pytest.fixture(scope="module")
 def builds():
-    return {p: build(p) for p in ("local", "production")}
+    """The one public build (dist/site) and its staging variant (Stage 21b)."""
+    return {"production": build("production"), "staging": build("staging")}
 
 
 def _html(prof, rel):
     return (C.PROFILES[prof] / rel).read_text(encoding="utf-8")
 
 
-def test_local_build_has_all_reports(builds):
+def test_public_build_has_all_reports(builds):
     expected = list(C.REPORT_IDS) + (["cs2-tournament"] if HAS_CS2 else [])
-    assert builds["local"]["full_reports"] == expected
+    assert builds["production"]["full_reports"] == expected
     for rid in expected:
-        assert (C.PROFILES["local"] / "reports" / rid / "index.html").exists(), rid
-    assert check("local")["errors"] == []
+        assert (C.PROFILES["production"] / "reports" / rid / "index.html").exists(), rid
+    assert check("production")["errors"] == []
 
 
 @pytest.mark.parametrize("rid", C.REPORT_IDS)
 def test_report_page_metadata(builds, rid):
     s = STUDIES[rid]
-    t = _html("local", f"reports/{rid}/index.html")
+    t = _html("production", f"reports/{rid}/index.html")
     url = f"https://q-stat.ru/reports/{rid}/"
     for need in (f'<link rel="canonical" href="{url}">', f'<link rel="alternate" hreflang="en" href="{url}?lang=en">',
                  '<link rel="alternate" hreflang="x-default"', 'property="og:title"', 'property="og:description"',
@@ -61,43 +62,46 @@ def test_report_back_links_to_articles(builds):
     for rid, s in STUDIES.items():
         if rid == "cs2-tournament" and not HAS_CS2:
             continue
-        t = _html("local", f"reports/{rid}/index.html")
+        t = _html("production", f"reports/{rid}/index.html")
         site = json.loads(re.search(r'id="qs-site">(.*?)</script>', t, re.S).group(1))
         urls = [a["ru"]["url"] for a in site["articles"]]
         assert len(urls) == len(s["articles"]) + len(s.get("related_articles", [])), rid
         for u in urls:
             from urllib.parse import unquote
-            assert (C.PROFILES["local"] / unquote(u).strip("/") / "index.html").exists(), u
+            assert (C.PROFILES["production"] / unquote(u).strip("/") / "index.html").exists(), u
 
 
-def test_update_blocks_local_and_not_in_production(builds):
+def test_update_blocks_follow_the_publication_list(builds):
+    on = tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8"))["site"]["update_blocks"]
     for rid, s in STUDIES.items():
         for pid in s["articles"]:
             meta = next(tomllib.loads((d / "meta.toml").read_text(encoding="utf-8")) for d in C.POSTS.iterdir() if d.name.startswith(f"{pid:04d}-"))
-            t = _html("local", meta["url"].strip("/") + "/index.html")
+            t = _html("production", meta["url"].strip("/") + "/index.html")
+            if not on:
+                assert 'class="update"' not in t
+                continue
             block = t[t.index(f'data-study="{rid}"'):]
             block = block[:block.index("</section>")]
             assert s["data_period"]["ru"] in block and "update__changes" in block and f'href="{C.url_quote(s["report"])}"' in block, rid
             if rid in C.REPORT_IDS:
                 assert f'{s["report"]}#methodology' in block
-            assert 'class="update"' not in _html("production", meta["url"].strip("/") + "/index.html")
-    en = _html("local", "en/dtp-russia/index.html")
-    assert 'href="/reports/dtp/?lang=en"' in en
+    assert 'href="/reports/dtp/?lang=en"' in _html("production", "en/dtp-russia/index.html")
 
 
 def test_catalogue_cards(builds):
-    loc, prod = _html("local", "reports/index.html"), _html("production", "reports/index.html")
-    assert loc.count('class="study-card ') == len(STUDIES) == prod.count('class="study-card ')
-    assert "study-card__kpis" in loc and "study-card__kpis" not in prod      # key indicators: local only until Stage 21
+    prod, stg = _html("production", "reports/index.html"), _html("staging", "reports/index.html")
+    assert prod.count('class="study-card ') == len(STUDIES) == stg.count('class="study-card ')
+    kpis = tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8"))["site"]["study_kpis"]
+    assert ("study-card__kpis" in prod) == kpis
     for s in STUDIES.values():
-        assert s["title"]["ru"] in loc and s["question"]["ru"] in loc
+        assert s["title"]["ru"] in prod and s["question"]["ru"] in prod
     assert "study-card__articles" in prod and "обновлено" in prod
 
 
 @pytest.mark.skipif(not HAS_CS2, reason="pinned CS2 build not present")
-def test_cs2_pinned_bundle_in_local_build(builds):
-    d = C.PROFILES["local"] / "reports" / "cs2-tournament"
-    m = cs2.verify()                                                   # manifest pin + every file hash + shared ECharts
+def test_cs2_pinned_bundle_in_public_build(builds):
+    d = C.PROFILES["production"] / "reports" / "cs2-tournament"
+    m = cs2.verify("aggregated")                                       # manifest pin + every file hash + shared ECharts
     lock = cs2.lock()
     assert m["source_commit"] == lock["source_commit"] and m["bundle_version"] == lock["bundle_version"]
     t = (d / "index.html").read_text(encoding="utf-8")
@@ -105,7 +109,7 @@ def test_cs2_pinned_bundle_in_local_build(builds):
     assert '<script src="../../assets/vendor/echarts/echarts.min.js"></script>' in t and not (d / "vendor").exists()
     assert 'id="qs-site"' in t and t.count("<title>") == 1 and t.count('name="description"') == 1
     assert '<link rel="alternate" hreflang="en" href="https://q-stat.ru/reports/cs2-tournament/?lang=en">' in t
-    src = cs2.bundle_dir()
+    src = cs2.bundle_dir("aggregated")
     for rel in ("data.js", "app.js", "i18n.js", "build.js"):          # data and code copied byte for byte
         assert (d / rel).read_bytes() == (src / rel).read_bytes(), rel
     # Stage 20a, S20-06: the upstream manifest is kept byte for byte as provenance, manifest.json describes the
@@ -119,33 +123,30 @@ def test_cs2_pin_rejects_a_changed_file(tmp_path, monkeypatch):
     import shutil
     lock = cs2.lock()
     rel = tmp_path / "release"
-    shutil.copytree(cs2.bundle_dir().parent / lock["local_variant"], rel / lock["local_variant"])
-    p = rel / lock["local_variant"] / "data.js"
+    shutil.copytree(cs2.bundle_dir("aggregated"), rel / "aggregated")
+    p = rel / "aggregated" / "data.js"
     p.write_bytes(p.read_bytes() + b"\n")
     lk = dict(lock, release_dir=str(rel))
     monkeypatch.setattr(cs2, "lock", lambda: lk)
     with pytest.raises(SystemExit):
-        cs2.verify()
+        cs2.verify("aggregated")
 
 
 def test_cs2_source_pinned_without_data():
     lock = json.loads((C.CONTENT / "cs2_source.json").read_text(encoding="utf-8"))
     assert set(lock["manifests"]) == {"full", "teams-pseudonymized", "aggregated"}
     assert all(len(v) == 64 for v in lock["manifests"].values()) and len(lock["source_commit"]) == 40
-    assert lock["local_variant"] == "full"                                  # local only; production stays a card
     assert not list(C.ROOT.joinpath("web", "reports").glob("cs2*"))   # CS2 data are not stored in this repository
 
 
-def test_production_blocked_reports(builds):
+def test_report_pages_are_interactive_and_nothing_local_only(builds):
     root = C.PROFILES["production"]
-    pol = tomllib.loads((C.SITE / "publication_policy.toml").read_text(encoding="utf-8"))
-    for rid in list(C.REPORT_IDS) + ["cs2-tournament"]:
-        assert pol["reports"][rid]["mode"] in ("card", "unavailable")
-        for lang in ("", "en/"):
-            t = _html("production", f"{lang}reports/{rid}/index.html")
-            assert "app.js" not in t and "qs-site" not in t and 'class="notice notice--info"' in t
-        assert not (root / "reports" / rid / "data").exists() and not (root / "reports" / rid / "app.js").exists()
-    assert not (root / "assets" / "vendor").exists() and not (root / "components" / "core.js").exists()
+    pub = tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8"))
+    for rid in C.REPORT_IDS:
+        assert pub["reports"][rid] == "full"
+        t = _html("production", f"reports/{rid}/index.html")
+        assert "app.js" in t and "qs-site" in t
+        assert (root / "reports" / rid / "data").is_dir()
     assert not (root / "_owner").exists()
     sm = _html("production", "sitemap.xml")
     assert "_owner" not in sm and "cs2-tournament/app" not in sm
@@ -154,16 +155,8 @@ def test_production_blocked_reports(builds):
         assert "_owner" not in t and "data.js" not in t
 
 
-def test_owner_images_page_local_only(builds):
-    t = _html("local", "_owner/images/index.html")
-    assert t.count("<tr><td>") == 5 and "noindex" in t
-    for path in ("pbi_coronavirus_main.jpg", "pbi_coronavirus_main2.jpg", "2020/08/main.jpg", "screen_for_logo.jpg", "ChatGPT-Image"):
-        assert path in t or C.url_quote(path) in t
-    assert "_owner" not in _html("local", "sitemap.xml")
-
-
 def test_verification_files_not_copied_by_default(builds):
-    for prof in ("local", "production"):
+    for prof in ("production", "staging"):
         assert not list(C.PROFILES[prof].glob("yandex_*.html")) and not list(C.PROFILES[prof].glob("mailru-*.html"))
 
 
@@ -175,7 +168,7 @@ def test_shared_settings_code():
 
 
 def test_both_builds_reproducible(tmp_path):
-    for prof in ("local", "production"):
+    for prof in ("production", "staging"):
         build(prof, out=tmp_path / f"{prof}-a")
         m1 = (C.DIST / "_build" / prof / "MANIFEST.json").read_text()
         build(prof, out=tmp_path / f"{prof}-b")

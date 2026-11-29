@@ -91,3 +91,8 @@ cPanel → phpMyAdmin → база сайта → «Экспорт» (SQL, utf8m
 Не загружает файлы, не подключается к FTP/FTPS/SFTP, MySQL, панели; не меняет DNS, document root, настройки BitNinja; не удаляет WordPress; не проходит CAPTCHA; не выполняет нагрузочных проверок.
 
 **Статус: OWNER-HOLD.**
+
+## Обновление Stage 21b (одна публичная сборка)
+
+Загружается содержимое **`dist\site`** (production) или **`dist\staging`** (тестовый поддомен). Обе сборки создаются из одного публичного контента командами `.\build-site.cmd` и `.\build-site.cmd staging https://new.q-stat.ru` и проверяются `.\check-site.cmd` с теми же аргументами. Локальный предпросмотр `.\start-site.cmd 8848` показывает именно `dist\site`. Прежние каталоги `dist\local` и `dist\production` больше не создаются (QSTAT_STAGE21B_REPORT).
+

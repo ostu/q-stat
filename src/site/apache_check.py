@@ -120,9 +120,18 @@ def follow(port: int, target: str, headers=None) -> tuple:
     return "long chain", hops
 
 
+def _published_media() -> set:
+    """Old-site images listed in site/publish.toml (Stage 21b): served with 200; every other old upload — 404."""
+    import tomllib
+    return set(tomllib.loads((C.SITE / "publish.toml").read_text(encoding="utf-8")).get("media", {}).get("files", []))
+
+
 def expected_status(row: dict) -> int:
     kind, typ = row["handling"], row["type"]
-    if typ.startswith("media") or kind == "drop_404" or typ == "webmaster verification":
+    if typ.startswith("media"):
+        path = unquote(urlsplit(row["old_url"]).path)
+        return 200 if path.startswith("/wp-content/uploads/") and path[len("/wp-content/uploads/"):] in _published_media() else 404
+    if kind == "drop_404" or typ == "webmaster verification":
         return 404       # media without confirmed rights: 404 (owner decision, Stage 19); verification files not copied
     if kind == "gone_410":
         return 410

@@ -230,7 +230,7 @@ def build(profile: str = "production", base_url: str = C.BASE_URL, out: Path | N
     meta = C.DIST / "_build" / profile
     meta.mkdir(parents=True, exist_ok=True)
     report = {
-        "profile": profile, "output": out.relative_to(C.ROOT).as_posix() if out.is_relative_to(C.ROOT) else out.as_posix(),
+        "profile": profile, "output": out.relative_to(C.ROOT).as_posix() if out.is_relative_to(C.ROOT) else "<outside the project>/" + out.name,
         "base_url": base_url, "files": len(manifest), "bytes": sum((out / k).stat().st_size for k in manifest),
         "pages": len(r.pages), "uploads_copied": sorted(r.uploads), "full_reports": full_reports,
         "publish_version": site.policy.data.get("version"),

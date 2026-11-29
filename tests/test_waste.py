@@ -254,13 +254,14 @@ def test_document_author_metadata_not_published():
                 assert n not in t, f.name
 
 
-def test_team_history_without_names_and_ws10():
+def test_team_history_and_rights_after_owner_decision():
     ru = json.loads((REPORT / "i18n" / "ru.json").read_text(encoding="utf-8"))
     en = json.loads((REPORT / "i18n" / "en.json").read_text(encoding="utf-8"))
     assert "«Путёвка»" in ru["hist_h2"] and "4 участника" in ru["hist_h2"] and "q-stat-ru/waste" in ru["hist_h3"]
     assert "призовое место" in ru["hist_h2"] and "точное место не уточнено" in ru["hist_h2"]
-    assert "WS-10" in ru["me_rights_html"] and "WS-10" in en["me_rights_html"] and "1259" in ru["me_rights_html"]
-    assert "не</b> означает" in ru["me_rights_html"] or "<b>не</b>" in ru["me_rights_html"]
+    # Stage 21b: rights to the team's materials confirmed by the owner (29.11.2026); WS-10 is closed
+    assert "29.11.2026" in ru["me_rights_html"] and "29.11.2026" in en["me_rights_html"] and "1259" in ru["me_rights_html"]
+    assert "демонстрационные" in ru["me_rights_html"] and "rpn.gov.ru" in ru["me_rights_html"]
 
 
 def test_i18n_parity_and_neutral():

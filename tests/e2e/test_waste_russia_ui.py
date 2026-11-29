@@ -182,7 +182,7 @@ def test_history_and_methodology(browser, base_url):
         assert page.locator("[data-testid='sources-table'] tbody tr").count() >= 21
         assert page.locator("[data-testid='checks-table'] tbody tr").count() == 7
         t = page.locator("main").inner_text()
-        for must in ("ODbL", "1259", "WR-10", "WR-11", "Natural Earth"):
+        for must in ("ODbL", "1259", "Статистическая отчётность", "29.11.2026", "Natural Earth"):
             assert must in t, must
     finally:
         close(page)

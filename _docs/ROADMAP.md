@@ -1,9 +1,18 @@
 # Q-Stat Revival — Roadmap
 
-Обновлено: 2026-11-29 (Stage 21a).
-**Текущий статус: Stage 21a (пересмотр политики публикации и план одной сборки) → OWNER-HOLD: согласование упрощённой архитектуры (Q0) и оставшиеся вопросы Q1–Q14 (QSTAT_PUBLICATION_DECISIONS §4). Масштабный рефакторинг генератора не начат. Исправления Stage 20e и S20-06 (Stage 21a) — FIXED_PENDING_INDEPENDENT_REVIEW. push, merge, FTP не выполнялись; действующий сайт не менялся.**
+Обновлено: 2026-11-29 (Stage 21b).
+**Текущий статус: Stage 21b (одна публичная сборка) выполнен → READY FOR OWNER VISUAL ACCEPTANCE / OWNER-HOLD: сайт собирается в `dist\site` (`.\build-site.cmd`, `.\start-site.cmd 8848`), визуальная приёмка — владелец, независимая проверка архитектуры по AC-1…AC-14 — Stage 21c (Codex); открытые вопросы Q1–Q14 (QSTAT_PUBLICATION_DECISIONS §4). push, merge, FTP не выполнялись; действующий сайт не менялся.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
+- **Stage 21b — одна публичная сборка** (QSTAT_STAGE21B_REPORT):
+  - `dist\site` — единственная публичная сборка, она же локальный предпросмотр; `dist\staging` — тот же контент с noindex, robots Disallow, X-Robots-Tag и шаблоном Basic Auth;
+  - один список `site/publish.toml` вместо трёх файлов политики и пофайловых SHA-утверждений; `src/site/assets.py` удалён (тег `pre-single-build`);
+  - физическое разделение: генератор читает только `site/`, `web/` и проверенный пакет CS2; закрытый файл в публичной папке останавливает сборку;
+  - 9 отчётов опубликованы, CS2 — вариант `aggregated` (без индивидуальных профилей до Q2–Q4);
+  - hs-duels — только данные владельца, включая воронку и сверки;
+  - атрибуции CC BY 4.0, МВД и ГИБДД, Росприроднадзора, OSM ODbL;
+  - тексты «Путёвки» с именами, ссылки на соцсети и карты, исторические репозитории вместо Power BI, 10 скриншотов уроков;
+  - Метрика: согласие и страницы готовы, счётчик выключен.
 - **Stage 21a — пересмотр политики публикации** (QSTAT_PUBLICATION_DECISIONS, QSTAT_SOURCE_LICENSES, QSTAT_SIMPLIFIED_BUILD_PLAN, QSTAT_PUBLICATION_BLOCKERS — новая редакция):
   - **новая политика владельца (29.11.2026)**: цель — завершить q-stat.ru и подготовить его к WebHost1; механизм публикации больше не усложняется; сомнения — вопросами владельцу, а не новыми блокерами;
   - решения по 9 отчётам и историческому сайту записаны;
@@ -80,7 +89,8 @@
 | Stage 19b — CS2 Modernization Implementation | ⏸ **OWNER-HOLD** (CS2-M5 визуальная приёмка; §2.0u) | CS2: `dashboard/v2/`, `pipeline/modernize.py`, `export_report.py`, `reid_audit.py`, LICENSE/NOTICE/DATA_USAGE, тесты 51; Q-Stat: `src/site/cs2.py` (закреплённая сборка), `cs2_source.json`, тесты; CS2_MODERNIZATION_IMPLEMENTATION, CS2_MODERNIZATION_VALIDATION |
 | Stage 20 — Owner Acceptance & Independent Review | 🔄 ревью Codex 20, 20b, 20d выполнены; исправления 20a, 20c, 20e — FIXES-COMPLETE / OWNER-HOLD; следующий — повторная проверка 20e; визуальная приёмка владельцем не выполнена | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
 | Stage 21a — Publication Policy Review & Simplified Build Plan | ⏸ **OWNER-HOLD** (Q0 — архитектура; Q1–Q14) | QSTAT_PUBLICATION_DECISIONS, QSTAT_SOURCE_LICENSES, QSTAT_SIMPLIFIED_BUILD_PLAN, QSTAT_PUBLICATION_BLOCKERS (пересмотр); S20-06 — активное подключение ECharts |
-| Stage 21b — Single Public Build (переход по плану) | ⬜ после Q0 | QSTAT_SIMPLIFIED_BUILD_PLAN §8; действия D-* из QSTAT_PUBLICATION_DECISIONS |
+| Stage 21b — Single Public Build | ✅ **выполнен** (READY FOR OWNER VISUAL ACCEPTANCE / OWNER-HOLD) | QSTAT_STAGE21B_REPORT; `dist\site`, `site/publish.toml`; тесты AC-1…AC-14 |
+| Stage 21c — Independent Review of the Single Build | ⬜ Codex | критерии AC-1…AC-14 (QSTAT_SIMPLIFIED_BUILD_PLAN §10, QSTAT_STAGE21B_REPORT §6) |
 | Stage 21 — Licensing, Security & Production Build | ⬜ (объём — в 21a/21b) | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
 | Stage 23 — GitHub Portfolio & Showcase | ⬜ (бывший этап «Showcase») | README `ostu/q-stat`, showcase, карточка в профиле `ostu/ostu`; push и публичный репозиторий — только по решению владельца (I2) |
@@ -577,7 +587,16 @@
 - [x] S20-01: причина устраняется самой архитектурой (нет слоёв разрешений); до перехода — FIXED_PENDING_INDEPENDENT_REVIEW, после — OBSOLETE_BY_ARCHITECTURE с проверкой по AC-1…AC-14. S20B-02 и закрытые замечания не переоткрывались.
 - [ ] **Q0** Согласование упрощённой архитектуры — владелец.
 - [ ] **Q1–Q14** Оставшиеся вопросы публикации (таблица в QSTAT_PUBLICATION_DECISIONS §4) — владелец.
-- [ ] Stage 21b — переход к одной сборке и действия D-* — только после Q0.
+- [x] **Q0** утверждён владельцем (задание Stage 21b).
+- [x] Stage 21b — переход к одной сборке и действия D-*.
+
+### 2.0z Stage 21b — одна публичная сборка (QSTAT_STAGE21B_REPORT)
+- [x] `dist\site` / `dist\staging`; `site/publish.toml`; удалены `publication_policy.toml`, `release_assets.toml`, `report_dependencies.toml`, `assets.py` (восстановимы из тега `pre-single-build`).
+- [x] D-COV-1, D-DTP-1/2, D-HSD-1, D-OSM-1, D-PAN-2, D-VOT-1, D-WST-1/2/3; D-CS2-2 (проверки целостности сохранены).
+- [x] S20-01 — устранён архитектурно (слоёв разрешений нет); S20-06 — сохранён; S20B-02 — без изменений.
+- [ ] **Визуальная приёмка** сайта и 9 отчётов — владелец (`.\start-site.cmd 8848`; staging после WEB-O).
+- [ ] **Stage 21c** — независимая проверка Codex по AC-1…AC-14.
+- [ ] Не выполнено, ждёт ответов: D-PAN-1 (не требуется решением владельца), D-WST-4 (просмотр PDF команды), D-CS2-1 (NOTICE, Q1), D-CS2-3 (обложка CS2), Q1–Q14.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.

@@ -253,7 +253,7 @@ def test_methodology_catalogue(browser, base_url):
     try:
         t = _txt(page, "me-catalog")
         assert "19 200 − 18 915 = 285" in t and "не доказанное число удалённых" in t
-        assert "GeoNames" in t and "CC BY 4.0" in t and "Блокер публичного релиза" in t
+        assert "GeoNames" in t and "CC BY 4.0" in t and "по данным Google Maps" in t   # Stage 21b: published by the owner
         assert page.locator("[data-testid='compare-table'] tbody tr").count() == 3
     finally:
         close(page)

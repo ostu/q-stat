@@ -84,7 +84,7 @@ def test_overview_kpis_match_data(browser, base_url):
         assert wr == f"{stats['kpi']['winrate'][2] * 100:.1f}".replace(".", ",") + "%"
         text = page.locator("main").inner_text()
         assert "личная статистика автора" in text.lower() or "Это личная статистика" in text
-        assert page.locator("[data-testid='funnel-table'] tr").count() == 6
+        assert page.locator("[data-testid='funnel-table'] tr").count() == 4      # author's records only (Stage 21b)
     finally:
         close(page)
 
@@ -199,11 +199,11 @@ def test_language_and_theme(browser, base_url):
         assert page.evaluate("document.documentElement.lang") == "en"
         assert page.evaluate("document.documentElement.getAttribute('data-theme')") == "dark"
         text = page.locator("main").inner_text()
-        assert "Why there is no" in text and "Hearthstone® is a trademark" in text
+        assert "The author's data only" in text and "Hearthstone® is a trademark" in text
         assert page.locator("[data-testid='m-errors'] tbody tr").count() == 18
         page.locator("button[data-value='ru']").click()
         page.wait_for_timeout(300)
-        assert "Почему нет переключателя" in page.locator("main").inner_text()
+        assert "Только данные автора" in page.locator("main").inner_text()
         assert page._qs["errors"] == []
     finally:
         close(page)
