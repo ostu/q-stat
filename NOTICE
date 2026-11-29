@@ -1,0 +1,51 @@
+Q-Stat — independent open-data analytics (https://q-stat.ru/)
+Copyright 2018-2026 Aleksei Fedorishchev
+
+Q-Stat uses two licences for the author's own work. Neither of them applies automatically to material created by
+other people: third-party data, libraries, images and team materials keep their original licences and terms.
+
+1. Source code — Apache License 2.0 (file LICENSE)
+   Code written for Q-Stat:
+     src/, tests/, tools/,
+     web/components/, web/assets/css/, web/index.html,
+     web/reports/<study>/ (index.html, app.js, sections/, i18n/, *.css) — not the data/ folders, see 3,
+     site/static/, site/analytics/, the configuration files in site/ (*.toml in site/ itself),
+     the scripts in _diagnostics/ (*.py),
+     the *.cmd scripts, pytest.ini, requirements-dev.txt, .gitignore, .gitattributes.
+
+2. Analytical materials, texts and visualisations — Creative Commons Attribution 4.0 International
+   (file LICENSE-CC-BY-4.0.md, https://creativecommons.org/licenses/by/4.0/)
+   The author's own:
+     texts of the studies and the site (site/content/), including the historical articles of 2018-2026,
+     analytical documentation (_docs/, the notes in _diagnostics/), README.md, README.ru.md,
+     visualisations and screenshots of the reports (.github/readme/, _docs/screenshots/, site/media/),
+     data recorded or compiled by the author: the Hearthstone Duels run records, the Google Street View profile
+     counter snapshots, the 2019 sample and evidence log of Vladivostok's delayed housing projects.
+   Suggested attribution: "Aleksei Fedorishchev, Q-Stat (https://q-stat.ru/), CC BY 4.0".
+
+3. Not covered by the author's licences
+   * Third-party data and data derived from them (web/reports/<study>/data/, web/assets/geo/, the data profiles
+     in _diagnostics/): the terms of the
+     original source apply. Sources and their terms are listed in the "Data and methodology" section of every
+     report and in _docs/QSTAT_SOURCE_LICENSES.md, among them:
+       JHU CSSE COVID-19 Data — CC BY 4.0; UN World Population Prospects 2024 — CC BY 3.0 IGO;
+       Our World in Data, WHO, Human Mortality Database — their own terms;
+       Natural Earth — public domain (ru-regions-ne10m.json, world-ne50m.json);
+       OpenStreetMap — Open Database License 1.0, (c) OpenStreetMap contributors
+         (web/assets/geo/vladivostok-osm.json, web/reports/wasteRussia/data/; see the LICENSE-ODbL.txt files);
+       official statistics of the Russian Interior Ministry, the State Traffic Inspectorate, Rosprirodnadzor and
+         the Primorsky Krai election commission — the terms of these bodies;
+       Google Street View Publish API — Google APIs Terms of Service (aggregates of the author's own panoramas).
+   * Amateur CS2 tournament data and everything that shows them, including the CS2 report screenshots: they come
+     from the separate project https://github.com/ostu/cs2-tournament-analytics; they are not open data and are
+     not licensed.
+   * Team materials. The "Ekoset" project (team "Putyovka", "Digital Breakthrough" hackathon, 2019) and the 2020
+     team hackathon projects are joint work. The articles about them (site/content/posts/0085-*, 0123-*, 0270-*,
+     0282-*) are licensed only as far as they are the author's own text; materials of other team members are not
+     licensed by the author.
+   * Apache ECharts 6.1.0 (web/assets/vendor/echarts/) — Apache License 2.0, Copyright The Apache Software
+     Foundation; see web/assets/vendor/echarts/LICENSE and NOTICE.
+
+Trademarks: Power BI (Microsoft), Hearthstone (Blizzard Entertainment), Counter-Strike 2 (Valve), Google Maps and
+Street View (Google) belong to their owners and are used for identification only. Screenshots in site/media/ show the
+Power BI interface with demonstration data.

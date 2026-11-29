@@ -4,7 +4,7 @@
 
 **Live site: [q-stat.ru](https://q-stat.ru/en/)** · [Studies](https://q-stat.ru/en/reports/) · [Methodology](https://q-stat.ru/en/methodology/) · [About](https://q-stat.ru/en/about/)
 
-Q-Stat is an independent analytics project about Russia, Primorsky Krai and Vladivostok, built on open and official data. It started in 2018 with interactive Power BI reports and articles on a WordPress blog. In 2026 nine studies were rebuilt as standalone interactive HTML reports, in Russian and English, each with verified sources and a documented method.
+Q-Stat is an independent analytical project, running since 2018, about Russia, Primorsky Krai and Vladivostok, built on open and official data. Author: **Aleksei Fedorishchev**. It started in 2018 with interactive Power BI reports and articles on a WordPress blog. In 2026 nine studies were rebuilt as standalone interactive HTML reports, in Russian and English, each with verified sources and a documented method.
 
 <p align="center">
   <a href="https://q-stat.ru/en/"><img src=".github/readme/home-en.jpg" alt="Q-Stat home page" width="900"></a>
@@ -107,7 +107,7 @@ Each report has tabs with filters, KPI cards, linked charts and maps, a period s
 
 ## Authorship and team work
 
-Q-Stat is the author's personal project. The author chose the research questions, collected and prepared the data, built the Power BI models, wrote the articles and led the 2026 modernisation. The 2026 rebuild used AI coding assistants to write code and to run independent reviews. Analytical decisions, source selection and final acceptance stayed with the author.
+Q-Stat is an independent analytical project by Aleksei Fedorishchev, running since 2018. The original research and analytical methodology were developed by the author and, where applicable, project collaborators. The 2026 modernization was carried out using AI-assisted development workflows, independent technical reviews, and manual acceptance testing.
 
 Some materials from 2019–2020 are results of **team work** at hackathons and are not attributed to a single person. At the 2019 "Digital Breakthrough" hackathon the author worked in team "Putyovka" on the "Ekoset" project as an analyst and developer: Power BI reports, data collection and preparation, maps and geographic analytics, and contribution to the product concept. The team won a prize at the regional stage in Vladivostok and reached the final in Kazan. The two waste studies continue this project and use official data only.
 
@@ -125,10 +125,25 @@ Some materials from 2019–2020 are results of **team work** at hackathons and a
 | `site/` | Site content: study cards, historical articles, translations, publication list |
 | `tests/` | pytest suites and Playwright browser tests (`tests/e2e/`) |
 | `tools/` | Upload verification and vendoring utilities |
-| `_docs/` | Audits, data-source notes, report designs and validation reports for each study |
+| `_docs/` | Audits, data-source notes, report designs and validation reports for each study ([index](_docs/README.md)) |
+| `_diagnostics/` | Source-data checks and profiles used by the audits and by some pipelines |
 
 Raw source downloads and the original Power BI files are not stored in this repository. The preparation pipelines expect them in a local `data/` folder; the lock files record their SHA-256 checksums.
 
 ## Licences and attribution
 
-The data sources keep their own licences, and each report lists them in its "Data and methodology" section. Among them: JHU CSSE COVID-19 Data (CC BY 4.0), UN World Population Prospects (CC BY 3.0 IGO), © OpenStreetMap contributors (ODbL; see `web/assets/geo/LICENSE-ODbL.txt`), Natural Earth (public domain). Apache ECharts is distributed under the Apache License 2.0 (`web/assets/vendor/echarts/`). A licence for the project's own code and texts has not been chosen yet. See [`_docs/QSTAT_SOURCE_LICENSES.md`](_docs/QSTAT_SOURCE_LICENSES.md) for details.
+Copyright 2018–2026 Aleksei Fedorishchev. The author's own work uses two licences:
+
+| What | Licence |
+|---|---|
+| Source code: `src/`, `tests/`, `tools/`, the report and site code in `web/`, `site/static/` and `site/analytics/`, configuration and scripts | [Apache License 2.0](LICENSE) |
+| The author's analytical materials, texts and visualisations: study and site texts, historical articles, documentation, report screenshots, and data recorded by the author | [CC BY 4.0](LICENSE-CC-BY-4.0.md) |
+
+These licences do not extend to other people's work. Third-party data, libraries, images and team materials keep their original licences and terms:
+
+- Data sources are listed in the "Data and methodology" section of every report and in [`_docs/QSTAT_SOURCE_LICENSES.md`](_docs/QSTAT_SOURCE_LICENSES.md). Among them: JHU CSSE COVID-19 Data (CC BY 4.0), UN World Population Prospects (CC BY 3.0 IGO), © OpenStreetMap contributors (ODbL; see the `LICENSE-ODbL.txt` files), Natural Earth (public domain), and official Russian statistics.
+- Apache ECharts is distributed under the Apache License 2.0 (`web/assets/vendor/echarts/`).
+- The CS2 tournament data and the CS2 report screenshots are not open data and are not licensed; they belong to the separate [CS2 project](https://github.com/ostu/cs2-tournament-analytics).
+- Hackathon team materials are joint work and are not licensed by the author alone.
+
+The exact scope of each licence, path by path, is in [`NOTICE`](NOTICE).
