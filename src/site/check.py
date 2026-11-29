@@ -36,7 +36,7 @@ FORBIDDEN_NAMES = {"wp-config.php", "error_log", "token.json", "credentials.json
 FORBIDDEN_PARTS = {"data", "_diagnostics", "tests", "test-results", "_docs", "src", "wp-admin", "wp-includes",
                    "plugins", "themes", "private", "credentials", "originals", "__pycache__", ".git",
                    # Stage 21b: raw-data and historical source folders must never be copied into a public folder
-                   "raw", "derived", "release", "q-stat.ru", "_common_info", "coronavirus_src", "Panoramas",
+                   "raw", "derived", "release", "q-stat.ru", "_common_info", "coronavirus_src",
                    "long-term_constructions", "kartdtp", "snapshots"}
 # Content markers of private material (Stage 21b, AC-3): raw GIBDD accident cards, OAuth tokens and clients,
 # raw Street View Publish API answers. Matched in public folders and in the build.
@@ -97,18 +97,30 @@ def _target_file(root: Path, path: str) -> Path | None:
     return p if p.is_file() else None
 
 
+_NAMES_CF = {n.casefold() for n in FORBIDDEN_NAMES}
+_PARTS_CF = {n.casefold() for n in FORBIDDEN_PARTS}
+
+
 def forbidden_file(r: str) -> bool:
-    """Is the site path r a file that is never published (source, data dump, log, backup, private folder)?"""
-    name = r.rsplit("/", 1)[-1]
-    suffix = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name.lstrip(".") else ""
-    parts = set(r.split("/")[:-1])
-    if name in FORBIDDEN_NAMES or name.endswith("~") or name.startswith(".env"):
+    """Is the site path r a file that is never published (source, data dump, log, backup, private folder)?
+    Compared the way Windows and the hosting see names (Stage 21d, S21C-01): case-insensitively, with trailing dots
+    and spaces removed; such alias spellings, alternate data streams and 8.3 short names are refused themselves."""
+    from .boundary import name_problem
+    raw = r.split("/")
+    if any(name_problem(x) for x in raw if x):
         return True
-    if r.startswith("reports/") and (suffix == ".json" or (name.startswith("LICENSE") and suffix in ("", ".txt"))):
+    comps = [x.rstrip(". ").casefold() for x in raw]
+    name = comps[-1]
+    suffix = ("." + name.rsplit(".", 1)[-1]) if "." in name.lstrip(".") else ""
+    parts = set(comps[:-1])
+    top = comps[0] if comps else ""
+    if name in _NAMES_CF or name.endswith("~") or name.startswith(".env"):
+        return True
+    if top == "reports" and (suffix == ".json" or (name.startswith("license") and suffix in ("", ".txt"))):
         parts.discard("data")                    # reports/<id>/data/*.json and its licence notices: published
-    if r.startswith("assets/vendor/") and suffix == ".md":
-        return bool(parts & FORBIDDEN_PARTS)
-    return suffix in FORBIDDEN_SUFFIX or bool(parts & FORBIDDEN_PARTS)
+    if comps[:2] == ["assets", "vendor"] and suffix == ".md":
+        return bool(parts & _PARTS_CF)
+    return suffix in FORBIDDEN_SUFFIX or bool(parts & _PARTS_CF)
 
 
 def public_source_errors() -> list:
@@ -118,13 +130,12 @@ def public_source_errors() -> list:
     roots = {"assets/site/": C.STATIC, "assets/site/analytics/": C.SITE / "analytics",
              "wp-content/uploads/": C.MEDIA / "uploads", "assets/": C.WEB / "assets",
              "components/": C.WEB / "components", "reports/": C.WEB / "reports"}
-    errors = []
+    from . import boundary
+    errors = boundary.errors()                  # junctions, links, reparse points, paths outside the roots (S21C-01)
     for prefix, folder in roots.items():
-        if not folder.is_dir():
+        if not folder.is_dir() or boundary.redirection(folder):
             continue
-        for f in sorted(folder.rglob("*")):
-            if not f.is_file():
-                continue
+        for f in boundary.files(folder) if not errors else []:
             r = prefix + f.relative_to(folder).as_posix()
             src = f.relative_to(C.ROOT).as_posix() if f.is_relative_to(C.ROOT) else f.as_posix()
             if forbidden_file(r):

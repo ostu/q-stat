@@ -34,31 +34,43 @@ _JS_TYPES = {"", "module", "text/javascript", "application/javascript", "applica
              "application/ecmascript", "text/jscript", "text/livescript", "text/x-javascript", "text/x-ecmascript"}
 
 
+# Elements whose content a browser with scripting enabled never runs as markup (Stage 21d, S21C-02): <template>
+# is inert; <noscript>, <iframe>, <noembed>, <noframes> and <xmp> are raw text; <textarea> and <title> are
+# escapable raw text; after <plaintext> everything is text. Python's HTMLParser still reports tags inside them.
+_INERT = {"template", "noscript", "iframe", "noembed", "noframes", "xmp", "textarea", "title", "plaintext"}
+
+
 class _Scripts(HTMLParser):
     """Collects the <script> elements a browser would actually run: comments are skipped by the parser itself,
-    the content of <template> is inert, data blocks are not scripts. Also records <base> (it re-targets every
-    relative address)."""
+    tags inside inert containers (_INERT) and data blocks are not scripts. Also records <base> (it re-targets every
+    relative address) and Content-Security-Policy <meta> elements (they can forbid a script)."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.template = 0
-        self.active, self.base = [], []
+        self.inert = []
+        self.active, self.base, self.csp = [], [], []
         self._inline = None
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
-        if tag == "template":
-            self.template += 1
+        if self.inert and self.inert[-1] == "plaintext":
+            return
+        if tag in _INERT:
+            self.inert.append(tag)
+        elif self.inert:
+            return
         elif tag == "base":
             self.base.append(a.get("href", ""))
-        elif tag == "script" and not self.template:
+        elif tag == "meta" and a.get("http-equiv", "").strip().lower() == "content-security-policy":
+            self.csp.append(a.get("content", ""))
+        elif tag == "script":
             if a.get("type", "").strip().lower() in _JS_TYPES:
                 self.active.append(a)
                 self._inline = a if "src" not in a else None
 
     def handle_endtag(self, tag):
-        if tag == "template" and self.template:
-            self.template -= 1
+        if self.inert and tag == self.inert[-1] and tag != "plaintext":
+            self.inert.pop()
         elif tag == "script":
             self._inline = None
 
@@ -71,12 +83,40 @@ def _is_echarts(src: str) -> bool:
     return src == ECHARTS_SRC or "echarts" in src.lower()
 
 
-def echarts_loading_problems(html: str, files) -> list[str]:
+def _sri_ok(integrity: str, data: bytes | None) -> bool:
+    """Subresource Integrity: the browser runs the script only if one of the listed digests of the strongest
+    algorithm matches the file it received (an unknown algorithm is ignored)."""
+    import base64
+    if data is None:
+        return False
+    tokens = [t.split("?", 1)[0] for t in integrity.split()]
+    known = [t.split("-", 1) for t in tokens if t.split("-", 1)[0] in ("sha256", "sha384", "sha512") and "-" in t]
+    if not known:
+        return True                                     # no usable metadata: the browser does not check
+    best = max(known, key=lambda t: int(t[0][3:]))[0]
+    digest = base64.b64encode(hashlib.new(best, data).digest()).decode()
+    return any(alg == best and val == digest for alg, val in known)
+
+
+def _csp_allows_self_scripts(policy: str) -> bool:
+    directives = {}
+    for part in policy.split(";"):
+        words = part.split()
+        if words:
+            directives.setdefault(words[0].lower(), [w.lower() for w in words[1:]])
+    rule = directives.get("script-src-elem") or directives.get("script-src") or directives.get("default-src")
+    return rule is None or "'self'" in rule or "*" in rule
+
+
+def echarts_loading_problems(html: str, files, echarts_bytes: bytes | None = None) -> list[str]:
     """Stage 21a (S20-06): check what the page ACTUALLY loads, not whether the trusted address occurs somewhere in
     the text. Of the executable <script> elements exactly one loads ECharts, from ECHARTS_SRC, as a classic
     synchronous script, and no report script runs before it (theme-boot.js excepted); every other external script
     is a file of the integrated package (listed in its manifest, inside the report folder); there is no inline
-    code and no <base>. A commented-out, inert (<template>, data block) or misquoted tag does not count."""
+    code and no <base>. A commented-out, inert (<template>, <noscript>, …, data block) or misquoted tag does not
+    count. Stage 21d (S21C-02): an integrity attribute must match the shared ECharts file that is actually served,
+    and a Content-Security-Policy in the page must allow scripts from the site itself. The final word is the
+    browser check of the release artefact (python -m src.site.release_check)."""
     p = _Scripts()
     p.feed(html)
     p.close()
@@ -93,9 +133,14 @@ def echarts_loading_problems(html: str, files) -> list[str]:
         a = echarts[0][1]
         if {"async", "defer", "nomodule"} & set(a) or a.get("type", "").strip().lower() == "module":
             problems.append("ECharts is not loaded as a classic synchronous script")
+        if "integrity" in a and not _sri_ok(a["integrity"], echarts_bytes):
+            problems.append("the integrity attribute of the ECharts script does not match the shared ECharts file")
         before = [src for src, _ in srcs][:[src for src, _ in srcs].index(ECHARTS_SRC)]
         if any(x != "theme-boot.js" for x in before):
             problems.append(f"report scripts run before ECharts is loaded: {[x for x in before if x != 'theme-boot.js']}")
+    for policy in p.csp:
+        if not _csp_allows_self_scripts(policy):
+            problems.append("a Content-Security-Policy of index.html forbids scripts of the site itself")
     for src, _ in srcs:
         if _is_echarts(src):
             continue
@@ -274,5 +319,6 @@ def verify_integrated(directory: Path, site_root: Path | None = None, expected_v
     page = directory / "index.html"
     if page.is_file():
         html = page.read_text(encoding="utf-8", errors="replace")
-        problems += echarts_loading_problems(html, files)
+        shared = site_root / shared_target("vendor/echarts/echarts.min.js").lstrip("/")
+        problems += echarts_loading_problems(html, files, shared.read_bytes() if shared.is_file() else None)
     return problems

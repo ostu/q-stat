@@ -24,7 +24,7 @@ from html import escape as E
 from pathlib import Path
 
 from . import config as C
-from . import covers, redirects, reports
+from . import boundary, covers, redirects, reports
 from .content import load, published_view
 from .htmlclean import plain_text
 from .render import Renderer, excerpt
@@ -122,9 +122,54 @@ def _analytics(site, profile: str) -> dict:
 
 
 def _public_files(folder: Path, prefix: str) -> dict[str, Path]:
-    """Every file of a public folder, by its site path. Nothing is filtered here: a file that must not be published
-    must not be in a public folder (check.public_source_errors stops the build before anything is written)."""
-    return {prefix + f.relative_to(folder).as_posix(): f for f in sorted(folder.rglob("*")) if f.is_file()}
+    """Every file of a public folder, by its site path, walked without following any link (S21C-01). Nothing is
+    filtered here: a file that must not be published must not be in a public folder (check.public_source_errors
+    stops the build before anything is read or written)."""
+    if not folder.is_dir():
+        return {}
+    return {prefix + f.relative_to(folder).as_posix(): f for f in boundary.files(folder)}
+
+
+def _rename(src: Path, dst: Path, attempts: int = 8) -> None:
+    """Folder rename with a few short retries: on Windows a just-written folder can be held for a moment by an
+    indexer or antivirus scan (WinError 5/32). A persistent failure is raised to the caller."""
+    import time
+    for i in range(attempts):
+        try:
+            src.rename(dst)
+            return
+        except PermissionError:
+            if i == attempts - 1:
+                raise
+            time.sleep(0.25 * (i + 1))
+
+
+def replace_output(tmp: Path, out: Path) -> None:
+    """Put the finished build in place without losing the previous one (Stage 21d, S21C-03).
+    The previous output is first renamed to _prev-<name>; only when the new build is in place is it deleted.
+    If putting the new build in place fails, the previous output is renamed back, the new build stays in
+    _tmp-<name> for inspection, and the build stops with an error. If even that fails, the message names the
+    folder that holds the previous output."""
+    prev = out.parent / ("_prev-" + out.name)
+    if prev.exists():
+        shutil.rmtree(prev)
+    had_previous = out.exists()
+    if had_previous:
+        _rename(out, prev)
+    try:
+        _rename(tmp, out)
+    except OSError as e:
+        if had_previous:
+            try:
+                _rename(prev, out)
+            except OSError as e2:
+                raise SystemExit(f"could not put the new build in place ({e}); the previous build is kept in {prev} "
+                                 f"(could not be moved back: {e2}); the new build is in {tmp}")
+            raise SystemExit(f"could not put the new build in place ({e}); the previous build was restored at {out}; "
+                             f"the new build is in {tmp}")
+        raise SystemExit(f"could not put the new build in place ({e}); the new build is in {tmp}")
+    if had_previous:
+        shutil.rmtree(prev, ignore_errors=True)
 
 
 def build(profile: str = "production", base_url: str = C.BASE_URL, out: Path | None = None) -> dict:
@@ -220,12 +265,12 @@ def build(profile: str = "production", base_url: str = C.BASE_URL, out: Path | N
             data = files[rel]
             data = data.encode("utf-8") if isinstance(data, str) else data
         else:
-            data = copies[rel].read_bytes()
+            src = copies[rel]   # checked again right before reading (S21C-01): inside a public folder, no redirection
+            boundary.checked(src, boundary.root_of(src))
+            data = src.read_bytes()
         dest.write_bytes(data)
         manifest[rel] = hashlib.sha256(data).hexdigest()
-    if out.exists():
-        shutil.rmtree(out)
-    tmp.rename(out)
+    replace_output(tmp, out)
 
     meta = C.DIST / "_build" / profile
     meta.mkdir(parents=True, exist_ok=True)

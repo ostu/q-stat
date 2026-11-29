@@ -1,7 +1,7 @@
 # Q-Stat Revival — Roadmap
 
-Обновлено: 2026-11-29 (Stage 21b).
-**Текущий статус: Stage 21b (одна публичная сборка) выполнен → READY FOR OWNER VISUAL ACCEPTANCE / OWNER-HOLD: сайт собирается в `dist\site` (`.\build-site.cmd`, `.\start-site.cmd 8848`), визуальная приёмка — владелец, независимая проверка архитектуры по AC-1…AC-14 — Stage 21c (Codex); открытые вопросы Q1–Q14 (QSTAT_PUBLICATION_DECISIONS §4). push, merge, FTP не выполнялись; действующий сайт не менялся.**
+Обновлено: 2026-11-29 (Stage 21d).
+**Текущий статус: Stage 21d (исправления по ревью Stage 21c) → FIXES-COMPLETE / OWNER-HOLD: S21C-01…S21C-04 исправлены (FIXED_PENDING_INDEPENDENT_REVIEW); следующий шаг — короткая перепроверка Codex, затем визуальная приёмка и тестовое размещение. Перед загрузкой: `.\build-site.cmd`, `.\check-site.cmd`, `.\check-release.cmd` (QSTAT_STAGE21D_REPORT §6). push, merge, FTP не выполнялись; действующий сайт не менялся.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
 - **Stage 21b — одна публичная сборка** (QSTAT_STAGE21B_REPORT):
@@ -90,7 +90,8 @@
 | Stage 20 — Owner Acceptance & Independent Review | 🔄 ревью Codex 20, 20b, 20d выполнены; исправления 20a, 20c, 20e — FIXES-COMPLETE / OWNER-HOLD; следующий — повторная проверка 20e; визуальная приёмка владельцем не выполнена | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
 | Stage 21a — Publication Policy Review & Simplified Build Plan | ⏸ **OWNER-HOLD** (Q0 — архитектура; Q1–Q14) | QSTAT_PUBLICATION_DECISIONS, QSTAT_SOURCE_LICENSES, QSTAT_SIMPLIFIED_BUILD_PLAN, QSTAT_PUBLICATION_BLOCKERS (пересмотр); S20-06 — активное подключение ECharts |
 | Stage 21b — Single Public Build | ✅ **выполнен** (READY FOR OWNER VISUAL ACCEPTANCE / OWNER-HOLD) | QSTAT_STAGE21B_REPORT; `dist\site`, `site/publish.toml`; тесты AC-1…AC-14 |
-| Stage 21c — Independent Review of the Single Build | ⬜ Codex | критерии AC-1…AC-14 (QSTAT_SIMPLIFIED_BUILD_PLAN §10, QSTAT_STAGE21B_REPORT §6) |
+| Stage 21c — Independent Review of the Single Build | ✅ Codex: CONDITIONAL PASS (S21C-01 High, S21C-02/03 Medium, S21C-04 Low) | `C:\dev\_reviews\q-stat\stage21c` |
+| Stage 21d — Final Release Fixes | ✅ **FIXES-COMPLETE / OWNER-HOLD** (перепроверка Codex) | QSTAT_STAGE21D_REPORT; `src/site/boundary.py`, `release_check.py`, `check-release.cmd` |
 | Stage 21 — Licensing, Security & Production Build | ⬜ (объём — в 21a/21b) | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
 | Stage 23 — GitHub Portfolio & Showcase | ⬜ (бывший этап «Showcase») | README `ostu/q-stat`, showcase, карточка в профиле `ostu/ostu`; push и публичный репозиторий — только по решению владельца (I2) |
@@ -597,6 +598,15 @@
 - [ ] **Визуальная приёмка** сайта и 9 отчётов — владелец (`.\start-site.cmd 8848`; staging после WEB-O).
 - [ ] **Stage 21c** — независимая проверка Codex по AC-1…AC-14.
 - [ ] Не выполнено, ждёт ответов: D-PAN-1 (не требуется решением владельца), D-WST-4 (просмотр PDF команды), D-CS2-1 (NOTICE, Q1), D-CS2-3 (обложка CS2), Q1–Q14.
+
+### 2.0za Stage 21d — исправления перед размещением (QSTAT_STAGE21D_REPORT)
+- [x] Stage 21c (Codex) — CONDITIONAL PASS; S20-01 — OBSOLETE_BY_ARCHITECTURE, S20B-02 — CLOSED.
+- [x] **S21C-01** (High): граница публичных файлов — junction, symlink, reparse point, жёсткие ссылки, пути вне корня и имена-синонимы Windows отклоняются до чтения и перед каждым копированием (`src/site/boundary.py`).
+- [x] **S21C-02** (Medium, S20-06): инертные контейнеры (`noscript` и др.), SRI и CSP в разборе страницы CS2; браузерная проверка артефакта.
+- [x] **S21C-03** (Medium): прежняя сборка сохраняется и восстанавливается при сбое замены каталога.
+- [x] **S21C-04** (Low): `check-release.cmd` — Chromium-проверка точного каталога загрузки.
+- [ ] **R21-1** Короткая независимая перепроверка Codex — следующий шаг.
+- [ ] Визуальная приёмка владельцем; тестовое размещение на WebHost1 (WEB-O) — после перепроверки.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.

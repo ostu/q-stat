@@ -10,6 +10,7 @@
 !/build-site.cmd
 !/start-site.cmd
 !/check-site.cmd
+!/check-release.cmd
 !/site/
 !/pytest.ini
 !/src/
