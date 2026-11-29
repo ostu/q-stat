@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 from . import config as C
@@ -25,6 +26,85 @@ PUBLIC_VARIANTS = ("teams-pseudonymized", "aggregated")   # "full" is local only
 # The one trusted rule for the bundle's vendor files (Stage 20e, S20-06): vendor/<x> of the pinned bundle is served
 # from /assets/vendor/<x> of the site, and the page loads ECharts from exactly this address.
 ECHARTS_SRC = "../../assets/vendor/echarts/echarts.min.js"
+
+
+# Script types the browser executes (HTML Living Standard: empty/absent, a JavaScript MIME type, "module").
+# Everything else (application/json, application/ld+json, text/plain, ...) is a data block and loads nothing.
+_JS_TYPES = {"", "module", "text/javascript", "application/javascript", "application/x-javascript", "text/ecmascript",
+             "application/ecmascript", "text/jscript", "text/livescript", "text/x-javascript", "text/x-ecmascript"}
+
+
+class _Scripts(HTMLParser):
+    """Collects the <script> elements a browser would actually run: comments are skipped by the parser itself,
+    the content of <template> is inert, data blocks are not scripts. Also records <base> (it re-targets every
+    relative address)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.template = 0
+        self.active, self.base = [], []
+        self._inline = None
+
+    def handle_starttag(self, tag, attrs):
+        a = {k.lower(): (v or "") for k, v in attrs}
+        if tag == "template":
+            self.template += 1
+        elif tag == "base":
+            self.base.append(a.get("href", ""))
+        elif tag == "script" and not self.template:
+            if a.get("type", "").strip().lower() in _JS_TYPES:
+                self.active.append(a)
+                self._inline = a if "src" not in a else None
+
+    def handle_endtag(self, tag):
+        if tag == "template" and self.template:
+            self.template -= 1
+        elif tag == "script":
+            self._inline = None
+
+    def handle_data(self, data):
+        if self._inline is not None and data.strip():
+            self._inline["#inline"] = "1"
+
+
+def _is_echarts(src: str) -> bool:
+    return src == ECHARTS_SRC or "echarts" in src.lower()
+
+
+def echarts_loading_problems(html: str, files) -> list[str]:
+    """Stage 21a (S20-06): check what the page ACTUALLY loads, not whether the trusted address occurs somewhere in
+    the text. Of the executable <script> elements exactly one loads ECharts, from ECHARTS_SRC, as a classic
+    synchronous script, and no report script runs before it (theme-boot.js excepted); every other external script
+    is a file of the integrated package (listed in its manifest, inside the report folder); there is no inline
+    code and no <base>. A commented-out, inert (<template>, data block) or misquoted tag does not count."""
+    p = _Scripts()
+    p.feed(html)
+    p.close()
+    problems = []
+    if p.base:
+        problems.append("index.html has a <base> element (it re-targets every relative address)")
+    if any(a.get("#inline") for a in p.active):
+        problems.append("index.html runs an inline script")
+    srcs = [(a["src"].strip(), a) for a in p.active if "src" in a]
+    echarts = [(src, a) for src, a in srcs if _is_echarts(src)]
+    if [src for src, _ in echarts] != [ECHARTS_SRC]:
+        problems.append("index.html does not load ECharts from the trusted shared address")   # message kept (Stage 20e test)
+    else:
+        a = echarts[0][1]
+        if {"async", "defer", "nomodule"} & set(a) or a.get("type", "").strip().lower() == "module":
+            problems.append("ECharts is not loaded as a classic synchronous script")
+        before = [src for src, _ in srcs][:[src for src, _ in srcs].index(ECHARTS_SRC)]
+        if any(x != "theme-boot.js" for x in before):
+            problems.append(f"report scripts run before ECharts is loaded: {[x for x in before if x != 'theme-boot.js']}")
+    for src, _ in srcs:
+        if _is_echarts(src):
+            continue
+        rel = src.split("?")[0].split("#")[0]
+        outside = (re.match(r"^([a-z][a-z0-9+.-]*:|//|/)", src, re.I) or "\\" in src or ".." in rel.split("/")
+                   or rel.startswith("vendor/") or rel not in files)
+        if outside:
+            problems.append(f"index.html loads a script outside the integrated package: {src!r}")
+    return problems
 
 
 def shared_target(rel: str) -> str:
@@ -131,7 +211,8 @@ def verify_integrated(directory: Path, site_root: Path | None = None, expected_v
       * every shared file is looked up at the address given by shared_target() (resolved against the site root,
         two levels above reports/cs2-tournament), must exist there with the pinned SHA-256, and shared_files in
         the installed manifest must equal that trusted map exactly (a repointed address is an error);
-      * index.html loads ECharts from ECHARTS_SRC and nothing from the bundle's vendor/ folder;
+      * index.html actually loads ECharts from ECHARTS_SRC (the active <script> elements, parsed — Stage 21a)
+        and nothing from the bundle's vendor/ folder or another host;
       * every file listed in manifest.json matches its hash and no unlisted file is present."""
     site_root = site_root if site_root is not None else directory.parent.parent
     mf = directory / "manifest.json"
@@ -193,6 +274,5 @@ def verify_integrated(directory: Path, site_root: Path | None = None, expected_v
     page = directory / "index.html"
     if page.is_file():
         html = page.read_text(encoding="utf-8", errors="replace")
-        if f'<script src="{ECHARTS_SRC}"></script>' not in html or 'src="vendor/' in html:
-            problems.append("index.html does not load ECharts from the trusted shared address")
+        problems += echarts_loading_problems(html, files)
     return problems

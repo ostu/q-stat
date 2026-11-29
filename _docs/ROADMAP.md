@@ -1,9 +1,16 @@
 # Q-Stat Revival — Roadmap
 
-Обновлено: 2026-11-28 (Stage 19b).
-**Текущий статус: Stage 19b (CS2 Modernization Implementation) → OWNER-HOLD (визуальная приёмка CS2 v2 — CS2-M5; открытые решения CS2-D2…D4 (приёмка реализации), D7 (разрешение организации), D8a, D8b, D11, D12 — §2.0u; WEB-U1 и §2.0t ожидают владельца). Stage 20 (ревью Codex) и Stage 20b (повторное ревью) выполнены; исправления Stage 20c проверены Codex на Stage 20d (3 дефекта остались); исправления Stage 20e → FIXES-COMPLETE / OWNER-HOLD, следующий шаг — повторная независимая проверка (§2.0x). push не выполнялся.**
+Обновлено: 2026-11-29 (Stage 21a).
+**Текущий статус: Stage 21a (пересмотр политики публикации и план одной сборки) → OWNER-HOLD: согласование упрощённой архитектуры (Q0) и оставшиеся вопросы Q1–Q14 (QSTAT_PUBLICATION_DECISIONS §4). Масштабный рефакторинг генератора не начат. Исправления Stage 20e и S20-06 (Stage 21a) — FIXED_PENDING_INDEPENDENT_REVIEW. push, merge, FTP не выполнялись; действующий сайт не менялся.**
 
 **Изменение приоритетов (решение владельца, 2026-11-27):** до публикации Q-Stat как GitHub-портфолио модернизируется действующий сайт q-stat.ru: перенос исторического контента и интеграция восьми исследований (Stages 17–22); портфолио и резюме — Stages 23–24 (§1).
+- **Stage 21a — пересмотр политики публикации** (QSTAT_PUBLICATION_DECISIONS, QSTAT_SOURCE_LICENSES, QSTAT_SIMPLIFIED_BUILD_PLAN, QSTAT_PUBLICATION_BLOCKERS — новая редакция):
+  - **новая политика владельца (29.11.2026)**: цель — завершить q-stat.ru и подготовить его к WebHost1; механизм публикации больше не усложняется; сомнения — вопросами владельцу, а не новыми блокерами;
+  - решения по 9 отчётам и историческому сайту записаны;
+  - условия источников проверены по первоисточникам: МВД и ГИБДД — со ссылкой; Росприроднадзор — со ссылкой; OSM — ODbL; Street View Publish API → Google APIs ToS с оговоркой о владельце контента; Метрика — 152-ФЗ и согласие;
+  - все блокеры пересмотрены: 15 сняты владельцем, 6 лицензий проверено, 3 реальных ограничения, 11 технических, 4 устарели вместе с прежней архитектурой, 12 строк сведены в 14 вопросов;
+  - план перехода к одной публичной сборке с физическим разделением данных и критерии независимой проверки AC-1…AC-14;
+  - S20-06: проверка активного подключения ECharts теперь разбирает исполняемые `<script>`; браузерный smoke-тест трёх вариантов CS2. Тесты: `tests/test_stage21a.py`, `tests/e2e/test_stage21a_ui.py`.
 - **Stage 19b — CS2 модернизирован** (CS2_MODERNIZATION_IMPLEMENTATION, CS2_MODERNIZATION_VALIDATION): в репозитории CS2 ветка `feature/qstat-modernization` (коммит `ee917ac`, без push) — отчёт v2.0.0 (RU/EN, темы, мобильная вёрстка, локальная ECharts 6.1.0, разделы о рейтинговой системе, версиях формулы, качестве данных, ограничениях), производный слой без пересчёта исторических рейтингов (R1 — версии формулы подтверждены владельцем 28.11.2026, R2 — 20 строк, R3 — 36 флагов, R4 — сумма по составу 43/43), воспроизводимый экспорт `full` / `teams-pseudonymized` / `aggregated` с manifest, Apache-2.0 для кода и `DATA_USAGE.md` для данных; Q-Stat принимает закреплённую сборку (`cs2_source.json`, проверка хешей) только в локальную версию; production — карточка.
 - **Stage 19a — аудит модернизации CS2** (CS2_MODERNIZATION_AUDIT, CS2_METHODOLOGY_REVIEW, CS2_MODERNIZATION_PLAN): локальная рабочая копия `C:\dev\cs2-tournament-analytics` найдена (= GitHub, `147ae0f`), приватных исходников на компьютере нет. Опубликованные рейтинги CS2 — исторические сохранённые значения, не пересчёт. R1 — вес ADR менялся (6c: 0, 6t: 1,0, 7: 0,2; точное воспроизведение); R2 — ориентация счёта в 2 калибровочных картах (на рейтинг не влияет); R3 — несогласованность итогов калибровки турнира 7 + допуск сверки 1,0; R4 — производная командная метрика. План: CS2 — источник истины, Q-Stat принимает закреплённый артефакт `qstat-bundle`. Репозиторий CS2 не изменялся.
 - **Stage 19 — отчёты интегрированы в сайт** (WEBSITE_REPORTS_INTEGRATION, WEBSITE_INTEGRATION_VALIDATION, QSTAT_REVIEW_PLAN): 8 основных отчётов и CS2 (девятый) работают в `dist/local` как разделы сайта — строка навигации «← Q-Stat / Исследования / Историческая статья», общие язык (`qstat-lang`) и тема (`qstat-theme`), метаданные, canonical, Open Graph, hreflang, описание без JavaScript; блоки 2026 с периодом данных и отличиями; каталог с показателями и датами; CS2 — на общей ECharts 6.1.0 без CDN, данные и расчёты не менялись, найдены CS2-R1…R4; «Экосеть» в waste/wasteRussia; страница владельца `/_owner/images/`; production — без интерактивных отчётов (политика).
@@ -72,7 +79,9 @@
 | Stage 19a — CS2 Modernization Audit | ✅ **предварительно принят** (`8b41014`) | CS2_MODERNIZATION_AUDIT, CS2_METHODOLOGY_REVIEW, CS2_MODERNIZATION_PLAN |
 | Stage 19b — CS2 Modernization Implementation | ⏸ **OWNER-HOLD** (CS2-M5 визуальная приёмка; §2.0u) | CS2: `dashboard/v2/`, `pipeline/modernize.py`, `export_report.py`, `reid_audit.py`, LICENSE/NOTICE/DATA_USAGE, тесты 51; Q-Stat: `src/site/cs2.py` (закреплённая сборка), `cs2_source.json`, тесты; CS2_MODERNIZATION_IMPLEMENTATION, CS2_MODERNIZATION_VALIDATION |
 | Stage 20 — Owner Acceptance & Independent Review | 🔄 ревью Codex 20, 20b, 20d выполнены; исправления 20a, 20c, 20e — FIXES-COMPLETE / OWNER-HOLD; следующий — повторная проверка 20e; визуальная приёмка владельцем не выполнена | визуальная приёмка сайта и отчётов (W1, X1, Y1, Z6, U1, WS-U1, WR-U1), независимое ревью (V2, X2, Y3, Z2, U2, WS-U2, WR-U2) |
-| Stage 21 — Licensing, Security & Production Build | ⬜ | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
+| Stage 21a — Publication Policy Review & Simplified Build Plan | ⏸ **OWNER-HOLD** (Q0 — архитектура; Q1–Q14) | QSTAT_PUBLICATION_DECISIONS, QSTAT_SOURCE_LICENSES, QSTAT_SIMPLIFIED_BUILD_PLAN, QSTAT_PUBLICATION_BLOCKERS (пересмотр); S20-06 — активное подключение ECharts |
+| Stage 21b — Single Public Build (переход по плану) | ⬜ после Q0 | QSTAT_SIMPLIFIED_BUILD_PLAN §8; действия D-* из QSTAT_PUBLICATION_DECISIONS |
+| Stage 21 — Licensing, Security & Production Build | ⬜ (объём — в 21a/21b) | решения по блокерам (QSTAT_PUBLICATION_BLOCKERS), `publication_policy.toml`, публичная сборка, проверка `check-site.cmd production` |
 | Stage 22 — WebHost1 Deployment & Production Acceptance | ⬜ | резервные копии, тестовый поддомен, переключение, откат, приёмка (QSTAT_WEBHOST1_DEPLOYMENT_PLAN); выполняет владелец |
 | Stage 23 — GitHub Portfolio & Showcase | ⬜ (бывший этап «Showcase») | README `ostu/q-stat`, showcase, карточка в профиле `ostu/ostu`; push и публичный репозиторий — только по решению владельца (I2) |
 | Stage 24 — Master Resume Update | ⬜ | обновление резюме владельца по итогам проекта |
@@ -557,7 +566,18 @@
 - [x] Целостность CS2: манифест обязателен везде, где публикуется интерактив; адреса общих файлов — из пина и правила Q-Stat, а не из проверяемого манифеста; вариант — из политики.
 - [x] Служебные файлы и каталоги `.git/.svn/.hg` закрыты и без mod_alias (mod_rewrite); без mod_rewrite конфигурация отказывает (500); стенд: `python -m src.site.apache_check --modules standard|no-alias|no-rewrite`.
 - [ ] **R20-3** Повторная независимая проверка Codex по контрольным коммитам Stage 20e — следующий шаг.
-- [ ] Stage 21 — только после повторной проверки и решения владельца; O-3 — на Stage 21.
+- [ ] Stage 21 — только после повторной проверки и решения владельца; O-3 — на Stage 21. *Обновлено Stage 21a:* владелец перешёл к Stage 21a (новая политика публикации); для S20-01 повторная проверка заменяется проверкой новой архитектуры (§2.0y).
+
+### 2.0y Stage 21a — пересмотр политики публикации и план одной сборки (QSTAT_PUBLICATION_DECISIONS)
+- [x] Решения владельца по 9 отчётам и историческому сайту записаны и проверены: QSTAT_PUBLICATION_DECISIONS §2–§3.
+- [x] Условия источников со ссылками на первоисточники: QSTAT_SOURCE_LICENSES. Не проверено из этой среды: `stat.gibdd.ru`, izbirkom.ru, Росстат/ЕМИСС, data.gov.ru (§9).
+- [x] Пересмотр каждого блокера с итоговым статусом: QSTAT_PUBLICATION_BLOCKERS (новая редакция).
+- [x] План перехода к одной публичной сборке, проверки, критерии AC-1…AC-14: QSTAT_SIMPLIFIED_BUILD_PLAN.
+- [x] S20-06: проверка манифеста CS2 сохранена; проверка активного подключения ECharts исправлена (разбор исполняемых `<script>`: комментарии, `<template>`, блоки данных, вторая копия, другой хост, `<base>`, `defer`/`async`, порядок, встроенный код). Браузерный smoke-тест: 3 варианта CS2 — ECharts 200 с общего адреса, версия 6.1.0, графики нарисованы, без ошибок и внешних запросов. **FIXED_PENDING_INDEPENDENT_REVIEW**.
+- [x] S20-01: причина устраняется самой архитектурой (нет слоёв разрешений); до перехода — FIXED_PENDING_INDEPENDENT_REVIEW, после — OBSOLETE_BY_ARCHITECTURE с проверкой по AC-1…AC-14. S20B-02 и закрытые замечания не переоткрывались.
+- [ ] **Q0** Согласование упрощённой архитектуры — владелец.
+- [ ] **Q1–Q14** Оставшиеся вопросы публикации (таблица в QSTAT_PUBLICATION_DECISIONS §4) — владелец.
+- [ ] Stage 21b — переход к одной сборке и действия D-* — только после Q0.
 
 ### 2.1 Безопасность (SECURITY_AUDIT §4)
 - [ ] **A1** Отозвать или ротировать ключ Google Maps Platform. Подтверждения нет — не считается выполненным.
