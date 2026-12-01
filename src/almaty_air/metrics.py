@@ -152,15 +152,23 @@ def episodes(series: dict, sel: list[dt.date], threshold: float, min_days: int =
     return [(r[0], r[-1], len(r)) for r in runs if len(r) >= min_days]
 
 
-def evaluate(daily: dict, stations: dict, sel: list[dt.date]) -> dict:
+def evaluate(daily: dict, stations: dict, sel: list[dt.date], descriptive: bool = False) -> dict:
     """Full evaluation of a selection for one network.
 
     daily: station key -> {date: value} (valid days only); stations: key -> {district, ...}.
-    Returns stations / districts / city with metrics and comparability flags."""
+    Returns stations / districts / city with metrics and comparability flags.
+
+    descriptive=True: the DESCRIPTIVE view of a selection that has no strict city value (an incomplete year, the whole
+    period): every station with at least one valid day takes part and every area with a value is shown; the coverage
+    shares are the real ones. Same daily values, same district / city averaging — only the coverage requirement
+    (SEL_SHARE, MONTH_SHARE) is not applied. Descriptive values are never used for rankings, comparisons of years or the
+    WHO annual guideline (ALMATY_AIR_METHODOLOGY §4.2)."""
     st_out = {}
     for k, s in stations.items():
         vd = daily.get(k, {})
         ok, cov = comparable(set(vd), sel)
+        if descriptive:
+            ok = any(d in vd for d in sel)
         vals = [vd[d] for d in sel if d in vd]
         st_out[k] = {"comparable": ok, "coverage": cov, **summary(vals)}
     comp = [k for k, v in st_out.items() if v["comparable"]]
@@ -171,10 +179,12 @@ def evaluate(daily: dict, stations: dict, sel: list[dt.date]) -> dict:
     d_out = {}
     for dd, series in dseries.items():
         ok, cov = comparable(set(series), sel)
+        ok = ok or (descriptive and bool(series))
         d_out[dd] = {"comparable": ok, "coverage": cov, "stations": len(by_dist[dd]),
                      **summary([series[d][0] for d in sel if d in series])}
     cs = city_daily({dd: s for dd, s in dseries.items()})
     ok, cov = comparable(set(cs), sel)
+    ok = ok or (descriptive and bool(cs))
     city = {"comparable": ok, "coverage": cov, "stations": len(comp), "districts": len(dseries),
             **summary([cs[d][0] for d in sel if d in cs])}
     return {"stations": st_out, "districts": d_out, "city": city, "district_series": dseries, "city_series": cs}

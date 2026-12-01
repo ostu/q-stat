@@ -71,13 +71,17 @@ async function main() {
     if (pre && season === 'all' && !daily.ranges.some(([a, b]) => a === m1 && b === m2)) { snapped = true; m1 = 1; m2 = 12; }
     const sel = selection(cal, { year, season, m1, m2 });
     const ctxData = { daily, cal, stations: stations(net), rules: meta.rules };
-    const ev = pre ? lookup(daily, { year, season, m1, m2 }) : evaluate(ctxData, sel);
+    let ev = pre ? lookup(daily, { year, season, m1, m2 }, { descriptive: true }) : evaluate(ctxData, sel);
+    if (!pre && !ev.city.comparable) {   // no strict city value: the descriptive view (marked; never ranked)
+      const d = evaluate(ctxData, sel, { descriptive: true });
+      if (d.city.n_days) ev = { ...d, descriptive: true };
+    }
     return { net, year, season, m1, m2, daily, cal, sel, ev, data: ctxData, pre, snapped,
       partial: year !== 'all' && !n.full_years.includes(Number(year)) };
   }
 
   const ctx = {
-    get i18n() { return i18n; }, state, meta, host, distName, byKey, stations, loadNet, loadProfiles, calendar, selection, evaluate,
+    get i18n() { return i18n; }, state, meta, geo: base.geo, host, distName, byKey, stations, loadNet, loadProfiles, calendar, selection, evaluate,
     /** the evaluation of any selection of the current network: computed (local builds) or precomputed (analytical build) */
     evalSel: (p) => (ctx.m.pre ? lookup(ctx.m.daily, p) : evaluate(ctx.m.data, selection(ctx.m.cal, p))),
     stationName: (k) => { const s = byKey[k]; return s ? s.name : k; },

@@ -30,3 +30,25 @@
 @media (max-width: 560px) { .qs-table td:first-child { white-space: normal; } .aq-prose { overflow-x: auto; } }
 /* empty state: the selected area has no data (nothing else is drawn in its place) */
 .aq-empty { margin: 0; padding: 28px 16px; min-height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--qs-text-2); border: 1px dashed var(--qs-border); border-radius: var(--qs-radius); font-size: 14px; }
+
+/* OpenStreetMap map of the Geography section (basemap.js) */
+.aq-leaflet { height: 520px; border-radius: var(--qs-radius); border: 1px solid var(--qs-border); background: var(--qs-surface-2, #e9edf2); }
+@media (max-width: 760px) { .aq-leaflet { height: 420px; } }
+:root[data-theme="dark"] .aq-leaflet .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92); }
+.aq-leaflet .leaflet-control-attribution { font-size: 11px; }
+.aq-map-legend { background: var(--qs-surface, #fff); color: var(--qs-text); padding: 6px 8px; border-radius: 6px; font-size: 12px; line-height: 1.6; box-shadow: 0 1px 4px rgba(0,0,0,.25); max-width: 210px; }
+.aq-map-legend .aq-scale__item { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
+.aq-map-legend i { width: 12px; height: 12px; display: inline-block; border-radius: 2px; }
+.aq-osm-gate { padding: 12px 14px; margin-bottom: 10px; border: 1px dashed var(--qs-border); border-radius: var(--qs-radius); }
+.aq-layer-toggles { margin: 8px 0; gap: 14px; flex-wrap: wrap; }
+.aq-check { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.aq-search-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.aq-search { flex: 1 1 220px; min-width: 0; padding: 6px 10px; border: 1px solid var(--qs-border); border-radius: 6px; background: var(--qs-surface, #fff); color: var(--qs-text); }
+.aq-search-results { list-style: none; margin: 6px 0; padding: 0; }
+.aq-search-results li { margin: 4px 0; }
+.aq-search-attr { margin: 2px 0 0; font-size: 12px; }
+.aq-link { background: none; border: 0; padding: 0; color: var(--qs-accent, #1f5fbf); cursor: pointer; text-align: left; font: inherit; text-decoration: underline; }
+.aq-btn-sm { padding: 2px 8px; font-size: 12px; }
+.aq-point { margin-top: 10px; }
+.aq-point-coords { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.aq-popup { font-size: 13px; line-height: 1.5; }

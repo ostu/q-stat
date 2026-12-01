@@ -206,3 +206,7 @@ AAI) и AirData.kz (Казгидромет) для публичной верси
 | Архив OpenAQ (Clarity) | CC0 1.0 | восполнение Clarity за январь–июнь 2025 | разрешено |
 | OpenStreetMap | ODbL 1.0 | `districts.json` + `LICENSE-ODbL.txt` | разрешено, атрибуция на карте и в футере |
 | IQAir, WAQI | условия запрещают / спорно | ничего | исключены |
+
+Версия 1.4 (карта «Географии»): тайлы OpenStreetMap и поиск Nominatim запрашиваются браузером читателя после включения
+карты — политики OSMF соблюдены ([ALMATY_AIR_DATA_SOURCES.md §8](ALMATY_AIR_DATA_SOURCES.md)); Leaflet 1.9.4 — BSD-2-Clause
+(`web/assets/vendor/leaflet/LICENSE`).

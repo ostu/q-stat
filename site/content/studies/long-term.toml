@@ -6,6 +6,8 @@ articles = [141]
 related_articles = []
 period = "2019 → 26.11.2026"
 updated = "2026-11-26"
+update_status = "periodic"      # catalogue group (REPORT_DESIGN_STANDARD §3.5)
+data_actual = "2026-11-26"      # state of the objects as of 26.11.2026
 cover_motif = "blocks"
 
 [title]

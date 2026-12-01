@@ -22,6 +22,11 @@ export function seasonPair(ctx) {
 export function findings(ctx) {
   const { i18n } = ctx; const m = ctx.m; const ev = m.ev;
   const items = [];
+  if (ctx.m.ev.descriptive) {
+    items.push(i18n.t('fd_desc', { mean: ug(i18n, ev.city.mean), median: ug(i18n, ev.city.median), share: i18n.pct(ev.city.share_15 ?? 0, 0),
+      n: i18n.num(ev.city.above_15 ?? 0), of: i18n.num(ev.city.n_days ?? 0) }));
+    return h('ul', { class: 'aq-findings', 'data-testid': 'findings' }, items.map((t) => h('li', { html: t })));
+  }
   const sparse = sparseStations(ctx, ev);
   if (sparse) {
     items.push(i18n.t('fd_sparse', { n: sparse.length, list: stationList(ctx, sparse) }));

@@ -10,7 +10,8 @@ Repeats the recovery checks of the review of 2185a50 on the committed files (web
   3. hourly values — no Kazhydromet data at all; every published profile cell holds >= 3 hourly values and no profile
      month / season of a district rests on a single protected station (nor a city with exactly one such district);
   4. every point of the city's daily series combines >= 3 districts.
-Plus: no AirKaz or Kazhydromet station contributes to any public result.
+Plus: no AirKaz or Kazhydromet station contributes to any public result. Every check covers both the strict values
+and the descriptive views of selections without a strict city value.
 """
 from __future__ import annotations
 
@@ -32,6 +33,14 @@ RES = {n: json.loads((DATA / f"results-{n}.json").read_text(encoding="utf-8")) f
 PROF = {n: json.loads((DATA / f"profiles-{n}.json").read_text(encoding="utf-8")) for n in ("lowcost", "reference")}
 ST = {s["key"]: s for s in META["stations"]}
 PROTECTED = {k for k, s in ST.items() if s["provider"] not in RS.UNPROTECTED}
+
+
+def _parts(net: str):
+    """every published evaluation: the strict one of each selection and its descriptive view (version 1.4)"""
+    for key, sel in RES[net]["selections"].items():
+        yield key, sel
+        if "desc" in sel:
+            yield key, sel["desc"]
 
 
 def _sel_days(net: str, key: str) -> list[dt.date]:
@@ -80,7 +89,7 @@ def _in_span(echelon: list[list[Fraction]], v: list[Fraction]) -> bool:
 def _station_equations(net: str) -> dict:
     """station -> list of month sets: every published value that equals that one station's mean over a selection."""
     eqs = defaultdict(list)
-    for key, sel in RES[net]["selections"].items():
+    for key, sel in _parts(net):
         months = None
         comp = {k for k, e in sel["stations"].items() if _comparable(e)}
         by_d = defaultdict(list)
@@ -120,7 +129,7 @@ def test_no_single_station_monthly_series_and_no_city_difference(net):
     """1. Monthly series: never of a district resting on one protected station. Whenever the city's monthly series (or
     its value outside years / complete seasons) is published, the districts withheld from it are not exactly one —
     city minus the other districts never yields one district."""
-    for key, sel in RES[net]["selections"].items():
+    for key, sel in _parts(net):
         comp = {k for k, e in sel["stations"].items() if _comparable(e)}
         by_d = defaultdict(list)
         for k in comp:
@@ -143,7 +152,7 @@ def test_dated_values_only_in_the_city_series_of_calendar_years(net):
     """2 and 4. Dated values: the city's daily series of a calendar year (each day once, >= 3 districts each); the
     city's most polluted days repeat its values; districts publish no dated values."""
     seen = {}
-    for key, sel in RES[net]["selections"].items():
+    for key, sel in _parts(net):
         if net == "lowcost" and key.endswith("|all|1-12") and not key.startswith("all") and sel.get("cseries"):
             # every city day of a calendar year is published, so no hidden day can be had from the year's sums
             assert len(sel["cseries"]) == sel["city"]["n_days"], key

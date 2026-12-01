@@ -33,7 +33,7 @@ export async function render(main, ctx) {
     { key: 'stations', label: i18n.t('stations_comparable'), fmt: (r) => `${i18n.num(r.stations)} / ${i18n.num(r.allStations)}${r.stations === 1 ? ' ⚠' : ''}` },
     { key: 'coverage', label: i18n.t('coverage'), fmt: (r) => pct(i18n, r.coverage) },
   ];
-  grid.append(card({ title: i18n.t('ds_table_title'), testid: 'ds-table', meta: metaLine(ctx, { unit: i18n.t('unit_ds_table') }),
+  grid.append(card({ title: m.ev.descriptive ? i18n.t('ds_desc_title') : i18n.t('ds_table_title'), testid: 'ds-table', meta: metaLine(ctx, { unit: i18n.t('unit_ds_table'), note: m.ev.descriptive ? i18n.t('desc_short') : '' }),
     body: ranked.length ? sortableTable({ columns: cols, rows: ranked, initialSort: { key: 'mean', dir: 1 }, i18n, testid: 'district-table' })
       : h('p', { class: 'qs-card__sub' }, i18n.t('fd_no_districts')),
     note: i18n.t('ds_table_note') }));

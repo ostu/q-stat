@@ -31,13 +31,26 @@ def res(net, year="all", season="all", m1=1, m2=12):
     return RES[net]["selections"][f"{year}|{season}|1-12" if season != "all" else f"{year}|all|{m1}-{m2}"]
 
 
-def open_page(browser, base_url, query="", tab="overview", width=1366, scheme="light", mobile=False):
+# The OpenStreetMap map (REPORT_DESIGN_STANDARD §3.7): its two hosts are the only allowed external ones. Tests never reach
+# them: tiles get a local 1x1 PNG, the geocoder a fixed answer (a generic point, not a real address).
+OSM_HOSTS = ("https://tile.openstreetmap.org/", "https://nominatim.openstreetmap.org/")
+PNG_1x1 = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                        "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+GEOCODED = [{"lat": "43.2380", "lon": "76.9450", "display_name": "Test point, Almaty"}]
+
+
+def open_page(browser, base_url, query="", tab="overview", width=1366, scheme="light", mobile=False, osm=False, tiles_fail=False):
     ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme, is_mobile=mobile, has_touch=mobile)
+    if osm:   # the reader has enabled the OpenStreetMap map before
+        ctx.add_init_script("try { localStorage.setItem('qs-osm-map', '1'); } catch (e) {}")
     page = ctx.new_page()
-    page._errors, page._external = [], []
+    page._errors, page._external, page._osm = [], [], []
+    page.route("https://tile.openstreetmap.org/**", lambda r: r.abort() if tiles_fail else r.fulfill(status=200, content_type="image/png", body=PNG_1x1))
+    page.route("https://nominatim.openstreetmap.org/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(GEOCODED)))
     page.on("pageerror", lambda e: page._errors.append(str(e)))
-    page.on("console", lambda m: page._errors.append(m.text) if m.type == "error" else None)
-    page.on("request", lambda r: page._external.append(r.url) if not r.url.startswith(base_url) and not r.url.startswith(("data:", "blob:")) else None)
+    page.on("console", lambda m: page._errors.append(m.text) if m.type == "error" and not (tiles_fail and "ERR_FAILED" in m.text) else None)
+    page.on("request", lambda r: (page._osm if r.url.startswith(OSM_HOSTS) else page._external).append(r.url)
+            if not r.url.startswith(base_url) and not r.url.startswith(("data:", "blob:")) else None)
     page.goto(f"{base_url}/reports/almaty-air/index.html{('?' + query) if query else ''}#{tab}")
     page.wait_for_selector("body[data-ready='1']", state="attached", timeout=30000)
     page.wait_for_selector(f"main[data-section='{tab}']", timeout=30000)
@@ -128,7 +141,8 @@ def test_filters_drive_kpis_and_url(browser, base_url):
         page.wait_for_timeout(600)
         assert page.locator("[data-testid='f-m1']").is_disabled() and "season=winter" in page.url
         txt = page.get_by_test_id("kpi-mean-value").inner_text().split()[0]
-        exp = META["seasons"]["lowcost"]["winter-2025"]["city"]["mean"]       # None: no city value in the public data
+        sel = res("lowcost", "2025", "winter")      # no strict city value -> the descriptive value is shown (version 1.4)
+        exp = sel["city"]["mean"] if sel["city"].get("comparable") else sel.get("desc", {}).get("city", {}).get("mean")
         assert txt == "—" if exp is None else float(txt.replace(",", ".")) == pytest.approx(exp, abs=0.05)
         page.select_option("[data-testid='f-district']", "turksib")
         page.wait_for_timeout(600)
@@ -288,6 +302,118 @@ def test_analytical_build_shows_precomputed_results(browser, base_url):
         ctx.close()
 
 
+# ------------------------------------------------------------------ owner feedback: map, 2025, whole period
+def test_osm_map_is_opt_in_and_lazy(browser, base_url):
+    """No external request before the reader enables the map; after it, Leaflet and OSM tiles in the Geography only."""
+    ctx, page = open_page(browser, base_url, "lang=en", "geography")
+    try:
+        assert page.get_by_test_id("osm-gate").count() == 1 and page.get_by_test_id("map").count() == 1   # vector map meanwhile
+        assert page._osm == [] and page._external == []
+        assert not page.evaluate("typeof L !== 'undefined'")                                               # Leaflet not loaded
+        page.get_by_test_id("osm-enable").click()
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        assert page._osm and all(u.startswith("https://tile.openstreetmap.org/") for u in page._osm)
+        assert "OpenStreetMap" in page.locator(".leaflet-control-attribution").inner_text()
+        assert page._external == [] and page._errors == []
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, "lang=en", "overview", osm=True)
+    try:
+        page.wait_for_timeout(500)
+        assert page._osm == [] and not page.evaluate("typeof L !== 'undefined'")                            # only in Geography
+    finally:
+        ctx.close()
+
+
+def test_osm_map_zooms_to_houses_layers_and_nearest_stations(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=en&year=2024", "geography", osm=True)
+    try:
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        n_paths = page.locator("[data-testid='osm-map'] .leaflet-overlay-pane path").count()
+        assert n_paths > 20                                                         # sectors + station markers
+        # houses: zoom 19 requests z=19 tiles
+        page.evaluate("window.__qstatMap.setView([43.2380, 76.9450], 19, { animate: false })")
+        page.wait_for_timeout(800)
+        assert page.evaluate("window.__qstatMap.getZoom()") == 19 and any("/19/" in u for u in page._osm)
+        # layers switch off / on
+        page.get_by_test_id("layer-sectors").uncheck()
+        page.evaluate("window.__qstatMap.setView([43.25, 76.92], 12, { animate: false })")
+        page.wait_for_timeout(400)
+        without = page.locator("[data-testid='osm-map'] .leaflet-overlay-pane path").count()
+        page.get_by_test_id("layer-sectors").check()
+        page.wait_for_timeout(300)
+        assert page.locator("[data-testid='osm-map'] .leaflet-overlay-pane path").count() > without
+        page.get_by_test_id("layer-districts").check()
+        page.wait_for_timeout(300)
+        assert page.locator("[data-testid='osm-map'] .leaflet-overlay-pane path").count() > without + 7
+        # a chosen point shows the three nearest stations with values, distances and a card link
+        page.evaluate("window.__qstatMap.fire('click', { latlng: L.latLng(43.2380, 76.9450) })")
+        page.wait_for_selector("[data-testid='nearest-table']")
+        rows = page.locator("[data-testid='nearest-table'] tbody tr")
+        assert rows.count() == 3 and "not a measurement" in page.get_by_test_id("point-disclaimer").inner_text()
+        key = rows.nth(0).get_attribute("data-key")
+        e = res("lowcost", "2024")["stations"][key]
+        assert f"{e['mean']:.1f}" in rows.nth(0).inner_text()
+        rows.nth(0).locator("button").click()
+        page.wait_for_timeout(600)
+        assert f"station={key}" in page.url
+        # the address search sends one request on submit only (none while typing)
+        page.get_by_test_id("address-input").fill("Test street 10")
+        page.wait_for_timeout(300)
+        assert not any("nominatim" in u for u in page._osm)
+        page.get_by_test_id("address-input").press("Enter")
+        page.wait_for_selector("[data-testid='address-results'] button")
+        assert sum("nominatim" in u for u in page._osm) == 1 and page._external == [] and page._errors == []
+    finally:
+        ctx.close()
+
+
+def test_osm_map_follows_the_period_and_falls_back(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=en&year=2024", "geography", osm=True)
+    try:
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        a = page.evaluate("[...document.querySelectorAll('[data-testid=osm-map] .leaflet-overlay-pane path')].map((p) => p.getAttribute('fill')).join()")
+        page.select_option("[data-testid='f-year']", "2026")
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        page.wait_for_timeout(500)
+        b = page.evaluate("[...document.querySelectorAll('[data-testid=osm-map] .leaflet-overlay-pane path')].map((p) => p.getAttribute('fill')).join()")
+        assert a and b and a != b                                                   # sectors and stations of 2026
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, "lang=en", "geography", osm=True, tiles_fail=True)
+    try:
+        page.wait_for_selector("[data-testid='osm-fallback']", timeout=15000)
+        assert page.get_by_test_id("map").count() == 1                             # the vector map stays available
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("query", ["year=2025", "year=all"])
+def test_incomplete_periods_are_viewable_and_marked(browser, base_url, query):
+    """2025 and the whole period: descriptive values with the actual period, stations and completeness; no ranking and
+    no comparison with the WHO annual guideline; strict year comparisons unchanged."""
+    ctx, page = open_page(browser, base_url, f"lang=en&{query}", "overview")
+    try:
+        note = page.get_by_test_id("selection-note").inner_text()
+        assert "Descriptive figures" in note and "completeness" in note and "hourly readings" in note
+        y = query.split("=")[1]
+        d = RES["lowcost"]["selections"][f"{y}|all|1-12"]["desc"]
+        assert page.get_by_test_id("kpi-mean-value").inner_text().startswith(f"{d['city']['mean']:.1f}")
+        assert "descriptive" in page.get_by_test_id("kpi-mean").inner_text()
+        f = page.get_by_test_id("findings").inner_text()
+        assert "descriptive values" in f and "times the WHO annual guideline" not in f
+        assert "not a ranking" in page.get_by_test_id("ov-districts").inner_text()
+        assert len([v for v in (page.evaluate("""() => { const ch = echarts.getInstanceByDom(document.querySelector('[data-testid=monthly-chart]'));
+            return ch.getOption().series[0].data; }""")) if v is not None]) >= 3
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, f"lang=en&{query}", "districts")
+    try:
+        assert "not a ranking" in page.get_by_test_id("ds-table").inner_text()
+    finally:
+        ctx.close()
+
+
 def test_mobile_layout(browser, base_url):
     for tab in ("overview", "geography", "seasonality", "quality"):
         ctx, page = open_page(browser, base_url, "lang=ru", tab, width=390, mobile=True)
@@ -307,6 +433,7 @@ def test_mobile_layout(browser, base_url):
     ("seasonality", "lang=ru", "seasonality", 1366, "light", False),
     ("districts", "lang=ru", "districts", 1366, "light", False),
     ("quality-en-dark", "lang=en", "quality", 1366, "dark", False),
+    ("report-2025", "lang=ru&year=2025", "overview", 1366, "light", False),
 ])
 def test_screenshots(browser, base_url, name, query, tab, width, scheme, mobile):
     SHOTS.mkdir(parents=True, exist_ok=True)

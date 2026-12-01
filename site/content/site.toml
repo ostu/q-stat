@@ -90,7 +90,7 @@ ru = """
 <h2>Данные</h2>
 <ul>
 <li>Используются официальные и открытые источники (МВД, Госавтоинспекция, Росприроднадзор, избирательные комиссии, JHU CSSE, ООН, OpenStreetMap) и собственные записи автора. Лицензии и условия источников указаны в отчётах.</li>
-<li>Данные фиксируются снимком с датой и контрольными суммами; отчёты не обращаются к внешним сервисам во время просмотра.</li>
+<li>Данные фиксируются снимком с датой и контрольными суммами; отчёты не обращаются к внешним сервисам во время просмотра (кроме карты OpenStreetMap в исследовании «Качество воздуха в Алматы» — только после её включения читателем).</li>
 <li>Если данные за период отсутствуют, это показывается как «нет данных», а не как ноль.</li>
 </ul>
 <h2>Исторические статьи</h2>
@@ -107,7 +107,7 @@ en = """
 <h2>Data</h2>
 <ul>
 <li>Official and open sources are used (Russian Interior Ministry, traffic police, Rosprirodnadzor, election commissions, JHU CSSE, the UN, OpenStreetMap) together with the author's own records. Licences and terms of the sources are given in the reports.</li>
-<li>Data are frozen as dated snapshots with checksums; reports make no requests to external services while viewed.</li>
+<li>Data are frozen as dated snapshots with checksums; reports make no requests to external services while viewed (except the OpenStreetMap map of the “Air quality in Almaty” study — only after the reader enables it).</li>
 <li>Missing data are shown as “no data”, never as zero.</li>
 </ul>
 <h2>Historical articles</h2>
@@ -124,11 +124,11 @@ en = """
 # 152-FZ art. 18.1 (published policy), art. 9 as amended by 156-FZ (consent as a separate document);
 # Yandex.Metrica terms of use, cl. 2.1, 4.2.4, 5.4, 5.8 (QSTAT_SOURCE_LICENSES §8). {contact} = analytics.toml.
 [privacy]
-updated = "2026-11-29"
+updated = "2026-12-01"
 intro.ru = "<p>Q-Stat — личный некоммерческий сайт с аналитическими исследованиями на открытых данных. На этой странице описано, какие данные о посетителях обрабатываются при работе сайта.</p>"
 intro.en = "<p>Q-Stat is a personal non-commercial site with analytical studies on open data. This page describes what data about visitors is processed while the site works.</p>"
-static.ru = "<h2>Сайт и отчёты</h2><p>Сайт статический: в нём нет форм, комментариев и учётных записей. Отчёты не обращаются к сторонним серверам — библиотеки и данные загружаются с этого же сайта. Выбранные язык и тема оформления сохраняются только в вашем браузере (localStorage) и никуда не передаются.</p><p>Веб-сервер хостинга ведёт стандартные журналы запросов (адрес страницы, время, IP-адрес, сведения о браузере). Они нужны для работы и защиты сайта и не используются для анализа посетителей.</p>"
-static.en = "<h2>Site and reports</h2><p>The site is static: it has no forms, comments or accounts. The reports make no requests to third-party servers — libraries and data are loaded from this site. Your chosen language and theme are stored only in your browser (localStorage) and are not sent anywhere.</p><p>The hosting web server keeps standard request logs (page address, time, IP address, browser details). They are needed to run and protect the site and are not used to analyse visitors.</p>"
+static.ru = "<h2>Сайт и отчёты</h2><p>Сайт статический: в нём нет форм, комментариев и учётных записей. Отчёты не обращаются к сторонним серверам — библиотеки и данные загружаются с этого же сайта. Единственное исключение — карта OpenStreetMap в разделе «География» исследования «Качество воздуха в Алматы»: она загружается, только если вы нажмёте «Показать карту OpenStreetMap»; тогда ваш браузер запрашивает фрагменты карты и (по кнопке «Найти») поиск адреса у серверов OpenStreetMap Foundation (tile.openstreetmap.org, nominatim.openstreetmap.org) и передаёт им IP-адрес и адрес страницы. Сайт эти данные не получает; выбор хранится только в вашем браузере (localStorage) и отменяется кнопкой «Отключить карту OpenStreetMap». Выбранные язык и тема оформления сохраняются только в вашем браузере (localStorage) и никуда не передаются.</p><p>Веб-сервер хостинга ведёт стандартные журналы запросов (адрес страницы, время, IP-адрес, сведения о браузере). Они нужны для работы и защиты сайта и не используются для анализа посетителей.</p>"
+static.en = "<h2>Site and reports</h2><p>The site is static: it has no forms, comments or accounts. The reports make no requests to third-party servers — libraries and data are loaded from this site. The only exception is the OpenStreetMap map in the Geography section of the “Air quality in Almaty” study: it loads only if you press “Show the OpenStreetMap map”; then your browser requests map tiles and (on “Search”) the address search from the servers of the OpenStreetMap Foundation (tile.openstreetmap.org, nominatim.openstreetmap.org) and sends them its IP address and the page address. The site does not receive these data; the choice is kept only in your browser (localStorage) and is withdrawn with “Turn the OpenStreetMap map off”. Your chosen language and theme are stored only in your browser (localStorage) and are not sent anywhere.</p><p>The hosting web server keeps standard request logs (page address, time, IP address, browser details). They are needed to run and protect the site and are not used to analyse visitors.</p>"
 metrika_off.ru = "<h2>Счётчики и cookie</h2><p>Сейчас сайт не использует счётчики посещаемости и не устанавливает cookie.</p>"
 metrika_off.en = "<h2>Counters and cookies</h2><p>The site currently uses no visit counters and sets no cookies.</p>"
 metrika.ru = "<h2>Яндекс.Метрика (только с вашего согласия)</h2><p>Если вы нажмёте «Принять» в уведомлении о cookie, сайт загрузит счётчик Яндекс.Метрики. Он устанавливает cookie (например, <code>_ym_uid</code>, <code>_ym_d</code>) и передаёт сведения о посещении: просматриваемые страницы, переходы, тип устройства и браузера, IP-адрес. Цель — обезличенная статистика посещаемости сайта. Основание — ваше согласие. Данные обрабатывает ООО «Яндекс» по поручению владельца сайта и хранит их в России. Вебвизор и запись действий на странице выключены.</p><p>Без согласия счётчик не загружается. Отозвать согласие можно в любой момент кнопкой «Настройки cookie» внизу страницы: счётчик будет отключён, cookie Метрики этого сайта удалены. Сбор данных также можно заблокировать расширением «Блокировщик Яндекс.Метрики».</p><p>Вопросы об обработке данных: {contact}.</p>"

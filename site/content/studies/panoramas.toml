@@ -6,6 +6,8 @@ articles = [250]
 related_articles = [311]
 period = "2013–2023"
 updated = "2026-11-27"
+update_status = "completed"      # catalogue group (REPORT_DESIGN_STANDARD §3.5)
+data_actual = "2023-12-12"      # statistics snapshots up to 12.12.2023
 cover_motif = "dots"
 
 [title]

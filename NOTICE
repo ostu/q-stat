@@ -55,6 +55,9 @@ other people: third-party data, libraries, images and team materials keep their 
      team hackathon projects are joint work. The articles about them (site/content/posts/0085-*, 0123-*, 0270-*,
      0282-*) are licensed only as far as they are the author's own text; materials of other team members are not
      licensed by the author.
+   * Leaflet 1.9.4 (web/assets/vendor/leaflet/) — BSD-2-Clause, Copyright (c) 2010-2023 Volodymyr Agafonkin,
+     (c) 2010-2011 CloudMade; see web/assets/vendor/leaflet/LICENSE. Map tiles and address search of the Almaty air
+     quality map come from OpenStreetMap (© OpenStreetMap contributors, ODbL) and are loaded by the reader's browser.
    * Apache ECharts 6.1.0 (web/assets/vendor/echarts/) — Apache License 2.0, Copyright The Apache Software
      Foundation; see web/assets/vendor/echarts/LICENSE and NOTICE.
 

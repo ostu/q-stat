@@ -6,6 +6,8 @@ articles = [199]
 related_articles = [61]
 period = "22.01.2020 – 09.03.2023"
 updated = "2026-11-26"
+update_status = "completed"      # catalogue group (REPORT_DESIGN_STANDARD §3.5)
+data_actual = "2023-03-09"      # final JHU CSSE archive, 09.03.2023
 cover_motif = "waves"
 
 [title]

@@ -5,6 +5,7 @@ import { select, checkbox } from '../../../components/widgets.js';
 import { card, filters, metaLine, chartBox, ug, pct, scaleLegend, selectionNotes, table, SERIES, binColor } from './common.js';
 import { monthly, stationSeries, selection } from './calc.js';
 import { mapChart } from './map.js';
+import { osmMap } from './basemap.js';
 
 function stationFacts(ctx, key) {
   const { i18n } = ctx; const m = ctx.m;
@@ -105,8 +106,10 @@ export async function render(main, ctx) {
   const note = selectionNotes(ctx); if (note) grid.append(note);
   const key = state.get('station'); const cmp = state.get('cmp');
   const tools = checkbox(choro, (v) => state.set({ choro: v ? '1' : '0' }), i18n.t('show_choropleth'), { 'data-testid': 'toggle-choropleth' });
-  grid.append(card({ title: i18n.t('geo_map_title'), cls: 'qs-col-8', testid: 'geo-map', tools, meta: metaLine(ctx, { unit: i18n.t('unit_period_mean') }),
-    body: h('div', {}, scaleLegend(i18n), mapChart(ctx, { choropleth: choro, highlight: [key, cmp].filter(Boolean) })), note: i18n.t('map_note') }));
+  // the OpenStreetMap map (streets, buildings, layers, nearest stations); the vector map is its fallback
+  const vector = () => h('div', {}, tools, scaleLegend(i18n), mapChart(ctx, { choropleth: choro, highlight: [key, cmp].filter(Boolean) }));
+  grid.append(card({ title: i18n.t('geo_map_title'), cls: 'qs-col-8', testid: 'geo-map', meta: metaLine(ctx, { unit: i18n.t('unit_period_mean'), note: m.ev.descriptive ? i18n.t('desc_short') : '' }),
+    body: osmMap(ctx, { fallback: vector }), note: i18n.t('map_note') }));
   // station card / comparison
   const opts = ctx.stations(m.net).filter((s) => m.ev.stations[s.key]?.n_days).sort((a, b) => a.name.localeCompare(b.name, i18n.locale))
     .map((s) => [s.key, `${s.name} · ${ctx.distName(s.district)}`]);

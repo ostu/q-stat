@@ -30,10 +30,10 @@ T: dict[str, tuple[str, str]] = {
     "footer_sources": (
         "Источники: AirData.kz (Kazhydromet, монитор посольства США через OpenAQ; CC BY-NC 4.0) · Almaty Air Initiative, открытые данные датчиков "
         "(AirKaz, Clarity, AirGradient; «для исследований и образования») · архив OpenAQ (Clarity, январь–июнь 2025) · границы районов © участники "
-        "OpenStreetMap (ODbL). Расчёты Q-Stat, 2026. Отчёт не делает внешних запросов.",
+        "OpenStreetMap (ODbL). Расчёты Q-Stat, 2026. Внешние запросы — только карта OpenStreetMap в разделе «География», после её включения.",
         "Sources: AirData.kz (Kazhydromet, the US Embassy monitor via OpenAQ; CC BY-NC 4.0) · Almaty Air Initiative open sensor data (AirKaz, "
         "Clarity, AirGradient; “for research and education”) · OpenAQ archive (Clarity, January–June 2025) · district boundaries © OpenStreetMap "
-        "contributors (ODbL). Calculations by Q-Stat, 2026. The report makes no external requests."),
+        "contributors (ODbL). Calculations by Q-Stat, 2026. External requests: only the OpenStreetMap map in Geography, after you enable it."),
     "tab_overview": ("Обзор", "Overview"), "tab_geography": ("География", "Geography"), "tab_districts": ("Районы", "Districts"),
     "tab_dynamics": ("Динамика", "Dynamics"), "tab_seasonality": ("Сезонность", "Seasonality"), "tab_episodes": ("Эпизоды", "Episodes"),
     "tab_quality": ("Данные и методология", "Data and methodology"),
@@ -189,6 +189,56 @@ T: dict[str, tuple[str, str]] = {
     "fd_sparse": ("Достаточное покрытие только у {n} станц.: {list}. Этого мало для рейтинга районов и вывода о городе в целом — значения описывают эти точки.",
                   "Only {n} station(s) have enough coverage: {list}. That is too few to rank districts or describe the whole city — the values describe these points."),
     "default_period": ("Период по умолчанию", "Default period"),
+    "osm_enable_text": ("<b>Карта OpenStreetMap с улицами, зданиями и номерами домов.</b> Её фрагменты (тайлы) и поиск адреса загружаются с серверов "
+                        "OpenStreetMap Foundation (tile.openstreetmap.org, nominatim.openstreetmap.org): ваш браузер передаст им IP-адрес и адрес этой страницы. "
+                        "Без включения работает векторная карта ниже. Выбор сохраняется только в этом браузере.",
+                        "<b>OpenStreetMap map with streets, buildings and house numbers.</b> Its tiles and the address search are loaded from the servers of the "
+                        "OpenStreetMap Foundation (tile.openstreetmap.org, nominatim.openstreetmap.org): your browser will send them its IP address and the address of "
+                        "this page. Without it the vector map below works. The choice is kept in this browser only."),
+    "osm_enable_btn": ("Показать карту OpenStreetMap", "Show the OpenStreetMap map"),
+    "osm_disable": ("Отключить карту OpenStreetMap", "Turn the OpenStreetMap map off"),
+    "osm_disabled": ("Карта OpenStreetMap отключена; показана векторная карта.", "The OpenStreetMap map is off; the vector map is shown."),
+    "osm_fallback": ("Карта OpenStreetMap сейчас недоступна — показана векторная карта районов.", "The OpenStreetMap map is not available now — the vector map of districts is shown."),
+    "layer_stations": ("Станции", "Stations"), "layer_sectors": ("Сектора ближайших станций", "Nearest-station sectors"), "layer_districts": ("Районы", "Districts"),
+    "legend_title": ("PM2.5, мкг/м³, среднее за период", "PM2.5, µg/m³, period mean"),
+    "sectors_note": ("<b>Сектора</b> — зоны, ближайшие к каждой станции с данными за выбранный период (ячейки Вороного), не дальше {r} км от станции и в "
+                     "границах районов. Цвет сектора — значение его станции, а не измеренная концентрация в каждой точке: между станциями воздух не измерялся. "
+                     "Щелчок по карте выбирает точку и показывает три ближайшие станции.",
+                     "<b>Sectors</b> are the areas nearest to each station with data for the selected period (Voronoi cells), at most {r} km from the station and "
+                     "within the districts. A sector's colour is its station's value, not a concentration measured at every point: the air between stations was "
+                     "not measured. Click the map to choose a point and see the three nearest stations."),
+    "point_hint": ("Щёлкните по карте или найдите адрес, чтобы увидеть ближайшие станции.", "Click the map or search an address to see the nearest stations."),
+    "point_coords": ("Выбранная точка", "Chosen point"), "distance": ("Расстояние", "Distance"), "open_card": ("Карточка", "Card"),
+    "m_short": ("м", "m"), "km_short": ("км", "km"),
+    "nearest_none": ("В выбранном периоде нет станций с данными.", "No station has data in the selected period."),
+    "point_disclaimer": ("Значения — средние ближайших станций за выбранный период, а не измерение качества воздуха по этому адресу.",
+                         "The values are the nearest stations' means for the selected period, not a measurement of the air at this address."),
+    "point_disclaimer_desc": ("Значения — описательные средние ближайших станций за неполный период, а не измерение качества воздуха по этому адресу.",
+                              "The values are the nearest stations' descriptive means for an incomplete period, not a measurement of the air at this address."),
+    "search_placeholder": ("Адрес в Алматы: улица, дом", "Address in Almaty: street, house"), "search_btn": ("Найти", "Search"),
+    "search_wait": ("Поиск…", "Searching…"), "search_none": ("Ничего не найдено", "Nothing found"), "search_error": ("Поиск недоступен", "Search is not available"),
+    "search_attr": ("Поиск адреса: Nominatim, данные © участники OpenStreetMap (ODbL). Запрос отправляется только по кнопке.",
+                    "Address search: Nominatim, data © OpenStreetMap contributors (ODbL). A request is sent only on the button."),
+    "desc_note": ("<b>Описательные показатели — неполные данные.</b> Для выбранного периода строгие сопоставимые значения не рассчитываются: ни одна станция "
+                  "не покрывает ≥ 75 % его суток и ≥ 50 % суток каждого месяца (сеть датчиков менялась). Показаны средние по всем имеющимся валидным суткам: "
+                  "данные города {from} – {to}, {days} из {of} суток (полнота {cov}), станций с данными — {stations}, часовых наблюдений — {obs}. "
+                  "Значения несопоставимы с полными периодами: рейтинг районов, сравнение лет и сравнение с годовой рекомендацией ВОЗ для них не строятся. "
+                  "Пропуски не заполняются.",
+                  "<b>Descriptive figures — incomplete data.</b> No strict comparable values exist for the selected period: no station covers ≥ 75 % of "
+                  "its days and ≥ 50 % of the days of every month (the sensor network changed). Shown are means over all available valid days: city data "
+                  "{from} – {to}, {days} of {of} days (completeness {cov}), stations with data: {stations}, hourly readings: {obs}. The values are not "
+                  "comparable with full periods: no district ranking, comparison of years or comparison with the WHO annual guideline is made from them. "
+                  "Gaps are not filled."),
+    "desc_short": ("описательно, неполные данные", "descriptive, incomplete data"),
+    "desc_not_ranking": ("описательно, не рейтинг", "descriptive, not a ranking"),
+    "k_stations_desc": ("Станции с данными (описательно)", "Stations with data (descriptive)"),
+    "ds_desc_title": ("Районы: описательные значения (не рейтинг)", "Districts: descriptive values (not a ranking)"),
+    "fd_desc": ("По имеющимся данным средняя по городу — <b>{mean}</b> мкг/м³ (медиана {median}); суточная рекомендация ВОЗ (15) превышена в <b>{share}</b> "
+                "суток с данными ({n} из {of}). Это описательные значения неполного периода: строгий рейтинг районов и сравнение с годовой рекомендацией "
+                "ВОЗ не строятся; сравнение лет — в разделе «Динамика» по строгим годовым значениям.",
+                "From the available data the city mean is <b>{mean}</b> µg/m³ (median {median}); the WHO 24-hour guideline (15) is exceeded on <b>{share}</b> of "
+                "the days with data ({n} of {of}). These are descriptive values of an incomplete period: no strict district ranking or comparison with "
+                "the WHO annual guideline is made; years are compared in Dynamics on strict annual values."),
     "pre_no_daily": ("В публичной версии суточные ряды районов и станций не публикуются — только их сводные показатели; помесячные значения района — на графике выше.",
                      "The public version does not publish daily series of districts and stations — only their summary figures; the district's monthly values are on the chart above."),
     "pre_no_city_daily": ("Суточный ряд города публикуется только для календарного года сети недорогих датчиков и только по суткам, объединяющим не менее трёх районов.",
@@ -503,9 +553,9 @@ OA = "<a href='https://docs.openaq.org/aws/about'>"
 LICENSED: dict[str, tuple[str, str]] = {
     "footer_sources": (
         "Источники: архив OpenAQ — узлы сети Clarity (CC0 1.0) · монитор посольства США (AirNow, общественное достояние США; копия AirData.kz, "
-        "CC BY-NC 4.0) · границы районов © участники OpenStreetMap (ODbL). Расчёты Q-Stat, 2026. Отчёт не делает внешних запросов.",
+        "CC BY-NC 4.0) · границы районов © участники OpenStreetMap (ODbL). Расчёты Q-Stat, 2026. Внешние запросы — только карта OpenStreetMap в разделе «География», после её включения.",
         "Sources: OpenAQ archive — Clarity network nodes (CC0 1.0) · US Embassy monitor (AirNow, US public domain; AirData.kz copy, CC BY-NC 4.0) · "
-        "district boundaries © OpenStreetMap contributors (ODbL). Calculations by Q-Stat, 2026. The report makes no external requests."),
+        "district boundaries © OpenStreetMap contributors (ODbL). Calculations by Q-Stat, 2026. External requests: only the OpenStreetMap map in Geography, after you enable it."),
     "src_lowcost": ("архив OpenAQ: узлы Clarity (CC0 1.0)", "OpenAQ archive: Clarity nodes (CC0 1.0)"),
     "src_reference": ("монитор посольства США (AirNow; копия AirData.kz)", "US Embassy monitor (AirNow; AirData.kz copy)"),
     "note_reference": ("Эталонная сеть публичной версии — один монитор посольства США (Алмалинский район): он описывает одну точку, а не город и не районы. "
@@ -626,11 +676,11 @@ ANALYTICAL: dict[str, tuple[str, str]] = {
         "Источники: Almaty Air Initiative, открытые данные датчиков Clarity и AirGradient (коммит 06304b5; «для исследований и образования») · архив OpenAQ "
         "(Clarity, CC0 1.0) · монитор посольства США (AirNow, общественное достояние США; через AirData.kz Open Data, CC BY-NC 4.0, коммит 693f746) · границы "
         "районов © участники OpenStreetMap (ODbL). Данные получены 30.11–01.12.2026. Публикуются только собственные статистические результаты Q-Stat, без "
-        "исходных почасовых значений и рядов станций. Данные AirKaz и Казгидромета в публичную версию не входят. Отчёт не делает внешних запросов.",
+        "исходных почасовых значений и рядов станций. Данные AirKaz и Казгидромета в публичную версию не входят. Внешние запросы — только карта OpenStreetMap в разделе «География», после её включения.",
         "Sources: Almaty Air Initiative open sensor data, Clarity and AirGradient (commit 06304b5; “for research and education”) · OpenAQ archive "
         "(Clarity, CC0 1.0) · US Embassy monitor (AirNow, US public domain; via AirData.kz Open Data, CC BY-NC 4.0, commit 693f746) · district boundaries "
         "© OpenStreetMap contributors (ODbL). Data retrieved 30 Nov – 1 Dec 2026. Only Q-Stat's own statistical results are published, without hourly "
-        "source values or station series. AirKaz and Kazhydromet data are not part of the public version. The report makes no external requests."),
+        "source values or station series. AirKaz and Kazhydromet data are not part of the public version. External requests: only the OpenStreetMap map in Geography, after you enable it."),
     "q_licence_html": (
         "<p><b>Что публикуется.</b> Отчёт — результат самостоятельного некоммерческого статистического исследования. Опубликованы только собственные расчёты Q-Stat "
         "по правилам раздела «Методология»: показатели станций, районов и города за календарные годы, сезоны и окна месяцев (среднее, медиана, перцентили, "

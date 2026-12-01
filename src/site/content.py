@@ -112,7 +112,28 @@ class Policy:
 
 # Study fields: the public ones always; the 2026 texts and key indicators by their switches in publish.toml.
 STUDY_PUBLIC_FIELDS = ("id", "order", "kind", "title", "question", "sources", "geography", "period", "theme",
-                       "cover_motif", "report", "articles", "related_articles", "updated", "github")
+                       "cover_motif", "report", "articles", "related_articles", "updated", "github",
+                       "update_status", "data_actual")
+
+# Catalogue order of studies (home page and catalogue, RU and EN; REPORT_DESIGN_STANDARD §2.5): updating studies first,
+# then current studies refreshed periodically, then completed historical studies, archive studies last; inside a group
+# the most recent data first; `order` only breaks ties.
+UPDATE_STATUSES = ("updating", "periodic", "completed", "archive")
+
+
+def data_actual_key(v: str) -> tuple:
+    """'2026-10-19' / '2025-12' / '2025' -> (year, month, day) of the end of that period, for sorting only."""
+    parts = [int(x) for x in str(v).split("-")]
+    y = parts[0]
+    m = parts[1] if len(parts) > 1 else 12
+    d = parts[2] if len(parts) > 2 else 31
+    return y, m, d
+
+
+def study_sort_key(s: dict) -> tuple:
+    if s.get("update_status") not in UPDATE_STATUSES or "data_actual" not in s:
+        raise ValueError(f"study {s.get('id')}: update_status ({'/'.join(UPDATE_STATUSES)}) and data_actual are required")
+    return (UPDATE_STATUSES.index(s["update_status"]), tuple(-x for x in data_actual_key(s["data_actual"])), s["order"])
 STUDY_GATED_FIELDS = {"update": "update_blocks", "changes": "update_blocks", "data_period": "update_blocks",
                       "kpis": "study_kpis"}
 
@@ -146,7 +167,7 @@ def load(profile: str) -> Site:
         p = Post(meta["id"], meta, body, orig, _dt(meta["published"]), _dt(meta["modified"]))
         posts.append(p)
     posts.sort(key=lambda p: (p.published, p.id), reverse=True)
-    studies = sorted((_toml(f) for f in C.STUDIES.glob("*.toml")), key=lambda s: s["order"])
+    studies = sorted((_toml(f) for f in C.STUDIES.glob("*.toml")), key=study_sort_key)
     topics = _toml(C.CONTENT / "topics.toml")
     texts = _toml(C.CONTENT / "site.toml")
     media = {m["path"]: m for m in json.loads((C.CONTENT / "media_registry.json").read_text(encoding="utf-8"))}

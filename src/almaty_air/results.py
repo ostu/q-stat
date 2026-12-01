@@ -24,6 +24,12 @@ be recovered by combining overlapping selections; ALMATY_AIR_DATA_SOURCES §6):
      values feed the city's "most polluted days"), and only for days that combine >= 3 districts. Districts carry no
      dated values (no top days); histograms and episode runs (counts / dates above thresholds) remain.
 Stations whose data are in the public domain (the US Embassy monitor, AirNow) are not "protected".
+
+Descriptive view ("desc", version 1.4): a selection without a strict city value (an incomplete year such as 2025, the
+whole period) also carries the descriptive evaluation (metrics.evaluate(descriptive=True): every valid station-day, no
+coverage requirement), under the same disclosure rules; a single station's descriptive value is published only for a
+calendar year or the whole period and only when the station has data in >= 2 months of it. Descriptive values are shown
+marked as such and never feed rankings, comparisons of years or the WHO annual guideline.
 """
 from __future__ import annotations
 
@@ -115,10 +121,14 @@ def area_results(series: dict, sel: list[dt.date], first: dt.date, with_monthly:
     return {"monthly": monthly(series, sel) if with_monthly else None, "hist": histogram(vals), "top": [], "eps": eps}
 
 
-def evaluate(daily: dict, stations: dict, sel: list[dt.date], first: dt.date, k: str, city_daily: bool) -> dict:
-    ev = M.evaluate(daily, {s: {"district": v["district"]} for s, v in stations.items()}, sel)
+def evaluate(daily: dict, stations: dict, sel: list[dt.date], first: dt.date, k: str, city_daily: bool,
+             descriptive: bool = False) -> dict:
+    ev = M.evaluate(daily, {s: {"district": v["district"]} for s, v in stations.items()}, sel, descriptive=descriptive)
     prot = lambda s: stations[s]["provider"] not in UNPROTECTED  # noqa: E731
-    allowed = k in ("year", "season")                               # rule 1: the station-level partition
+    allowed = k in ("year", "season") if not descriptive else k == "year"   # rule 1: the station-level partition
+    sel_set = set(sel)
+    months = lambda s: len({(d.year, d.month) for d in daily.get(s, {}) if d in sel_set})  # noqa: E731
+    ok_one = lambda s: allowed and (not descriptive or months(s) >= 2)  # noqa: E731  (a single station's value)
     comp = {s for s, v in ev["stations"].items() if v["comparable"]}
     by_d: dict = {}
     for s in comp:
@@ -134,16 +144,17 @@ def evaluate(daily: dict, stations: dict, sel: list[dt.date], first: dt.date, k:
     for s, v in ev["stations"].items():
         if not v["n_days"]:
             continue
-        ok = v["comparable"] and (allowed or not prot(s))
+        ok = v["comparable"] and (ok_one(s) or not prot(s))
         st_out[s] = _summary(v, drop_max=True) if ok else _hidden(v)
     d_out, areas = {}, {}
     for d, v in ev["districts"].items():
         one = d in withheld
-        d_out[d] = _summary(v) if (not one or allowed) else _hidden(v)
-        if not one or allowed:
+        pub = not one or (ok_one(by_d[d][0]) if d in single else allowed)
+        d_out[d] = _summary(v) if pub else _hidden(v)
+        if pub:
             areas[d] = area_results(ev["district_series"][d], sel, first, with_monthly=not one)   # rule 2
     city_one = len(comp) == 1 and prot(next(iter(comp)))
-    city_ok = (allowed or len(withheld) != 1) if not city_one else allowed                       # rules 1-2
+    city_ok = (allowed or len(withheld) != 1) if not city_one else ok_one(next(iter(comp)))      # rules 1-2
     city = _summary(ev["city"]) if city_ok else _hidden(ev["city"])
     if city_ok:
         areas["city"] = area_results(ev["city_series"], sel, first, with_monthly=not city_one and len(withheld) != 1)
@@ -162,6 +173,110 @@ def build(daily: dict, stations: dict, first: dt.date, last: dt.date, years: lis
         sel = M.selection(first, last, str(y), s, m1, m2)
         if sel:
             k = kind(y, s, m1, m2, sel) if y != "all" else ("year" if (s, m1, m2) == ("all", 1, 12) and len({(d.year, d.month) for d in sel}) >= 2 else "other")
-            sels[key(y, s, m1, m2)] = evaluate(daily, stations, sel, first, k, city_daily=(net == "lowcost" and y != "all"))
+            cd = net == "lowcost" and y != "all"
+            r = evaluate(daily, stations, sel, first, k, city_daily=cd)
+            if not (r["city"].get("comparable") or r["city"].get("hidden_comparable")):
+                # no strict city value: the descriptive view (one city value per day at most: no daily series twice)
+                d = evaluate(daily, stations, sel, first, k, city_daily=cd and "cseries" not in r, descriptive=True)
+                if d["city"].get("n_days"):
+                    r["desc"] = d
+            sels[key(y, s, m1, m2)] = r
+    guard_descriptive(sels, daily, stations, first, last)
     ranges = sorted({(m1, m2) for _, s, m1, m2 in grid(years, window, default) if s == "all"})
     return {"first": first.isoformat(), "last": last.isoformat(), "ranges": [list(r) for r in ranges], "selections": sels}
+
+
+# ---------------------------------------------------------------------------------------------- descriptive guard
+def _echelon(rows: list[list]) -> list[list]:
+    from fractions import Fraction
+    rows = [[Fraction(x) for x in r] for r in rows if any(r)]
+    out, col = [], 0
+    ncol = len(rows[0]) if rows else 0
+    while rows and col < ncol:
+        piv = next((r for r in rows if r[col] != 0), None)
+        if piv is None:
+            col += 1
+            continue
+        rows.remove(piv)
+        piv = [x / piv[col] for x in piv]
+        rows = [r for r in ([a - r[col] * b for a, b in zip(r, piv)] for r in rows) if any(r)]
+        out.append(piv)
+        col += 1
+    return out
+
+
+def _isolable(sets: list[set], months: list[str]) -> bool:
+    """Is any single month in the row space of the published month sets (exact)?"""
+    if not sets:
+        return False
+    ech = _echelon([[1 if m in s else 0 for m in months] for s in sets])
+    for i in range(len(months)):
+        v = [0] * len(months)
+        v[i] = 1
+        for r in ech:
+            c = next(j for j, x in enumerate(r) if x != 0)
+            if v[c] != 0:
+                v = [a - v[c] * b for a, b in zip(v, r)]
+        if not any(v):
+            return True
+    return False
+
+
+def guard_descriptive(sels: dict, daily: dict, stations: dict, first: dt.date, last: dt.date) -> None:
+    """The descriptive values must not make a single station-month recoverable together with the strict ones: per
+    protected station, the published values that describe that station alone form equations over its monthly sums;
+    if a month becomes isolable, the station's descriptive values are withheld — the whole-period one first, then the
+    annual ones (the strict values alone are already clean, tests/test_almaty_air_disclosure.py)."""
+    months_of = {}
+
+    def months(k):
+        if k not in months_of:
+            y, s, mm = k.split("|")
+            m1, m2 = map(int, mm.split("-"))
+            months_of[k] = {f"{d.year}-{d.month:02d}" for d in M.selection(first, last, y, s, m1, m2)}
+        return months_of[k]
+
+    def single_values(part: dict):
+        """station -> entries (in this part) that publish that station's value alone"""
+        comp = {s for s, e in part["stations"].items() if e.get("comparable") or e.get("hidden_comparable")}
+        by_d: dict = {}
+        for s in comp:
+            by_d.setdefault(stations[s]["district"], []).append(s)
+        out: dict = {}
+        for s, e in part["stations"].items():
+            if e.get("mean") is not None:
+                out.setdefault(s, []).append(("station", s))
+        for d, e in part["districts"].items():
+            if e.get("mean") is not None and len(by_d.get(d, [])) == 1:
+                out.setdefault(by_d[d][0], []).append(("district", d))
+        if part["city"].get("mean") is not None and len(comp) == 1:
+            out.setdefault(next(iter(comp)), []).append(("city", None))
+        return out
+
+    prot = [s for s in stations if stations[s]["provider"] not in UNPROTECTED]
+    for s in prot:
+        mons = sorted({f"{d.year}-{d.month:02d}" for d in daily.get(s, {})})
+        if not mons:
+            continue
+
+        def eq_sets():
+            sets = []
+            for k, r in sels.items():
+                for part in (r, r.get("desc")):
+                    if part and s in single_values(part):
+                        sets.append(months(k) & set(mons))
+            return sets
+
+        order = sorted((k for k, r in sels.items() if r.get("desc") and s in single_values(r["desc"])),
+                       key=lambda k: (not k.startswith("all|"), k))
+        while _isolable(eq_sets(), mons) and order:
+            k = order.pop(0)
+            part = sels[k]["desc"]
+            for kind_, ref in single_values(part)[s]:
+                if kind_ == "station":
+                    part["stations"][s] = _hidden({**part["stations"][s], "coverage": part["stations"][s].get("coverage", 0)})
+                elif kind_ == "district":
+                    part["districts"][ref] = _hidden(part["districts"][ref])
+                    part["areas"].pop(ref, None)
+                else:
+                    part["city"] = _hidden(part["city"])

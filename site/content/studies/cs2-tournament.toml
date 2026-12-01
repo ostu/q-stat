@@ -8,6 +8,8 @@ articles = [415]
 related_articles = []
 period = "2022–2026"
 updated = "2026-11-28"
+update_status = "periodic"      # catalogue group (REPORT_DESIGN_STANDARD §3.5)
+data_actual = "2026-04-05"      # tournament data as of 05.04.2026
 cover_motif = "ladder"
 
 [title]

@@ -17,11 +17,11 @@ export function kpis(ctx) {
   const mset = new Set(months);
   const obs = comp.reduce((a, [k]) => a + Object.entries(ctx.byKey[k].months).filter(([ym]) => mset.has(ym))
     .reduce((s, [ym, [nd, nr]]) => s + nr, 0), 0);
-  const dagger = area.comparable ? '' : ` <span class="qs-flag">${i18n.t('not_comparable_short')}</span>`;
+  const dagger = m.ev.descriptive ? ` <span class="qs-flag">${i18n.t('desc_short')}</span>` : area.comparable ? '' : ` <span class="qs-flag">${i18n.t('not_comparable_short')}</span>`;
   return [
     kpi(i18n.t('k_mean'), `${ug(i18n, area.mean)} ${i18n.t('u')}`, i18n.t('k_mean_meta', { area: area.label }) + dagger, 'kpi-mean'),
     kpi(i18n.t('k_median'), `${ug(i18n, area.median)} ${i18n.t('u')}`, i18n.t('k_median_meta'), 'kpi-median'),
-    kpi(i18n.t('k_stations'), i18n.num(comp.length), i18n.t('k_stations_meta', { n: ctx.stations(m.net).filter((s) => d === 'all' || s.district === d).length }), 'kpi-stations'),
+    kpi(i18n.t(m.ev.descriptive ? 'k_stations_desc' : 'k_stations'), i18n.num(comp.length), i18n.t('k_stations_meta', { n: ctx.stations(m.net).filter((s) => d === 'all' || s.district === d).length }), 'kpi-stations'),
     kpi(i18n.t('k_obs'), i18n.compact(obs), i18n.t('k_obs_meta'), 'kpi-obs'),
     kpi(i18n.t('k_who'), pct(i18n, area.share_15), i18n.t('k_who_meta', { n: i18n.num(area.above_15 ?? 0), of: i18n.num(area.n_days ?? 0) }), 'kpi-who'),
     kpi(i18n.t('k_period'), m.sel.length ? `${i18n.num(m.sel.length)} ${i18n.t('days_short')}` : '—', periodText(ctx), 'kpi-period'),
@@ -29,7 +29,7 @@ export function kpis(ctx) {
 }
 
 /** the selection is one whole calendar year — the only case the WHO annual guideline (5 µg/m³) applies to */
-export const wholeYear = (ctx) => { const m = ctx.m; return m.year !== 'all' && m.season === 'all' && m.m1 === 1 && m.m2 === 12 && !m.partial; };
+export const wholeYear = (ctx) => { const m = ctx.m; return m.year !== 'all' && m.season === 'all' && m.m1 === 1 && m.m2 === 12 && !m.partial && !m.ev.descriptive; };
 
 export function districtBars(ctx, ev, { metric = 'mean', testid = 'district-bars', cls = 'qs-chart' } = {}) {
   const { i18n, host } = ctx;
@@ -91,7 +91,7 @@ export async function render(main, ctx) {
   grid.append(
     card({ title: i18n.t('ov_dyn_title'), cls: 'qs-col-7', testid: 'ov-dynamics', meta: metaLine(ctx, { area: ma.area, unit: i18n.t('unit_monthly_mean'), note: ma.missing }),
       body: monthlyChart(ctx, { areas: ma.areas }), note: i18n.t('ov_dyn_note') }),
-    card({ title: i18n.t('ov_districts_title'), cls: 'qs-col-5', testid: 'ov-districts', meta: metaLine(ctx, { area: scope(ctx, 'all'), unit: i18n.t('unit_period_mean') }),
+    card({ title: i18n.t('ov_districts_title') + (m.ev.descriptive ? ' — ' + i18n.t('desc_not_ranking') : ''), cls: 'qs-col-5', testid: 'ov-districts', meta: metaLine(ctx, { area: scope(ctx, 'all'), unit: i18n.t('unit_period_mean'), note: m.ev.descriptive ? i18n.t('desc_short') : '' }),
       body: districtBars(ctx, m.ev), note: i18n.t('ov_districts_note') }),
     card({ title: i18n.t('ov_map_title'), cls: 'qs-col-5', testid: 'ov-map', meta: metaLine(ctx, { area: scope(ctx, 'all'), unit: i18n.t('unit_period_mean') }),
       body: h('div', {}, scaleLegend(i18n), mapChart(ctx, { cls: 'qs-chart--tall' })), note: i18n.t('ov_map_note') }),

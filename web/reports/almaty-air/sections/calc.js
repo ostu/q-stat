@@ -68,12 +68,15 @@ export function comparable(has, sel, cal, rules) {
   return [ok, cov];
 }
 
-/** Full evaluation of a selection for one network (mirrors metrics.evaluate). */
-export function evaluate({ daily, cal, stations, rules }, sel) {
+/** Full evaluation of a selection for one network (mirrors metrics.evaluate). descriptive: the view of a selection
+ *  without a strict city value — every station with a valid day and every area with a value take part (no coverage
+ *  requirement); never used for rankings, comparisons of years or the WHO annual guideline. */
+export function evaluate({ daily, cal, stations, rules }, sel, { descriptive = false } = {}) {
   const get = getter(daily);
   const st = {};
   for (const s of stations) {
-    const [ok, cov] = comparable((i) => get(s.key, i) != null, sel, cal, rules);
+    let [ok, cov] = comparable((i) => get(s.key, i) != null, sel, cal, rules);
+    if (descriptive) ok = sel.some((i) => get(s.key, i) != null);
     const vals = []; for (const i of sel) { const v = get(s.key, i); if (v != null) vals.push(v); }
     st[s.key] = { comparable: ok, coverage: cov, ...summary(vals) };
   }
@@ -84,7 +87,8 @@ export function evaluate({ daily, cal, stations, rules }, sel) {
     const ks = byD.get(d); const ser = new Map();
     for (const i of sel) { let sum = 0, c = 0; for (const k of ks) { const v = get(k, i); if (v != null) { sum += v; c++; } } if (c) ser.set(i, [sum / c, c]); }
     dseries[d] = ser;
-    const [ok, cov] = comparable((i) => ser.has(i), sel, cal, rules);
+    let [ok, cov] = comparable((i) => ser.has(i), sel, cal, rules);
+    ok = ok || (descriptive && ser.size > 0);
     districts[d] = { comparable: ok, coverage: cov, stations: ks.length, ...summary(sel.filter((i) => ser.has(i)).map((i) => ser.get(i)[0])) };
   }
   const need = Object.keys(dseries).length ? Math.ceil(Object.keys(dseries).length / 2) : 1;
@@ -93,7 +97,8 @@ export function evaluate({ daily, cal, stations, rules }, sel) {
     let sum = 0, c = 0; for (const d in dseries) { const v = dseries[d].get(i); if (v) { sum += v[0]; c++; } }
     if (c >= need) cs.set(i, [sum / c, c]);
   }
-  const [cok, ccov] = comparable((i) => cs.has(i), sel, cal, rules);
+  let [cok, ccov] = comparable((i) => cs.has(i), sel, cal, rules);
+  cok = cok || (descriptive && cs.size > 0);
   const comp = Object.values(st).filter((x) => x.comparable).length;
   const city = { comparable: cok, coverage: ccov, stations: comp, districts: Object.keys(dseries).length,
     ...summary(sel.filter((i) => cs.has(i)).map((i) => cs.get(i)[0])) };
@@ -138,12 +143,14 @@ export function stationSeries(daily, key, sel) {
 // of evaluate(); district series are presence markers only (their daily values are not published).
 export const selKey = ({ year = 'all', season = 'all', m1 = 1, m2 = 12 }) => (season !== 'all' ? `${year}|${season}|1-12` : `${year}|all|${m1}-${m2}`);
 const EMPTY_CITY = { comparable: false, coverage: 0, stations: 0, districts: 0, n_days: 0, mean: null, median: null };
-export function lookup(results, p) {
-  const r = results.selections[selKey(p)];
+export function lookup(results, p, { descriptive = false } = {}) {
+  const r0 = results.selections[selKey(p)];
+  // no strict city value: the descriptive view (marked; never ranked or compared with full periods)
+  const r = r0 && descriptive && !r0.city.comparable && r0.desc ? { ...r0.desc, descriptive: true, strictCity: r0.city } : r0;
   if (!r) return { stations: {}, districts: {}, city: { ...EMPTY_CITY }, cseries: new Map(), dseries: {}, areas: {}, pre: true, cityDaily: false };
   const dseries = {}; for (const d of Object.keys(r.districts)) dseries[d] = new Map();
   return { stations: r.stations, districts: r.districts, city: r.city, cseries: new Map((r.cseries || []).map(([i, v, n]) => [i, [v, n]])),
-    dseries, areas: r.areas, pre: true, cityDaily: !!r.cseries };
+    dseries, areas: r.areas, pre: true, cityDaily: !!r.cseries, descriptive: !!r.descriptive };
 }
 /** monthly means of a precomputed area in the shape of monthly() */
 export const preMonthly = (area) => (area && area.monthly ? area.monthly.map(([ym, mean, n, tot]) => ({ ym, mean, n, tot })) : []);

@@ -124,13 +124,14 @@ export function selectionNotes(ctx) {
     const from = `${y}-01-01` > n.first ? `${y}-01-01` : n.first; const to = `${y}-12-31` < n.last ? `${y}-12-31` : n.last;
     out.push(i18n.t('note_partial', { from: i18n.date(from), to: i18n.date(to) }));
   }
+  if (m.ev.descriptive) out.push(descNote(ctx));
   if (m.snapped) out.push(i18n.t('pre_months_note', { ranges: m.daily.ranges.map(([a, b]) => `${monthName(i18n, a)}–${monthName(i18n, b)}`).join(', ') }));
   // a value withheld by the disclosure rules (not merely a station without enough coverage)
   if (m.pre && ([m.ev.city, ...Object.values(m.ev.districts)].some((e) => e && e.hidden)
     || Object.values(m.ev.stations).some((e) => e && e.hidden && e.hidden_comparable))) out.push(i18n.t('pre_hidden_note'));
   if (m.net === 'reference') out.push(i18n.t('note_reference'));
   if (m.ev.city.districts < 6) out.push(i18n.t('note_few_districts', { n: m.ev.city.districts }));
-  if (!m.ev.city.stations) out.push(i18n.t('note_no_comparable'));
+  if (!m.ev.city.stations && !m.ev.descriptive) out.push(i18n.t('note_no_comparable'));
   return out.length ? h('div', { class: 'qs-col-12 qs-note', 'data-testid': 'selection-note', html: out.join('<br>') }) : null;
 }
 
@@ -155,6 +156,24 @@ export function stationList(ctx, st) {
 /** Empty state: the selected area has no data — nothing of another area is drawn in its place. */
 export function noData(ctx, area, testid = 'no-area-data') {
   return h('p', { class: 'aq-empty', 'data-testid': testid }, ctx.i18n.t('no_area_data', { area }));
+}
+
+/** Stations with data in the selection and their valid hourly readings (published coverage counts). */
+export function selectionData(ctx) {
+  const m = ctx.m; const months = new Set(m.sel.map((i) => m.cal.iso[i].slice(0, 7)));
+  const st = Object.entries(m.ev.stations).filter(([, v]) => v && v.n_days);
+  const obs = st.reduce((a, [k]) => a + Object.entries(ctx.byKey[k]?.months || {}).filter(([ym]) => months.has(ym)).reduce((s, [, [, nr]]) => s + nr, 0), 0);
+  return { stations: st.length, obs };
+}
+
+/** The descriptive view: actual period, stations, observations, completeness and the warning. */
+export function descNote(ctx) {
+  const { i18n } = ctx; const m = ctx.m;
+  const days = m.sel.filter((i) => m.ev.cseries.has(i));
+  const first = m.ev.city.first || (days.length ? m.cal.iso[days[0]] : null), last = m.ev.city.last || (days.length ? m.cal.iso[days[days.length - 1]] : null);
+  const d = selectionData(ctx);
+  return i18n.t('desc_note', { from: first ? i18n.date(first) : '—', to: last ? i18n.date(last) : '—', days: i18n.num(m.ev.city.n_days || 0),
+    of: i18n.num(m.sel.length), cov: pct(i18n, m.ev.city.coverage), stations: i18n.num(d.stations), obs: i18n.compact(d.obs) });
 }
 
 /** sorted districts of an evaluation: comparable first by mean, then the rest */

@@ -357,3 +357,27 @@ def test_metrika_off_by_default_and_guarded(tmp_path, monkeypatch, builds):
     monkeypatch.setattr(C, "SITE", site_dir)
     with pytest.raises(SystemExit):
         B._analytics(None, "production")
+
+
+def test_study_order_rule(builds):
+    """Studies on the home page and in the catalogue (RU and EN) follow one rule (REPORT_DESIGN_STANDARD §3.5):
+    updating, periodic, completed, archive; inside a group the most recent data first."""
+    import re as _re
+    from src.site import content as CT
+    studies = CT.load("production").studies
+    ids = [s["id"] for s in studies]
+    assert ids[0] == "almaty-air" and ids[-1] == "voting2018"
+    ranks = [CT.UPDATE_STATUSES.index(s["update_status"]) for s in studies]
+    assert ranks == sorted(ranks)
+    for a, b in zip(studies, studies[1:]):
+        if a["update_status"] == b["update_status"]:
+            assert CT.data_actual_key(a["data_actual"]) >= CT.data_actual_key(b["data_actual"]), (a["id"], b["id"])
+    out = C.PROFILES["production"]          # built by the `builds` fixture
+    for page in ("index.html", "en/index.html", "reports/index.html", "en/reports/index.html"):
+        html = (out / page).read_text(encoding="utf-8")
+        seen = []
+        for m in _re.finditer(r'href="/reports/([A-Za-z0-9-]+)/', html):
+            if m.group(1) in ids and m.group(1) not in seen:
+                seen.append(m.group(1))
+        assert seen and seen == [i for i in ids if i in seen], (page, seen)
+        assert seen[0] == "almaty-air", page
