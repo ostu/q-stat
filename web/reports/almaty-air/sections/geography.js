@@ -2,7 +2,7 @@
 // comparison of two stations on the days both have valid data.
 import { h } from '../../../components/core.js';
 import { select, checkbox } from '../../../components/widgets.js';
-import { card, filters, metaLine, chartBox, ug, pct, scaleLegend, selectionNotes, table, SERIES, binColor } from './common.js';
+import { card, filters, metaLine, chartBox, ug, pct, scaleLegend, selectionNotes, table, SERIES, binColor, mapValues } from './common.js';
 import { monthly, stationSeries, selection } from './calc.js';
 import { mapChart } from './map.js';
 import { osmMap } from './basemap.js';
@@ -68,7 +68,7 @@ function stationHistory(ctx, keys) {
     xAxis: { type: 'category', data: months.map((ym) => i18n.monthYear(ym + '-01')) },
     yAxis: { type: 'value', name: i18n.t('u'), min: 0 },
     series: [...series.map((sr, j) => ({ type: 'line', name: ctx.stationName(keys[j]), connectNulls: false, showSymbol: false,
-      lineStyle: { width: 2, color: SERIES[j] }, itemStyle: { color: SERIES[j] }, data: sr.map((x) => (x.mean == null ? null : +x.mean.toFixed(2))) })),
+      lineStyle: { width: 2, color: SERIES[j] }, itemStyle: { color: SERIES[j] }, data: sr.map((x) => (x.mean == null || x.n / x.tot < 0.75 ? null : +x.mean.toFixed(2))) })),
       { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: tk.danger, type: 'dashed' }, label: { formatter: i18n.t('who_daily_short'), color: tk.danger }, data: [{ yAxis: 15 }] } }],
   }), { aria: i18n.t('station_history_aria') });
   return el;
@@ -107,9 +107,13 @@ export async function render(main, ctx) {
   const key = state.get('station'); const cmp = state.get('cmp');
   const tools = checkbox(choro, (v) => state.set({ choro: v ? '1' : '0' }), i18n.t('show_choropleth'), { 'data-testid': 'toggle-choropleth' });
   // the OpenStreetMap map (streets, buildings, layers, nearest stations); the vector map is its fallback
-  const vector = () => h('div', {}, tools, scaleLegend(i18n), mapChart(ctx, { choropleth: choro, highlight: [key, cmp].filter(Boolean) }));
-  grid.append(card({ title: i18n.t('geo_map_title'), cls: 'qs-col-8', testid: 'geo-map', meta: metaLine(ctx, { unit: i18n.t('unit_period_mean'), note: m.ev.descriptive ? i18n.t('desc_short') : '' }),
-    body: osmMap(ctx, { fallback: vector }), note: i18n.t('map_note') }));
+  const gmode = state.get('gmode') === 'strict' ? 'strict' : 'desc';
+  const values = mapValues(ctx);
+  const modeSel = select([['desc', i18n.t('gmode_desc')], ['strict', i18n.t('gmode_strict')]], gmode, (v) => state.set({ gmode: v }), i18n.t('gmode'), { 'data-testid': 'f-gmode' });
+  const vector = () => h('div', {}, tools, scaleLegend(i18n), mapChart(ctx, { choropleth: choro, highlight: [key, cmp].filter(Boolean), values }));
+  grid.append(card({ title: i18n.t('geo_map_title'), cls: 'qs-col-8', testid: 'geo-map', tools: modeSel,
+    meta: metaLine(ctx, { unit: i18n.t('unit_period_mean'), note: i18n.t(gmode === 'strict' ? 'gmode_strict_note' : 'gmode_desc_note', { n: i18n.num(values.size) }) }),
+    body: osmMap(ctx, { fallback: vector, values }), note: i18n.t('map_note') }));
   // station card / comparison
   const opts = ctx.stations(m.net).filter((s) => m.ev.stations[s.key]?.n_days).sort((a, b) => a.name.localeCompare(b.name, i18n.locale))
     .map((s) => [s.key, `${s.name} · ${ctx.distName(s.district)}`]);

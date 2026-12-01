@@ -120,6 +120,7 @@ export function episodes(series, sel, thr, minDays = 3) {
 /** monthly means of a daily series (Map day -> [v, n] or number) over the selection: [{ym, mean, n}];
  *  a month has a value only with valid days on >= 75 % of its days in the selection (MONTH_VALID) */
 export const MONTH_VALID = 0.75;
+export const MONTH_MIN_DAYS = 7;      // an incomplete month (< 75 %) is shown, as descriptive, from >= 7 valid days
 export function monthly(series, sel, cal) {
   const acc = new Map();
   for (const i of sel) {
@@ -127,7 +128,7 @@ export function monthly(series, sel, cal) {
     const a = acc.get(ym); a[2]++;
     const v = series.get(i); if (v != null) { a[0] += Array.isArray(v) ? v[0] : v; a[1]++; }
   }
-  return [...acc.entries()].map(([ym, [s, n, tot]]) => ({ ym, mean: n / tot >= MONTH_VALID ? s / n : null, n, tot }));
+  return [...acc.entries()].map(([ym, [s, n, tot]]) => ({ ym, mean: n && (n / tot >= MONTH_VALID || n >= MONTH_MIN_DAYS) ? s / n : null, n, tot }));
 }
 
 /** Station series as a Map day -> value over the selection */
@@ -154,3 +155,27 @@ export function lookup(results, p, { descriptive = false } = {}) {
 }
 /** monthly means of a precomputed area in the shape of monthly() */
 export const preMonthly = (area) => (area && area.monthly ? area.monthly.map(([ym, mean, n, tot]) => ({ ym, mean, n, tot })) : []);
+
+// ---------------------------------------------------------------------------------------------- map: descriptive values
+// The twin of results.geo_values: a station's mean over its valid days in the selection, shown when it has >=
+// GEO_MIN_DAYS valid days on >= GEO_MIN_OPERATING of the selection's days inside its operating period.
+export const GEO_MIN_DAYS = 30;
+export const GEO_MIN_OPERATING = 0.5;
+const seasonLabel = (cal, i, season) => cal.y[i] + ((season === 'winter' || season === 'heating') && cal.m[i] >= 11 ? 1 : 0);
+export function geoDescriptive(daily, stations, sel, cal, season = 'all') {
+  const st = daily.stations; const out = {};
+  for (const s of stations) {
+    const e = st[s.key]; if (!e) continue;
+    const vals = e[1]; let a = -1, b = -1;
+    for (let j = 0; j < vals.length; j++) if (vals[j] != null) { if (a < 0) a = j; b = j; }
+    if (a < 0) continue;
+    const lo = e[0] + a, hi = e[0] + b;
+    const op = sel.filter((i) => i >= lo && i <= hi);
+    const days = op.filter((i) => vals[i - e[0]] != null);
+    if (days.length < GEO_MIN_DAYS || days.length / op.length < GEO_MIN_OPERATING) continue;
+    const sum = days.reduce((x, i) => x + vals[i - e[0]], 0);
+    out[s.key] = [sum / days.length, days.length, days.length / op.length, days.length / sel.length, days[0], days[days.length - 1],
+      new Set(days.map((i) => seasonLabel(cal, i, season))).size];
+  }
+  return out;
+}

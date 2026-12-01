@@ -352,8 +352,8 @@ def test_osm_map_zooms_to_houses_layers_and_nearest_stations(browser, base_url):
         rows = page.locator("[data-testid='nearest-table'] tbody tr")
         assert rows.count() == 3 and "not a measurement" in page.get_by_test_id("point-disclaimer").inner_text()
         key = rows.nth(0).get_attribute("data-key")
-        e = res("lowcost", "2024")["stations"][key]
-        assert f"{e['mean']:.1f}" in rows.nth(0).inner_text()
+        g = res("lowcost", "2024")["geo"][key]                       # the map's default mode: available observations
+        assert f"{g[0]:.1f}" in rows.nth(0).inner_text()
         rows.nth(0).locator("button").click()
         page.wait_for_timeout(600)
         assert f"station={key}" in page.url
@@ -410,6 +410,120 @@ def test_incomplete_periods_are_viewable_and_marked(browser, base_url, query):
     ctx, page = open_page(browser, base_url, f"lang=en&{query}", "districts")
     try:
         assert "not a ranking" in page.get_by_test_id("ds-table").inner_text()
+    finally:
+        ctx.close()
+
+
+# ------------------------------------------------------------------ final owner feedback (version 1.5)
+def test_osm_toggle_three_cycles(browser, base_url):
+    """Enable / disable the OpenStreetMap map three times without a reload: one Leaflet map at a time, no tile request
+    while it is off, the switch always available, filters and the choice kept."""
+    ctx, page = open_page(browser, base_url, "lang=en&year=all&season=heating", "geography")
+    try:
+        for cycle in range(3):
+            page.get_by_test_id("osm-enable").click()
+            page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+            assert page.locator(".leaflet-container").count() == 1, cycle
+            assert page.evaluate("localStorage.getItem('qs-osm-map')") == "1"
+            page.get_by_test_id("osm-disable").click()
+            page.wait_for_selector("[data-testid='osm-gate']")
+            n = len(page._osm)
+            page.wait_for_timeout(600)
+            assert page.locator(".leaflet-container").count() == 0 and len(page._osm) == n, cycle   # nothing while off
+            assert page.get_by_test_id("map").count() == 1 and page.evaluate("localStorage.getItem('qs-osm-map')") is None
+            assert "season=heating" in page.url and "year=all" in page.url
+        assert page._errors == [] and page._external == []
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("query,key,min_desc", [("year=all&season=heating", "all|heating|1-12", 150), ("year=all&season=nonheating", "all|nonheating|1-12", 120),
+                                               ("year=all", "all|all|1-12", 150), ("year=2025", "2025|all|1-12", 100), ("year=2024", "2024|all|1-12", 23)])
+def test_map_modes_colour_stations_and_sectors(browser, base_url, query, key, min_desc):
+    """Available observations (default): the stations with >= 30 valid days on >= 50 % of their operating period are
+    coloured, with their sectors; strictly comparable data: only the strict comparable stations."""
+    geo = res("lowcost", *([key.split("|")[0], key.split("|")[1]] if key.split("|")[1] != "all" else [key.split("|")[0]]))["geo"]
+    assert len(geo) >= min_desc
+    count = """() => { let st = 0, sec = 0; window.__qstatMap.eachLayer((l) => { if (l instanceof L.CircleMarker) { if (l.options.fillOpacity > 0.9) st++; }
+        else if (l instanceof L.Polygon && !l.feature) sec++; }); return [st, sec]; }"""
+    ctx, page = open_page(browser, base_url, f"lang=en&{query}", "geography", osm=True)
+    try:
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        st, sec = page.evaluate(count)
+        assert st == len(geo) and 0 < sec <= st, (st, sec)
+        page.select_option("[data-testid='f-gmode']", "strict")
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        page.wait_for_timeout(400)
+        sel = RES["lowcost"]["selections"][key]
+        strict = sum(1 for e in sel["stations"].values() if e.get("comparable") and e.get("mean") is not None)
+        assert page.evaluate(count)[0] == strict
+        assert page._errors == []
+    finally:
+        ctx.close()
+
+
+def test_map_popup_facts_and_dark_button(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=en&year=all&season=heating", "geography", osm=True, scheme="dark")
+    try:
+        page.wait_for_selector("[data-testid='osm-map'] .leaflet-tile-loaded", timeout=15000)
+        page.evaluate("""() => { let mk = null; window.__qstatMap.eachLayer((l) => { if (!mk && l instanceof L.CircleMarker && l.options.fillOpacity > 0.9) mk = l; }); mk.openPopup(); }""")
+        pop = page.get_by_test_id("station-popup")
+        t = pop.inner_text()
+        for w in ("Mean", "Valid days", "Observed", "Seasons with data", "Completeness in operating period", "Completeness in the whole selection", "not directly comparable"):
+            assert w in t, w
+        bg, fg = page.evaluate("""() => { const b = document.querySelector('[data-testid=station-popup] button'); const c = getComputedStyle(b); return [c.backgroundColor, c.color]; }""")
+        assert bg != fg and fg != "rgb(255, 255, 255)"      # dark text on the light accent of the dark theme
+    finally:
+        ctx.close()
+
+
+def test_monthly_chart_marks_incomplete_months(browser, base_url):
+    """All years: January–April 2025 are incomplete months (hollow markers, tooltip with days and coverage); May 2025
+    has no valid day and stays a gap; the WHO line is labelled as the 24-hour guideline."""
+    ctx, page = open_page(browser, base_url, "lang=en&year=all", "overview")
+    try:
+        o = page.evaluate("""() => { const o = echarts.getInstanceByDom(document.querySelector('[data-testid=monthly-chart]')).getOption();
+            return { x: o.xAxis[0].data, line: o.series[0].data, part: o.series[1].data, who: o.series[2].markLine.label.formatter }; }""")
+        idx = {m: i for i, m in enumerate(o["x"])}
+        sel = RES["lowcost"]["selections"]["all|all|1-12"]
+        mon = (sel["desc"] if "desc" in sel else sel)["areas"]["city"]["monthly"]
+        for ym, mean, n, tot in mon:
+            i = [k for k, v in idx.items()][[x[0] for x in mon].index(ym)]
+            j = idx[i]
+            if mean is None:
+                assert o["line"][j] is None and o["part"][j] is None, ym                  # a gap
+            elif n / tot >= 0.75:
+                assert o["line"][j] is not None and o["part"][j] is None, ym
+            else:
+                assert o["part"][j] is not None and o["line"][j] is None and n >= 7, ym   # incomplete, hollow marker
+        may = [x for x in mon if x[0] == "2025-05"][0]
+        assert may[1] is None and may[2] == 0
+        assert "24-hour" in o["who"]
+    finally:
+        ctx.close()
+
+
+def test_geo_descriptive_twin(browser, base_url):
+    """calc.geoDescriptive (local builds) equals results.geo_values (public build) on the same daily data."""
+    from src.almaty_air import results as RS
+    first = dt.date(2024, 1, 1)
+    days = [first + dt.timedelta(days=i) for i in range(500)]
+    daily = {"a": {d: 10.0 + (i % 9) for i, d in enumerate(days[30:200])}, "b": {d: 40.0 for i, d in enumerate(days) if i % 3 == 0},
+             "c": {d: 25.0 for d in days[300:320]}}
+    stations = {k: {"district": "x", "provider": "clarity"} for k in daily}
+    enc = {k: [(min(v) - first).days, [v.get(min(v) + dt.timedelta(days=i)) for i in range((max(v) - min(v)).days + 1)]] for k, v in daily.items()}
+    ctx, page = open_page(browser, base_url)
+    try:
+        for season in ("all", "heating", "winter"):
+            sel = M.selection(first, days[-1], "all", season)
+            py = RS.geo_values(daily, stations, sel, season, first)
+            js = page.evaluate("""async ([daily, st, season]) => { const C = await import('./sections/calc.js'); const cal = C.calendar(daily.first, daily.last);
+                return C.geoDescriptive(daily, st, C.selection(cal, { season }), cal, season); }""",
+                [{"first": first.isoformat(), "last": days[-1].isoformat(), "stations": enc}, [{"key": k} for k in daily], season])
+            assert set(js) == set(py), season
+            for k in py:
+                assert js[k][0] == pytest.approx(py[k][0], abs=1e-3) and js[k][1] == py[k][1] and js[k][6] == py[k][6], (season, k)
+                assert js[k][2] == pytest.approx(py[k][2], abs=1e-3) and js[k][4:6] == py[k][4:6]
     finally:
         ctx.close()
 

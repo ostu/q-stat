@@ -106,6 +106,10 @@ def _station_equations(net: str) -> dict:
         if sel["city"].get("mean") is not None and len(comp) == 1 and next(iter(comp)) in PROTECTED:
             months = months or _months(_sel_days(net, key))
             eqs[next(iter(comp))].append(months)
+        for k in sel.get("geo", {}):            # the map's descriptive values (version 1.5)
+            if k in PROTECTED:
+                months = months or _months(_sel_days(net, key))
+                eqs[k].append(months)
     return eqs
 
 

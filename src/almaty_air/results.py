@@ -40,7 +40,10 @@ from . import metrics as M
 
 SEASONS = ("winter", "spring", "summer", "autumn", "heating", "nonheating")
 MET_SEASONS = ("winter", "spring", "summer", "autumn")
-MONTH_VALID = 0.75          # calc.js MONTH_VALID: a month is shown with valid values on >= 75 % of its days
+MONTH_VALID = 0.75          # calc.js MONTH_VALID: a COMPLETE month has valid values on >= 75 % of its days
+MONTH_MIN_DAYS = 7          # calc.js MONTH_MIN_DAYS: an INCOMPLETE month (< 75 %) still gets a descriptive value from >= 7 days
+GEO_MIN_DAYS = 30           # calc.js GEO_MIN_DAYS: a station's descriptive map value needs >= 30 valid days ...
+GEO_MIN_OPERATING = 0.5     # calc.js GEO_MIN_OPERATING: ... on >= 50 % of the selected days inside its operating period
 HIST_STEP = 5               # µg/m³, as episodes.js
 TOP_DAYS = 10
 MIN_CITY_DISTRICTS = 3      # a city daily value is published only when that day combines >= 3 districts
@@ -88,7 +91,9 @@ def _hidden(e: dict) -> dict:
 
 
 def monthly(series: dict, sel: list[dt.date]) -> list:
-    """[[YYYY-MM, mean | None, valid days, days in the selection]] — the twin of calc.js monthly()."""
+    """[[YYYY-MM, mean | None, valid days, days in the selection]] — the twin of calc.js monthly(). A month has a mean
+    when it is complete (>= MONTH_VALID of its days) or, as an incomplete descriptive value, has >= MONTH_MIN_DAYS valid
+    days; with fewer days it stays a gap. Whether a month is complete is n / days >= MONTH_VALID."""
     acc: dict = {}
     for d in sel:
         ym = f"{d.year}-{d.month:02d}"
@@ -98,7 +103,33 @@ def monthly(series: dict, sel: list[dt.date]) -> list:
         if v is not None:
             a[0] += v[0] if isinstance(v, tuple) else v
             a[1] += 1
-    return [[ym, _r(s / n, 2) if n and n / tot >= MONTH_VALID else None, n, tot] for ym, (s, n, tot) in acc.items()]
+    return [[ym, _r(s / n, 2) if n and (n / tot >= MONTH_VALID or n >= MONTH_MIN_DAYS) else None, n, tot]
+            for ym, (s, n, tot) in acc.items()]
+
+
+def season_label(d: dt.date, season: str):
+    """the season (or year) a day belongs to: winter / heating months from November belong to the next year"""
+    return d.year + (1 if season in ("winter", "heating") and d.month >= 11 else 0)
+
+
+def geo_values(daily: dict, stations: dict, sel: list[dt.date], season: str, first: dt.date) -> dict:
+    """Descriptive values of the map (version 1.5; the twin of calc.js geoDescriptive): every station's mean over its
+    valid days in the selection, published when it has >= GEO_MIN_DAYS valid days on >= GEO_MIN_OPERATING of the
+    selection's days inside its operating period (its first .. last valid day of the whole data).
+    key -> [mean, valid days, share of the operating days, share of the selection, first day, last day, seasons]"""
+    out = {}
+    for k in stations:
+        vd = daily.get(k)
+        if not vd:
+            continue
+        a, b = min(vd), max(vd)
+        op = [d for d in sel if a <= d <= b]
+        days = [d for d in op if d in vd]
+        if len(days) < GEO_MIN_DAYS or len(days) / len(op) < GEO_MIN_OPERATING:
+            continue
+        out[k] = [_r(sum(vd[d] for d in days) / len(days)), len(days), _r(len(days) / len(op)), _r(len(days) / len(sel)),
+                  (days[0] - first).days, (days[-1] - first).days, len({season_label(d, season) for d in days})]
+    return out
 
 
 def histogram(vals: list[float]) -> list[int]:
@@ -180,6 +211,7 @@ def build(daily: dict, stations: dict, first: dt.date, last: dt.date, years: lis
                 d = evaluate(daily, stations, sel, first, k, city_daily=cd and "cseries" not in r, descriptive=True)
                 if d["city"].get("n_days"):
                     r["desc"] = d
+            r["geo"] = geo_values(daily, stations, sel, s, first)
             sels[key(y, s, m1, m2)] = r
     guard_descriptive(sels, daily, stations, first, last)
     ranges = sorted({(m1, m2) for _, s, m1, m2 in grid(years, window, default) if s == "all"})
@@ -222,6 +254,28 @@ def _isolable(sets: list[set], months: list[str]) -> bool:
     return False
 
 
+def _geo_priority(k: str) -> tuple:
+    """removal order of the map's descriptive values (lower = withheld first)"""
+    y, s, mm = k.split("|")
+    if k == "all|heating|1-12":
+        rank = 7                                            # the main scenario: cold months of all years
+    elif k == "all|all|1-12":
+        rank = 6
+    elif y != "all" and s == "all" and mm == "1-12":
+        rank = 5                                            # calendar years
+    elif y == "all" and s != "all":
+        rank = 4                                            # all-years seasons
+    elif y != "all" and s in MET_SEASONS:
+        rank = 3                                            # seasons of single years
+    elif y == "all":
+        rank = 2                                            # all-years month windows
+    elif s == "all":
+        rank = 1                                            # month windows of single years
+    else:
+        rank = 0                                            # heating / warm months of single years
+    return rank, k
+
+
 def guard_descriptive(sels: dict, daily: dict, stations: dict, first: dt.date, last: dt.date) -> None:
     """The descriptive values must not make a single station-month recoverable together with the strict ones: per
     protected station, the published values that describe that station alone form equations over its monthly sums;
@@ -254,6 +308,7 @@ def guard_descriptive(sels: dict, daily: dict, stations: dict, first: dt.date, l
         return out
 
     prot = [s for s in stations if stations[s]["provider"] not in UNPROTECTED]
+    prot_set = set(prot)
     for s in prot:
         mons = sorted({f"{d.year}-{d.month:02d}" for d in daily.get(s, {})})
         if not mons:
@@ -265,8 +320,23 @@ def guard_descriptive(sels: dict, daily: dict, stations: dict, first: dt.date, l
                 for part in (r, r.get("desc")):
                     if part and s in single_values(part):
                         sets.append(months(k) & set(mons))
+                if s in r.get("geo", {}):
+                    sets.append(months(k) & set(mons))
             return sets
 
+        if s in prot_set and _isolable(eq_sets(), mons):
+            # the map's values are withheld least useful first (year-by-year heating / warm months and month windows,
+            # then seasons of single years, then all-years seasons), the calendar years, the whole period and the cold
+            # months of all years last; then every withheld value is put back if it keeps all months unrecoverable
+            geo_order = sorted((k for k, r in sels.items() if s in r.get("geo", {})), key=_geo_priority)
+            removed = []
+            while _isolable(eq_sets(), mons) and geo_order:
+                k = geo_order.pop(0)
+                removed.append((k, sels[k]["geo"].pop(s)))
+            for k, val in reversed(removed):
+                sels[k]["geo"][s] = val
+                if _isolable(eq_sets(), mons):
+                    sels[k]["geo"].pop(s)
         order = sorted((k for k, r in sels.items() if r.get("desc") and s in single_values(r["desc"])),
                        key=lambda k: (not k.startswith("all|"), k))
         while _isolable(eq_sets(), mons) and order:

@@ -2,6 +2,7 @@
 // the PM2.5 colour scale (WHO 2021 levels), the filter bar and small formatters.
 import { h } from '../../../components/core.js';
 import { select } from '../../../components/widgets.js';
+import { selKey, geoDescriptive } from './calc.js';
 
 // Sequential scale (light → dark, colour-blind safe YlOrRd + purple). Period means use the annual WHO levels,
 // daily values the 24-hour levels. Colour is never the only carrier: values are printed in tooltips and tables.
@@ -170,10 +171,36 @@ export function selectionData(ctx) {
 export function descNote(ctx) {
   const { i18n } = ctx; const m = ctx.m;
   const days = m.sel.filter((i) => m.ev.cseries.has(i));
-  const first = m.ev.city.first || (days.length ? m.cal.iso[days[0]] : null), last = m.ev.city.last || (days.length ? m.cal.iso[days[days.length - 1]] : null);
+  // dates of the city's daily values; without a published daily series, the first / last month with values
+  const mon = (m.ev.areas?.city?.monthly || []).filter((x) => x[2] > 0);
+  const first = days.length ? m.cal.iso[days[0]] : mon.length ? mon[0][0] + '-01' : null;
+  const last = days.length ? m.cal.iso[days[days.length - 1]] : mon.length ? mon[mon.length - 1][0] + '-01' : null;
+  const fmt = (iso, end) => (days.length ? i18n.date(iso) : i18n.monthYear(iso));
   const d = selectionData(ctx);
-  return i18n.t('desc_note', { from: first ? i18n.date(first) : '—', to: last ? i18n.date(last) : '—', days: i18n.num(m.ev.city.n_days || 0),
+  return i18n.t('desc_note', { from: first ? fmt(first) : '—', to: last ? fmt(last) : '—', days: i18n.num(m.ev.city.n_days || 0),
     of: i18n.num(m.sel.length), cov: pct(i18n, m.ev.city.coverage), stations: i18n.num(d.stations), obs: i18n.compact(d.obs) });
+}
+
+/** Station values of the Geography map (version 1.5). Mode "desc" (default, «available observations»): a station's
+ *  mean over its valid days in the selection when it has >= 30 valid days on >= 50 % of the selected days within its
+ *  operating period (results.geo_values / calc.geoDescriptive). Mode "strict": the comparable stations of the strict
+ *  evaluation (>= 75 % of the selection and >= 50 % of every month). Returns Map key -> {mean, n, cov, covSel, first,
+ *  last, seasons, mode}. */
+export function mapValues(ctx) {
+  const m = ctx.m; const out = new Map();
+  if (ctx.state.get('gmode') === 'strict') {
+    const ev = ctx.evalSel({ year: m.year, season: m.season, m1: m.m1, m2: m.m2 });
+    for (const [k, e] of Object.entries(ev.stations)) {
+      if (e && e.comparable && e.mean != null) out.set(k, { mean: e.mean, n: e.n_days, cov: e.coverage, mode: 'strict' });
+    }
+    return out;
+  }
+  const geo = m.pre ? (m.daily.selections[selKey({ year: m.year, season: m.season, m1: m.m1, m2: m.m2 })]?.geo || {})
+    : geoDescriptive(m.daily, ctx.stations(m.net), m.sel, m.cal, m.season);
+  for (const [k, g] of Object.entries(geo)) {
+    out.set(k, { mean: g[0], n: g[1], cov: g[2], covSel: g[3], first: m.cal.iso[g[4]], last: m.cal.iso[g[5]], seasons: g[6], mode: 'desc' });
+  }
+  return out;
 }
 
 /** sorted districts of an evaluation: comparable first by mean, then the rest */

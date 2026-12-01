@@ -46,7 +46,7 @@ async function main() {
   };
   const navLang = (navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en';
   const DEF = { lang: navLang, theme: storedTheme() || 'system', net: meta.default.net, year: String(meta.default.year),
-    season: 'all', m1: String(meta.default.m1 ?? 1), m2: String(meta.default.m2 ?? 12), district: 'all', station: '', cmp: '', thr: '37.5', choro: '0', roll: '0' };
+    season: 'all', m1: String(meta.default.m1 ?? 1), m2: String(meta.default.m2 ?? 12), district: 'all', station: '', cmp: '', thr: '37.5', choro: '0', roll: '0', gmode: 'desc' };
   const state = new UrlState(DEF);
   applyTheme(state.get('theme'));
   const host = new ChartHost();
@@ -86,7 +86,7 @@ async function main() {
     evalSel: (p) => (ctx.m.pre ? lookup(ctx.m.daily, p) : evaluate(ctx.m.data, selection(ctx.m.cal, p))),
     stationName: (k) => { const s = byKey[k]; return s ? s.name : k; },
     reset: () => state.set({ year: String(meta.default.year), season: 'all', m1: String(meta.default.m1 ?? 1), m2: String(meta.default.m2 ?? 12), district: 'all', station: '', cmp: '',
-      net: meta.default.net, thr: '37.5', choro: '0', roll: '0' }),
+      net: meta.default.net, thr: '37.5', choro: '0', roll: '0', gmode: 'desc' }),
   };
   let renderId = 0;
   async function renderAll() {

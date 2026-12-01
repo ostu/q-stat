@@ -52,3 +52,11 @@
 .aq-point { margin-top: 10px; }
 .aq-point-coords { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
 .aq-popup { font-size: 13px; line-height: 1.5; }
+
+/* Leaflet popups follow the theme (the «Card» button was unreadable in the dark theme) */
+.aq-leaflet .leaflet-popup-content-wrapper, .aq-leaflet .leaflet-popup-tip { background: var(--qs-surface); color: var(--qs-text); }
+.aq-leaflet .leaflet-popup-content-wrapper a { color: var(--qs-accent); }
+.aq-popup .qs-btn { background: var(--qs-accent); color: #fff; border: 1px solid var(--qs-accent); }
+.aq-popup .qs-btn:hover, .aq-popup .qs-btn:focus-visible { filter: brightness(1.1); }
+.aq-osm-warn { margin: 4px 0 0; font-size: 12px; color: var(--qs-text-2); }
+:root[data-theme="dark"] .aq-popup .qs-btn { color: #0b1622; }

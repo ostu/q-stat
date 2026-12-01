@@ -107,8 +107,12 @@ T: dict[str, tuple[str, str]] = {
     "k_who": ("Дни выше рекомендации ВОЗ", "Days above the WHO guideline"), "k_who_meta": ("> 15 мкг/м³ за сутки: {n} из {of} суток", "> 15 µg/m³ (24 h): {n} of {of} days"),
     "k_period": ("Период наблюдений", "Observation period"),
     "ov_dyn_title": ("Динамика по месяцам", "Monthly dynamics"),
-    "ov_dyn_note": ("Месяц показан, если есть значение города минимум за 75 % его суток; пропуски не соединяются линией.",
-                    "A month is shown when the city value exists on at least 75 % of its days; gaps are not bridged by the line."),
+    "ov_dyn_note": ("Линия — месяцы со значением города не менее чем за 75 % суток; полые точки — неполные месяцы (не менее 7 суток с данными, описательно; "
+                    "в подсказке — число суток и покрытие); разрыв — данных нет. Пропуски не соединяются и не заполняются. Красная линия — суточная "
+                    "рекомендация ВОЗ (15 мкг/м³), ориентир, а не месячная норма.",
+                    "The line: months with a city value on at least 75 % of their days; hollow points: incomplete months (at least 7 days with data, descriptive; "
+                    "the tooltip gives the days and coverage); a gap: no data. Gaps are neither bridged nor filled. The red line is the WHO 24-hour guideline "
+                    "(15 µg/m³), a reference, not a monthly standard."),
     "ov_districts_title": ("Районы: средняя концентрация", "Districts: mean concentration"),
     "ov_districts_note": ("Пунктир — район без станций с достаточным покрытием. Красная линия — среднегодовая рекомендация ВОЗ (5 мкг/м³); она относится к годовому среднему.",
                           "Dashed bars: no station with enough coverage. Red line: the WHO annual guideline (5 µg/m³), meaningful for annual means."),
@@ -189,6 +193,21 @@ T: dict[str, tuple[str, str]] = {
     "fd_sparse": ("Достаточное покрытие только у {n} станц.: {list}. Этого мало для рейтинга районов и вывода о городе в целом — значения описывают эти точки.",
                   "Only {n} station(s) have enough coverage: {list}. That is too few to rank districts or describe the whole city — the values describe these points."),
     "default_period": ("Период по умолчанию", "Default period"),
+    "month_incomplete": ("неполный месяц: {n} сут. с данными, покрытие {cov} — описательно", "incomplete month: {n} days with data, coverage {cov} — descriptive"),
+    "who_daily_monthly": ("ВОЗ 15 — суточная рекомендация (ориентир)", "WHO 15 — 24-hour guideline (reference)"),
+    "gmode": ("Режим карты", "Map mode"),
+    "gmode_desc": ("Доступные наблюдения", "Available observations"),
+    "gmode_strict": ("Строго сопоставимые данные", "Strictly comparable data"),
+    "gmode_desc_note": ("доступные наблюдения — среднее станции по её валидным суткам в выбранных месяцах; показано при ≥ 30 сутках и полноте ≥ 50 % относительно периода работы станции (станций со значением: {n}); станции наблюдали разные годы — значения несопоставимы напрямую",
+                        "available observations — a station's mean over its valid days in the selected months; shown with ≥ 30 days and ≥ 50 % completeness within the station's operating period ({n} stations with a value); stations observed different years — values are not directly comparable"),
+    "gmode_strict_note": ("строго сопоставимые данные — только станции с ≥ 75 % суток всего периода и ≥ 50 % суток каждого месяца (станций со значением: {n})",
+                          "strictly comparable data — only stations with ≥ 75 % of the days of the whole period and ≥ 50 % of every month ({n} stations with a value)"),
+    "geo_too_few": ("мало данных (< 30 суток или полнота < 50 % периода работы)", "too few data (< 30 days or < 50 % of the operating period)"),
+    "geo_observed": ("Наблюдения", "Observed"), "geo_seasons": ("Сезонов с данными", "Seasons with data"), "geo_years": ("Лет с данными", "Years with data"),
+    "geo_cov_operating": ("Полнота за период работы", "Completeness in operating period"),
+    "geo_cov_selection": ("Полнота за весь выбранный период", "Completeness in the whole selection"),
+    "geo_desc_warning": ("Описательное значение: станции работали в разные годы, поэтому их средние несопоставимы напрямую.",
+                         "Descriptive value: stations worked in different years, so their means are not directly comparable."),
     "osm_enable_text": ("<b>Карта OpenStreetMap с улицами, зданиями и номерами домов.</b> Её фрагменты (тайлы) и поиск адреса загружаются с серверов "
                         "OpenStreetMap Foundation (tile.openstreetmap.org, nominatim.openstreetmap.org): ваш браузер передаст им IP-адрес и адрес этой страницы. "
                         "Без включения работает векторная карта ниже. Выбор сохраняется только в этом браузере.",
@@ -263,7 +282,10 @@ T: dict[str, tuple[str, str]] = {
                        "Every year uses the same calendar months. * — the data do not cover these months of the year completely (dates under the chart). No point when the district or the city lacks coverage. Changes of the station set between years may shift the levels."),
     "yearly_aria": ("Средние PM2.5 по годам", "Mean PM2.5 by year"),
     "dyn_months_title": ("Динамика по месяцам: город и районы", "Monthly dynamics: city and districts"),
-    "dyn_months_note": ("Выберите район или станцию в фильтре, чтобы оставить только их линии.", "Pick a district or a station in the filter to keep only their lines."),
+    "dyn_months_note": ("Выберите район или станцию в фильтре, чтобы оставить только их линии. Полые точки — неполные месяцы (не менее 7 суток с данными, описательно); "
+                        "разрыв — данных нет. Красная линия — суточная рекомендация ВОЗ, ориентир.",
+                        "Pick a district or a station in the filter to keep only their lines. Hollow points: incomplete months (at least 7 days with data, descriptive); "
+                        "a gap: no data. The red line is the WHO 24-hour guideline, a reference."),
     "dyn_days_title": ("Суточные значения", "Daily values"), "rolling7": ("Скользящее среднее за 7 суток", "7-day rolling mean"),
     "dyn_days_note": ("Пустые места — сутки без валидного значения; скользящее среднее считается при ≥ 5 значениях из 7.", "Blank gaps are days without a valid value; the rolling mean needs ≥ 5 of 7 values."),
     "daily_missing": ("Без значения: {n} из {of} суток.", "Without a value: {n} of {of} days."), "daily_aria": ("Суточные значения PM2.5", "Daily PM2.5 values"),

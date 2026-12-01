@@ -1,7 +1,7 @@
 // Section 1 — Overview: KPIs of the selection, monthly dynamics, districts, a compact map and computed findings.
 import { h } from '../../../components/core.js';
 import { card, kpi, filters, metaLine, chartBox, ug, pct, binColor, NOT_COMPARABLE, rankedDistricts, selectionNotes, scaleLegend, periodText, SERIES, scope, sparseStations, stationList } from './common.js';
-import { monthly, preMonthly } from './calc.js';
+import { monthly, preMonthly, MONTH_VALID } from './calc.js';
 import { mapChart } from './map.js';
 import { findings } from './findings.js';
 
@@ -53,18 +53,34 @@ export function monthlyChart(ctx, { testid = 'monthly-chart', areas } = {}) {
   const { i18n, host } = ctx; const m = ctx.m;
   const list = areas || [{ id: 'city', label: i18n.t('city'), series: m.ev.cseries }];
   const mon = (a) => (m.pre ? preMonthly(m.ev.areas[a.id]) : monthly(a.series, m.sel, m.cal));
-  const months = mon(list[0]).map((x) => x.ym);
+  // complete months (>= 75 % of days) form the line; incomplete months with >= 7 valid days are hollow markers
+  // (descriptive); months without values stay gaps and are never bridged
+  const rows = list.map((a) => mon(a));
+  const months = rows[0].map((x) => x.ym);
+  const full = (x) => x && x.mean != null && x.n / x.tot >= MONTH_VALID;
+  const part = (x) => x && x.mean != null && x.n / x.tot < MONTH_VALID;
+  const color = (a, j, tk) => (a.id === 'city' ? tk.text : SERIES[j % SERIES.length]);
   const el = chartBox(); el.setAttribute('data-testid', testid);
   host.mount(el, (tk) => ({
     legend: list.length > 1 ? { top: 0 } : undefined, grid: { left: 8, right: 16, top: list.length > 1 ? 56 : 36, bottom: 8, containLabel: true },
-    tooltip: { trigger: 'axis', valueFormatter: (v) => (v == null ? i18n.t('na') : ug(i18n, v) + ' ' + i18n.t('u')) },
+    tooltip: { trigger: 'axis', formatter: (ps) => {
+      const i = ps[0].dataIndex;
+      return `<b>${i18n.monthYear(months[i] + '-01')}</b><br>` + list.map((a, j) => {
+        const x = rows[j][i];
+        const v = x && x.mean != null ? `${ug(i18n, x.mean)} ${i18n.t('u')}` : i18n.t('na');
+        const extra = part(x) ? ` <i>${i18n.t('month_incomplete', { n: i18n.num(x.n), cov: i18n.pct(x.n / x.tot, 0) })}</i>` : '';
+        return `${a.label}: <b>${v}</b>${extra}`;
+      }).join('<br>');
+    } },
     xAxis: { type: 'category', data: months.map((ym) => i18n.monthYear(ym + '-01')) },
     yAxis: { type: 'value', name: i18n.t('u'), min: 0 },
-    series: [...list.map((a, j) => ({ type: 'line', name: a.label, connectNulls: false, showSymbol: months.length < 40, symbolSize: 5,
-      lineStyle: { width: a.id === 'city' ? 2.6 : 1.6, color: a.id === 'city' ? tk.text : SERIES[j % SERIES.length] }, itemStyle: { color: a.id === 'city' ? tk.text : SERIES[j % SERIES.length] },
-      data: mon(a).map((x) => (x.mean == null ? null : +x.mean.toFixed(2))) })),
+    series: [...list.map((a, j) => ({ type: 'line', name: a.label, connectNulls: false, showSymbol: true, symbolSize: 4,
+      lineStyle: { width: a.id === 'city' ? 2.6 : 1.6, color: color(a, j, tk) }, itemStyle: { color: color(a, j, tk) },
+      data: rows[j].map((x) => (full(x) ? +x.mean.toFixed(2) : null)) })),
+      ...list.map((a, j) => ({ type: 'line', connectNulls: false, showSymbol: true, symbol: 'emptyCircle', symbolSize: 9, lineStyle: { opacity: 0 },
+        itemStyle: { color: color(a, j, tk), borderWidth: 2 }, z: 4, data: rows[j].map((x) => (part(x) ? +x.mean.toFixed(2) : null)) })),
       { type: 'line', data: [], tooltip: { show: false }, markLine: { silent: true, symbol: 'none', lineStyle: { color: tk.danger, type: 'dashed' },
-        label: { formatter: i18n.t('who_daily_short'), color: tk.danger, position: 'insideEndTop' }, data: [{ yAxis: 15 }] } }],
+        label: { formatter: i18n.t('who_daily_monthly'), color: tk.danger, position: 'insideEndTop' }, data: [{ yAxis: 15 }] } }],
   }), { aria: i18n.t('monthly_aria') });
   return el;
 }

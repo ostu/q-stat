@@ -39,7 +39,7 @@ function monthsByYear(ctx) {
     xAxis: { type: 'category', data: Array.from({ length: 12 }, (_, i) => monthName(i18n, i + 1)) },
     yAxis: { type: 'value', name: i18n.t('u'), min: 0 },
     series: years.map((y, j) => ({ type: 'line', name: String(y), connectNulls: false, symbolSize: 5, lineStyle: { width: String(y) === m.year ? 3 : 1.3, color: SERIES[j % SERIES.length] }, itemStyle: { color: SERIES[j % SERIES.length] },
-      data: Array.from({ length: 12 }, (_, i) => { const r = mm.find((x) => x.ym === `${y}-${String(i + 1).padStart(2, '0')}`); return r && r.mean != null ? +r.mean.toFixed(2) : null; }) })),
+      data: Array.from({ length: 12 }, (_, i) => { const r = mm.find((x) => x.ym === `${y}-${String(i + 1).padStart(2, '0')}`); return r && r.mean != null && r.n / r.tot >= 0.75 ? +r.mean.toFixed(2) : null; }) })),
   }), { aria: i18n.t('months_by_year_aria') });
   return el;
 }

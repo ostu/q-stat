@@ -6,7 +6,11 @@
 // External services (REPORT_DESIGN_STANDARD §3.7): tiles from tile.openstreetmap.org and search from
 // nominatim.openstreetmap.org are requested only after the reader enables the OpenStreetMap map (the choice is kept in
 // this browser); the tiles a viewer is looking at are the only ones requested (no prefetching); attribution is on the
-// map. Without the base map — or when it cannot be loaded — the vector map (ECharts, map.js) stays available.
+// map. Without the base map — or when it cannot be loaded — the vector map (ECharts, map.js) stays available, and the
+// switch to (re-)enable the OpenStreetMap map is always shown.
+//
+// Station values come from the map mode (common.mapValues): «available observations» (descriptive, default) or
+// «strictly comparable» data.
 import { h } from '../../../components/core.js';
 import { ug, pct, binColor, NOT_COMPARABLE } from './common.js';
 
@@ -19,7 +23,8 @@ const ALMATY = { center: [43.255, 76.92], zoom: 11 };
 
 // state kept across re-renders of the section (filters re-render the page)
 let view = null;
-let current = null;
+let current = null;      // the one live Leaflet map (removed before another is created)
+let generation = 0;      // the latest mount wins (a slower earlier mount is dropped)
 let point = null;
 const layersOn = { stations: true, sectors: true, districts: false };
 const searchCache = new Map();
@@ -45,6 +50,11 @@ function loadLeaflet() {
 }
 export const osmAllowed = () => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; } };
 const allowOsm = (on) => { try { if (on) localStorage.setItem(CONSENT_KEY, '1'); else localStorage.removeItem(CONSENT_KEY); } catch { /* private mode */ } };
+function dropMap() {
+  generation++;
+  if (current) { current.remove(); current = null; }
+  window.__qstatMap = null;
+}
 
 // ---------------------------------------------------------------------------------------------- geometry
 const RAD = Math.PI / 180;
@@ -106,28 +116,43 @@ export function sectors(points, geo) {
 }
 
 // ---------------------------------------------------------------------------------------------- the map
-function stationPoints(ctx) {
+/** stations of the network with data in the selection, with their value in the map mode (v) when they have one */
+function stationPoints(ctx, values) {
   const m = ctx.m;
-  return ctx.stations(m.net).map((s) => ({ ...s, e: m.ev.stations[s.key] })).filter((s) => s.e && s.e.n_days);
+  return ctx.stations(m.net).map((s) => ({ ...s, e: m.ev.stations[s.key], v: values.get(s.key) }))
+    .filter((s) => s.v || (s.e && s.e.n_days));
 }
-const valued = (s) => s.e && s.e.mean != null && s.e.comparable;
 
-function nearestPanel(ctx, panel) {
-  const { i18n, state } = ctx; const m = ctx.m;
+/** the facts of a station's value in the current mode (popup and nearest table) */
+function valueFacts(ctx, s) {
+  const { i18n } = ctx; const v = s.v;
+  if (!v) return [`${i18n.t('mean')}: ${i18n.t(ctx.state.get('gmode') === 'strict' ? 'not_comparable_short' : 'geo_too_few')}`];
+  const out = [`${i18n.t('mean')}: ${ug(i18n, v.mean)} ${i18n.t('u')}`, `${i18n.t('valid_days')}: ${i18n.num(v.n)}`];
+  if (v.mode === 'desc') {
+    out.push(`${i18n.t('geo_observed')}: ${i18n.date(v.first)} – ${i18n.date(v.last)}`,
+      `${i18n.t(ctx.m.season !== 'all' ? 'geo_seasons' : 'geo_years')}: ${i18n.num(v.seasons)}`,
+      `${i18n.t('geo_cov_operating')}: ${pct(i18n, v.cov)}`, `${i18n.t('geo_cov_selection')}: ${pct(i18n, v.covSel)}`);
+  } else out.push(`${i18n.t('coverage')}: ${pct(i18n, v.cov)}`);
+  return out;
+}
+
+function nearestPanel(ctx, panel, values) {
+  const { i18n, state } = ctx;
   panel.replaceChildren();
   if (!point) { panel.append(h('p', { class: 'qs-card__sub', 'data-testid': 'point-hint' }, i18n.t('point_hint'))); return; }
-  const near = stationPoints(ctx).filter(valued).map((s) => ({ s, d: distance(point, [s.lat, s.lon]) })).sort((a, b) => a.d - b.d).slice(0, 3);
+  const desc = state.get('gmode') !== 'strict';
+  const near = stationPoints(ctx, values).filter((s) => s.v).map((s) => ({ s, d: distance(point, [s.lat, s.lon]) })).sort((a, b) => a.d - b.d).slice(0, 3);
   const km = (d) => (d < 1000 ? `${i18n.num(Math.round(d / 10) * 10)} ${i18n.t('m_short')}` : `${i18n.num(d / 1000, 1)} ${i18n.t('km_short')}`);
   panel.append(
     h('p', { class: 'aq-point-coords', 'data-testid': 'point-coords' }, `${i18n.t('point_coords')}: ${point[0].toFixed(5)}, ${point[1].toFixed(5)}`),
     near.length ? h('div', { class: 'qs-table-wrap' }, h('table', { class: 'qs-table', 'data-testid': 'nearest-table' },
-      h('thead', {}, h('tr', {}, [i18n.t('station'), i18n.t('distance'), i18n.t('mean'), i18n.t('coverage'), ''].map((x, j) => h('th', { class: j ? '' : 'l' }, x)))),
+      h('thead', {}, h('tr', {}, [i18n.t('station'), i18n.t('distance'), i18n.t('mean'), i18n.t('valid_days'), i18n.t(desc ? 'geo_cov_operating' : 'coverage'), ''].map((x, j) => h('th', { class: j ? '' : 'l' }, x)))),
       h('tbody', {}, near.map(({ s, d }) => h('tr', { 'data-key': s.key },
-        h('td', { class: 'l' }, h('span', { class: 'aq-dot', style: { background: binColor(s.e.mean) } }), s.name),
-        h('td', {}, km(d)), h('td', {}, `${ug(i18n, s.e.mean)} ${i18n.t('u')}`), h('td', {}, pct(i18n, s.e.coverage)),
+        h('td', { class: 'l' }, h('span', { class: 'aq-dot', style: { background: binColor(s.v.mean) } }), s.name),
+        h('td', {}, km(d)), h('td', {}, `${ug(i18n, s.v.mean)} ${i18n.t('u')}`), h('td', {}, i18n.num(s.v.n)), h('td', {}, pct(i18n, s.v.cov)),
         h('td', {}, h('button', { type: 'button', class: 'qs-btn aq-btn-sm', onclick: () => state.set({ station: s.key }) }, i18n.t('open_card'))))))))
       : h('p', { class: 'qs-card__sub' }, i18n.t('nearest_none')),
-    h('p', { class: 'qs-card__note', 'data-testid': 'point-disclaimer' }, i18n.t(m.ev.descriptive ? 'point_disclaimer_desc' : 'point_disclaimer')));
+    h('p', { class: 'qs-card__note', 'data-testid': 'point-disclaimer' }, i18n.t(desc ? 'point_disclaimer_desc' : 'point_disclaimer')));
 }
 
 function searchBox(ctx, onPick) {
@@ -160,35 +185,37 @@ function searchBox(ctx, onPick) {
   return h('div', {}, form, list, h('p', { class: 'qs-card__sub aq-search-attr' }, i18n.t('search_attr')));
 }
 
-/** The Geography map: the OpenStreetMap map when enabled (else / on failure the vector map from `fallback()`). */
-export function osmMap(ctx, { fallback }) {
+/** The Geography map: the OpenStreetMap map when enabled; otherwise (or when it cannot be loaded) the vector map from
+ *  `fallback()` with the switch to enable it. Enabling and disabling work any number of times without a reload. */
+export function osmMap(ctx, { fallback, values = new Map() }) {
   const { i18n } = ctx;
   const wrap = h('div', { class: 'aq-osm', 'data-testid': 'osm-wrap' });
-  const showFallback = (why) => {
-    if (current) { current.remove(); current = null; }
-    wrap.replaceChildren(h('p', { class: 'qs-note', 'data-testid': 'osm-fallback' }, why), fallback());
+  const gate = (why) => {
+    dropMap();
+    wrap.replaceChildren(
+      ...(why ? [h('p', { class: 'qs-note', 'data-testid': 'osm-fallback' }, why)] : []),
+      h('div', { class: 'aq-osm-gate', 'data-testid': 'osm-gate' },
+        h('p', { html: i18n.t('osm_enable_text') }),
+        h('button', { type: 'button', class: 'qs-btn qs-btn--primary', 'data-testid': 'osm-enable', onclick: () => { allowOsm(true); mount(); } }, i18n.t('osm_enable_btn'))),
+      fallback());
   };
-  if (!osmAllowed()) {
-    wrap.append(h('div', { class: 'aq-osm-gate', 'data-testid': 'osm-gate' },
-      h('p', { html: i18n.t('osm_enable_text') }),
-      h('button', { type: 'button', class: 'qs-btn qs-btn--primary', 'data-testid': 'osm-enable', onclick: () => { allowOsm(true); mount(); } }, i18n.t('osm_enable_btn'))),
-    fallback());
-    return wrap;
-  }
+  if (!osmAllowed()) { gate(); return wrap; }
   queueMicrotask(mount);
   return wrap;
 
   async function mount() {
+    dropMap();
+    const my = generation;
     let L;
-    try { L = await loadLeaflet(); } catch { showFallback(i18n.t('osm_fallback')); return; }
+    try { L = await loadLeaflet(); } catch { gate(i18n.t('osm_fallback')); return; }
+    if (my !== generation || !wrap.isConnected) return;        // a newer mount or a re-render took over
     const m = ctx.m;
-    if (current) { current.remove(); current = null; }
     const box = h('div', { class: 'aq-leaflet', 'data-testid': 'osm-map' });
     const toggles = h('div', { class: 'qs-controls aq-layer-toggles', 'data-testid': 'layer-toggles' },
       ['stations', 'sectors', 'districts'].map((k) => h('label', { class: 'aq-check' },
         h('input', { type: 'checkbox', checked: layersOn[k] ? 'checked' : null, 'data-testid': `layer-${k}`, onchange: (e) => { layersOn[k] = e.target.checked; sync(); } }),
         ' ', i18n.t('layer_' + k))),
-      h('button', { type: 'button', class: 'aq-link', 'data-testid': 'osm-disable', onclick: () => { allowOsm(false); showFallback(i18n.t('osm_disabled')); } }, i18n.t('osm_disable')));
+      h('button', { type: 'button', class: 'aq-link', 'data-testid': 'osm-disable', onclick: () => { allowOsm(false); gate(i18n.t('osm_disabled')); } }, i18n.t('osm_disable')));
     const panel = h('div', { class: 'aq-point', 'data-testid': 'point-panel' });
     wrap.replaceChildren(searchBox(ctx, (ll) => { setPoint(ll); map.setView(ll, 18); }), toggles, box,
       h('p', { class: 'qs-card__note', 'data-testid': 'sectors-note', html: i18n.t('sectors_note', { r: i18n.num(SECTOR_RADIUS_M / 1000, 0) }) }), panel);
@@ -199,35 +226,32 @@ export function osmMap(ctx, { fallback }) {
     let loaded = 0, failed = 0;
     L.tileLayer(TILE_URL, { maxZoom: 19, attribution: OSM_ATTR })
       .on('tileload', () => { loaded++; box.dataset.tiles = String(loaded); })
-      .on('tileerror', () => { failed++; if (!loaded && failed >= 6) showFallback(i18n.t('osm_fallback')); })
+      .on('tileerror', () => { failed++; if (!loaded && failed >= 6 && current === map) gate(i18n.t('osm_fallback')); })
       .addTo(map);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" rel="noopener">Leaflet</a>');
 
     // layers
-    const pts = stationPoints(ctx);
+    const pts = stationPoints(ctx, values);
     const geo = ctx.geo;
     const districtsLayer = L.geoJSON(geo, { interactive: false, style: (f) => {
       const e = m.ev.districts[f.properties.name];
       const v = e && e.comparable ? e.mean : null;
       return { color: '#38414d', weight: 1.4, fillColor: v != null ? binColor(v) : '#000', fillOpacity: v != null ? 0.3 : 0 };
     } });
-    const sectorLayer = L.layerGroup(sectors(pts.filter(valued), geo).map((s) => {
-      const e = m.ev.stations[s.key];
-      return L.polygon(s.rings, { interactive: false, stroke: true, weight: 0.6, color: '#ffffff', opacity: 0.7, fillColor: binColor(e.mean), fillOpacity: 0.35 });
+    const sectorLayer = L.layerGroup(sectors(pts.filter((s) => s.v), geo).map((sec) => {
+      const v = values.get(sec.key);
+      return L.polygon(sec.rings, { interactive: false, stroke: true, weight: 0.6, color: '#ffffff', opacity: 0.7, fillColor: binColor(v.mean), fillOpacity: 0.35 });
     }));
     const stationLayer = L.layerGroup(pts.map((s) => {
-      const has = valued(s);
-      const mk = L.circleMarker([s.lat, s.lon], { radius: 6, weight: 1.5, color: has ? '#1b1f24' : NOT_COMPARABLE, fillColor: has ? binColor(s.e.mean) : '#ffffff', fillOpacity: has ? 0.95 : 0.4 });
-      mk.bindPopup(() => {
-        const el = h('div', { class: 'aq-popup', 'data-testid': 'station-popup' },
-          h('b', {}, s.name), h('br'),
-          `${i18n.t('mean')}: ${has ? `${ug(i18n, s.e.mean)} ${i18n.t('u')}${m.ev.descriptive ? ' (' + i18n.t('desc_short') + ')' : ''}` : i18n.t('not_comparable_short')}`, h('br'),
-          `${i18n.t('provider')}: ${i18n.t('prov_' + s.provider)}`, h('br'),
-          `${i18n.t('coverage')}: ${pct(i18n, s.e.coverage)} · ${i18n.num(s.e.n_days)} ${i18n.t('days_short')}`, h('br'),
-          `${i18n.t('station_period')}: ${i18n.date(s.first)} – ${i18n.date(s.last)}`, h('br'),
-          h('button', { type: 'button', class: 'qs-btn aq-btn-sm', onclick: () => ctx.state.set({ station: s.key }) }, i18n.t('open_card')));
-        return el;
-      });
+      const has = !!s.v;
+      const mk = L.circleMarker([s.lat, s.lon], { radius: 6, weight: 1.5, color: has ? '#1b1f24' : NOT_COMPARABLE, fillColor: has ? binColor(s.v.mean) : '#ffffff', fillOpacity: has ? 0.95 : 0.4 });
+      mk.bindPopup(() => h('div', { class: 'aq-popup', 'data-testid': 'station-popup' },
+        h('b', {}, s.name), h('br'),
+        ...valueFacts(ctx, s).flatMap((x) => [x, h('br')]),
+        `${i18n.t('provider')}: ${i18n.t('prov_' + s.provider)}`, h('br'),
+        `${i18n.t('station_period')}: ${i18n.date(s.first)} – ${i18n.date(s.last)}`,
+        ...(s.v && s.v.mode === 'desc' ? [h('p', { class: 'aq-osm-warn' }, i18n.t('geo_desc_warning'))] : [h('br')]),
+        h('button', { type: 'button', class: 'qs-btn aq-btn-sm', onclick: () => ctx.state.set({ station: s.key }) }, i18n.t('open_card'))));
       return mk;
     }));
     const legend = L.control({ position: 'bottomleft' });
@@ -245,7 +269,7 @@ export function osmMap(ctx, { fallback }) {
       point = ll;
       if (pointMarker) pointMarker.remove();
       pointMarker = L.circleMarker(ll, { radius: 7, color: '#d62728', weight: 3, fillOpacity: 0 }).addTo(map);
-      nearestPanel(ctx, panel);
+      nearestPanel(ctx, panel, values);
     }
     function sync() {
       for (const [k, layer] of [['districts', districtsLayer], ['sectors', sectorLayer], ['stations', stationLayer]]) {
@@ -256,7 +280,7 @@ export function osmMap(ctx, { fallback }) {
     }
     sync();
     map.on('click', (e) => setPoint([e.latlng.lat, e.latlng.lng]));
-    if (point) setPoint(point); else nearestPanel(ctx, panel);
+    if (point) setPoint(point); else nearestPanel(ctx, panel, values);
     window.__qstatMap = map;   // for tests
   }
 }

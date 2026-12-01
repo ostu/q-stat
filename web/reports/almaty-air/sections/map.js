@@ -3,11 +3,16 @@
 import { h } from '../../../components/core.js';
 import { binColor, NOT_COMPARABLE, chartBox } from './common.js';
 
-export function mapChart(ctx, { cls = 'qs-chart--xl', choropleth = false, onPick, highlight = [] } = {}) {
+export function mapChart(ctx, { cls = 'qs-chart--xl', choropleth = false, onPick, highlight = [], values = null } = {}) {
   const { i18n, meta, host } = ctx; const m = ctx.m;
   const el = chartBox(cls);
   el.setAttribute('data-testid', 'map');
-  const ev = m.ev;
+  const ev0 = m.ev;
+  // with `values` (Geography map mode) the points take the mode's values; districts keep the evaluation
+  const ev = values ? { ...ev0, stations: Object.fromEntries(Object.entries(ev0.stations).map(([k, e]) => {
+    const v = values.get(k);
+    return [k, v ? { ...e, mean: v.mean, comparable: true, coverage: v.cov, n_days: v.n } : { ...e, comparable: false }];
+  })) } : ev0;
   const st = ctx.stations(m.net).filter((s) => ev.stations[s.key] && ev.stations[s.key].n_days > 0);
   const dist = ctx.state.get('district');
   const item = host.mount(el, (tk) => {
