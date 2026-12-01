@@ -149,7 +149,7 @@ def test_study_filter(browser, site_urls):
         visible = page.locator(".study-grid--catalogue .study-card:visible")
         assert visible.count() == 2
         page.click("[data-filter='']")
-        assert page.locator(".study-grid--catalogue .study-card:visible").count() == 9
+        assert page.locator(".study-grid--catalogue .study-card:visible").count() == len(list(C.STUDIES.glob('*.toml')))
     finally:
         page._qs["ctx"].close()
 

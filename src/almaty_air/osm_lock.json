@@ -1,0 +1,10 @@
+{
+ "query": "[out:json][timeout:180];rel(id:2465058,3072216,3072807,3072808,3390291,3072130,3072217,5460063,3072001);out geom;",
+ "endpoint": "https://overpass.kumi.systems/api/interpreter",
+ "osm_base": "2026-05-31T22:37:44Z",
+ "retrieved": "2026-12-01T05:06:05+00:00",
+ "bytes": 674165,
+ "sha256": "987c69cf7c99e633f20e0b87979dd61bdccc5e39aef6eee2df1c6717aa83121d",
+ "licence": "ODbL 1.0",
+ "attribution": "© OpenStreetMap contributors"
+}

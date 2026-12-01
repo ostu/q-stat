@@ -1,0 +1,387 @@
+{
+ "airdata_pm25": {
+  "sha256": "dcddf853c9c1443b78660d7340cb4158136651e44ba7313b00ffc67908ab25fd",
+  "url": "https://raw.githubusercontent.com/qazybekb/AirDatakz-OpenData/693f7464545fd6c6b5c29dfe3dc71df5ea773cf6/almaty/pm25.csv.gz",
+  "version": "693f7464545fd6c6b5c29dfe3dc71df5ea773cf6",
+  "retrieved": "2026-12-01",
+  "bytes": 7509428
+ },
+ "airdata_stations": {
+  "sha256": "b44045894cd95aabce6fb8dc13139785f1b8222b8ebf46ea4401e392d7fb8b5c",
+  "url": "https://raw.githubusercontent.com/qazybekb/AirDatakz-OpenData/693f7464545fd6c6b5c29dfe3dc71df5ea773cf6/stations.csv",
+  "version": "693f7464545fd6c6b5c29dfe3dc71df5ea773cf6",
+  "retrieved": "2026-12-01",
+  "bytes": 124822
+ },
+ "airdata_license": {
+  "sha256": "add949335582fa49239943f6c248344f13bbd6b33d2e505c91ab4a569481b4ea",
+  "url": "https://raw.githubusercontent.com/qazybekb/AirDatakz-OpenData/693f7464545fd6c6b5c29dfe3dc71df5ea773cf6/LICENSE",
+  "version": "693f7464545fd6c6b5c29dfe3dc71df5ea773cf6",
+  "retrieved": "2026-12-01",
+  "bytes": 1178
+ },
+ "airdata_readme": {
+  "sha256": "d559444a67a76eaf43f604a5a00d3e3ffdd71a17b7e3cb2c9b38233bc9549b36",
+  "url": "https://raw.githubusercontent.com/qazybekb/AirDatakz-OpenData/693f7464545fd6c6b5c29dfe3dc71df5ea773cf6/README.md",
+  "version": "693f7464545fd6c6b5c29dfe3dc71df5ea773cf6",
+  "retrieved": "2026-12-01",
+  "bytes": 41729
+ },
+ "aai_readme_2025": {
+  "sha256": "b10c3ebc9920136e930a74c1d442ff84d6508392b76540c98346746ec732b749",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/README.md",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 1875
+ },
+ "aai_2019": {
+  "sha256": "76b02f9ea39d1068f8b2c8efaa0ef6d6c90e48678431aa13479e21bba5186ed0",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2019.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 10387343
+ },
+ "aai_2020": {
+  "sha256": "4322db3515a97c47d9176fe8d847a50be355b9a964cbcd9414c8a0495dfaabf4",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2020.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 14362395
+ },
+ "aai_2021": {
+  "sha256": "1712f991fb3f72e421f9612bee2436a4bd7d46a4084a71eb9d936001157eb79a",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2021.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 14374004
+ },
+ "aai_2022": {
+  "sha256": "9a564d0385a39a5c3ff647c18d735e9b1c81bebbd684be87389837634d875224",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2022.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 16415393
+ },
+ "aai_2023_01": {
+  "sha256": "f0fc28ec7b71a43cb9d0fc6002628faaa23f85e1f6e8c719dd1d91dd91391881",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_01.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6663882
+ },
+ "aai_2023_02": {
+  "sha256": "6efbaa0b3fc0d2e20e2bc37c0a17b8e01d7f6b88171fb1a2bb5fb863727d8ff7",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_02.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6733381
+ },
+ "aai_2023_03": {
+  "sha256": "361bc254d057c0bbcf6a2a4cda8631fb533cfa8ca0b6ad7e8b0df5b83f78997c",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_03.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7451595
+ },
+ "aai_2023_04": {
+  "sha256": "0f72fc9373419ff728bc622415ce091b99fbb00e36278472f0daf14d640744e1",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_04.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7157530
+ },
+ "aai_2023_05": {
+  "sha256": "40e8c3a04876bfdf0b929f57561e518e05f327cdc20ef39e735ba75a17763689",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_05.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7264755
+ },
+ "aai_2023_06": {
+  "sha256": "c699e9cc74e9c2f066a9147f9e88e1a0746deac7a552eed62e949362fb195f77",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_06.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7129475
+ },
+ "aai_2023_07": {
+  "sha256": "1750915b54cd74d862284c0a29923bca306d80497ebb6f441a9adb26128d4679",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_07.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7353191
+ },
+ "aai_2023_08": {
+  "sha256": "c1e550f20d690c76e4d48d3f59ba463cb1e9f8cb9b12af3291af104a5e94ab5a",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_08.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7139187
+ },
+ "aai_2023_09": {
+  "sha256": "e488e88d36a4a46828d396e118e8e62fe0134071b4f204ddeb2bebd6145187aa",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_09.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6959245
+ },
+ "aai_2023_10": {
+  "sha256": "ec3ba082044aa5223e911ff9bf804e3498cf8f4173e1b3d7cf2051435a8d25b9",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_10.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 7187278
+ },
+ "aai_2023_11": {
+  "sha256": "6f2ed5186c3597e1616588a4d8c3f2bd071d0521a5bb83b3df5e2a2b80c1c0fa",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_11.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6823014
+ },
+ "aai_2023_12": {
+  "sha256": "56b4b1797fdaf6fef37f8107a175c2ba191cbafaf332500b387725ea89dbd221",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2023_data/AAI_2023_12.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6881879
+ },
+ "aai_2024_01": {
+  "sha256": "db40bdbc28e3fee8781a1bc7a88a72dca5c96bb1c863746009a5e2c06ef57684",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_01.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6740157
+ },
+ "aai_2024_02": {
+  "sha256": "d67f7758cdf6bfe4045bfb88a118d2972293a546ac9eb138fdbde4a12a2ec572",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_02.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6262381
+ },
+ "aai_2024_03": {
+  "sha256": "9c9ddeab9a85c23f591006cca5cbe10ca0b15780fc9f7058009b6b665e4766cc",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_03.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6653312
+ },
+ "aai_2024_04": {
+  "sha256": "a0ef9e719e10f75df2004b096db07da198039db1ce76838ca6f48d24d9fa4218",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_04.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 6374869
+ },
+ "aai_2024_05": {
+  "sha256": "8711acb4ea07f6befc05e57332d51985a5fee809549d4e978f60be98c4f530b1",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_05.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 9437072
+ },
+ "aai_2024_06": {
+  "sha256": "8e27f055b696d46f9f9b42ea4ad067aa86079ccf29736c68bb497bb4cdad5948",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_06.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 9362469
+ },
+ "aai_2024_07": {
+  "sha256": "9f71b733533c99a51638101450c4c36061aaab09c63b2a9145e2260037e26456",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_07.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 8915041
+ },
+ "aai_2024_08": {
+  "sha256": "c070fd033ce701b0fdfa8c8eafcef91ac1508d1450d11adc7b89e7247e891170",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_08.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 8665543
+ },
+ "aai_2024_09": {
+  "sha256": "9faf1a7ad47de6b5bc8db1c54b4ac4834b9a2b629ca64081aa3bae6c1652d886",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_09.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 8113547
+ },
+ "aai_2024_10": {
+  "sha256": "ba731ff8f9a1c07310b3c0d524908efe5c01ecacbb2a37a0f3d019d23bc7f60a",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_10.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 9015875
+ },
+ "aai_2024_11": {
+  "sha256": "101a8fb993fbee62f51403b813b1542a3465af7cdbc371c3f276ac37d5593baf",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_11.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 8776464
+ },
+ "aai_2024_12": {
+  "sha256": "6577e1275fb5c1451a803ddf4dd835b47f28e1d64e0b33ce37a03a7b2d27730d",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2024_data/AAI_2024_12.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 8541658
+ },
+ "aai_2025_01": {
+  "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_01.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 2
+ },
+ "aai_2025_02": {
+  "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_02.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 2
+ },
+ "aai_2025_03": {
+  "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_03.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 2
+ },
+ "aai_2025_04": {
+  "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_04.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 2
+ },
+ "aai_2025_05": {
+  "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_05.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 2
+ },
+ "aai_2025_06": {
+  "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_06.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 2
+ },
+ "aai_2025_07": {
+  "sha256": "cb815c81713cafae169ded4667b4a6fbe3e5ecceb35be808eb8fea24cfbe5b64",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_07.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 5085926
+ },
+ "aai_2025_08": {
+  "sha256": "3e8ea8e0c10c810b27b988ce194618ee3407656886fa5d38127600ab4cbe989f",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_08.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 5394330
+ },
+ "aai_2025_09": {
+  "sha256": "562a5ffa1947c47661ea92fb800f27f1e5ec25944551a5bf87860c87c8161861",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_09.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 5044558
+ },
+ "aai_2025_10": {
+  "sha256": "5df2a9aba317224b6cc27b64a841406b4913d7cd938fad430f83e3ac5ce8bccd",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_10.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 25188228
+ },
+ "aai_2025_11": {
+  "sha256": "b6727b388080365aae1494ccbb252fc38490913aa78360d0337309acb9d61f33",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_11.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 24454136
+ },
+ "aai_2025_12": {
+  "sha256": "8776426b4b0f855a10856dedfca6d193dbb2e3fc9983397f93a4e4c2f1385c98",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2025_data/AAI_2025_12.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 21926601
+ },
+ "aai_2026_01": {
+  "sha256": "c1fe3d14d0db1b7d86f94ebe6659f80349d36f5184a1a0861e9e5da3bf514a2b",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_01.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 28796433
+ },
+ "aai_2026_02": {
+  "sha256": "21f62dbad3c16289a8461ad739173c85f7f0a76df4f3e174fed34ea0c22de743",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_02.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 25221333
+ },
+ "aai_2026_03": {
+  "sha256": "b3e693d26389e33f0ff01c85c8200bafe8ffb4d66e9fa2a09f115cf9ddec3d9d",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_03.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 26967060
+ },
+ "aai_2026_04": {
+  "sha256": "8a0658e0a4ee096d131df0cc515edecc0cf2c19e997ade83e19124cfc2cb5de1",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_04.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 25111884
+ },
+ "aai_2026_05": {
+  "sha256": "c4e0a3afd3965dcbbc957deb6e272207c15e51542fcca9c822373103420caa88",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_05.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 26198978
+ },
+ "aai_2026_06": {
+  "sha256": "823f7a0f9afd9678891fb548e2171b98c04be1ee2328eb7cecc8ea01c3d2e4d5",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_06.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 24334239
+ },
+ "aai_2026_07": {
+  "sha256": "674f617560c36d1d741089d57a90afa424e3f9c9ccd013dc6c3fcba74c1d7536",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_07.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 31629531
+ },
+ "aai_2026_08": {
+  "sha256": "8ed54f910414492aaedba58586659d62535d1b47496253c463c494c5877fccb1",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_08.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 31384416
+ },
+ "aai_2026_09": {
+  "sha256": "ed71ec006537fd739b6387cd2416d21637335056946c5137781807683c7abb7a",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_09.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 30591800
+ },
+ "aai_2026_10": {
+  "sha256": "badf4a8a45035110971e380a16c80c6d72a6101d264ecb0db303dc9216fb2746",
+  "url": "https://raw.githubusercontent.com/Almaty-Air-Initiative/kz-open-air-quality-data/06304b5d08d491a6d9336b5acd64247eef1ac13b/open_sensors/2026_data/AAI_2026_10.csv",
+  "version": "06304b5d08d491a6d9336b5acd64247eef1ac13b",
+  "retrieved": "2026-12-01",
+  "bytes": 19627022
+ }
+}

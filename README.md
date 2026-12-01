@@ -51,6 +51,14 @@ Q-Stat is an independent analytical project, running since 2018, about Russia, P
 | [Google Street View: my contribution](https://q-stat.ru/reports/panoramas/?lang=en) | How did the views and the number of the author's published panoramas grow? | 762 manual snapshots of profile counters (2013–2023) and a catalogue of 18,915 panoramas (2026) | 2020 |
 | [Amateur CS2 tournaments](https://q-stat.ru/reports/cs2-tournament/?lang=en) | How did player ratings and roster strength change over seven amateur tournaments? | 7 internal tournaments, 2022–2026; 84 players under random pseudonyms; 4 versions of the rating formula | 2026 |
 
+**In development (branch `feature/almaty-air-quality`, not yet on q-stat.ru):** *Air quality in Almaty: where the air is
+cleaner* — a new 2026 study of PM2.5 by district and station, 2023–2026, from open low-cost sensor data (Clarity and
+AirGradient, Almaty Air Initiative; Clarity also from the OpenAQ archive), the US Embassy monitor (via AirData.kz,
+CC BY-NC 4.0) and OpenStreetMap district boundaries. Only Q-Stat's own statistical results are published (no hourly values, no daily series of single stations).
+Report:
+`web/reports/almaty-air/`; sources and method: [_docs/ALMATY_AIR_DATA_SOURCES.md](_docs/ALMATY_AIR_DATA_SOURCES.md),
+[_docs/ALMATY_AIR_METHODOLOGY.md](_docs/ALMATY_AIR_METHODOLOGY.md).
+
 ## Project history, 2018–2026
 
 | Year | Milestones |
@@ -125,7 +133,7 @@ Some materials from 2019–2020 are results of **team work** at hackathons and a
 | `site/` | Site content: study cards, historical articles, translations, publication list |
 | `tests/` | pytest suites and Playwright browser tests (`tests/e2e/`) |
 | `tools/` | Upload verification and vendoring utilities |
-| `_docs/` | Audits, data-source notes, report designs and validation reports for each study ([index](_docs/README.md)) |
+| `_docs/` | Audits, data-source notes, report designs and validation reports for each study ([index](_docs/README.md)); the common [report design standard](_docs/REPORT_DESIGN_STANDARD.md) for new reports |
 | `_diagnostics/` | Source-data checks and profiles used by the audits and by some pipelines |
 
 Raw source downloads and the original Power BI files are not stored in this repository. The preparation pipelines expect them in a local `data/` folder; the lock files record their SHA-256 checksums.

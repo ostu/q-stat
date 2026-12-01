@@ -85,6 +85,8 @@ class Renderer:
     def status_label(self, s, mode, lang):
         if s.get("kind") == "historical":
             return self.t(lang, "status_historical")
+        if s.get("kind") == "new" and mode == "full":
+            return self.t(lang, "status_new")
         return self.t(lang, {"full": "status_full", "card": "status_card"}.get(mode, "status_unavailable"))
 
     def cover(self, key):

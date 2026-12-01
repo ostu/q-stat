@@ -451,3 +451,47 @@ tests/test_waste_russia.py, tests/e2e/test_waste_russia_ui.py
 ### 19.3 Запуск
 - `python -m src.common.rpn.registry` → `python -m src.wasteRussia.build` → `python -m pytest`
 - `start-report.cmd 8848 wasteRussia` → http://127.0.0.1:8848/reports/wasteRussia/index.html
+
+## 20. Новое исследование — almaty-air (2026-12-01)
+
+> Подробности — ALMATY_AIR_IMPLEMENTATION_REPORT, общий стандарт — REPORT_DESIGN_STANDARD.
+
+### 20.1 Структура
+```
+src/almaty_air/                sources (AAI + AirData.kz по коммитам, sources.lock.json), openaq_fill (архив OpenAQ,
+                               openaq_lock.json), boundaries (районы OSM, osm_lock.json, сборка колец, точка в полигоне),
+                               etl (чтение, UTC, очистка, перемещения, районы), metrics (правила полноты и агрегирования),
+                               build (агрегаты → data/*.json, детерминированно), i18n (RU/EN), update (одна команда)
+web/reports/almaty-air/        index.html, app.js, aq.css, sections/ (7 разделов + calc.js, common.js, map.js, findings.js),
+                               i18n/, data/{meta,districts,daily-*,profiles-*,manifest}.json, LICENSE-ODbL.txt
+tests/test_almaty_air.py, tests/e2e/test_almaty_air_ui.py
+data/raw/almaty-air/           кэш источников вне Git (~600 МБ AAI/AirData.kz, дневные файлы OpenAQ, ответ Overpass)
+data/derived/almaty-air/local-full/  локальная исследовательская версия (полные данные, копия отчёта) — вне Git и сайта
+```
+
+Три профиля сборки (`etl.PROFILES`, версия 1.2): **analytical** — публичный (Git, сайт): все источники, но в
+`web/reports/almaty-air/data` пишутся только собственные результаты — готовые выборки `results-*.json`
+(`src/almaty_air/results.py`), без суточных рядов станций; браузер берёт их через `calc.lookup` / `ctx.evalSel` вместо
+пересчёта; **licensed** — только Clarity из архива OpenAQ и монитор посольства США; **full** — все источники с
+суточными рядами. Licensed и full пишутся в `data/derived/almaty-air/<licensed|local-full>` с копией отчёта
+(`build.local_site`); каталог `data/` не входит в allowlist `.gitignore`. Тексты: `i18n.T` (полная) + `i18n.ANALYTICAL`
+/ `i18n.LICENSED`.
+
+### 20.2 Новое по сравнению с прежними отчётами
+| Компонент | Где | Для чего |
+|---|---|---|
+| Интерактивные расчёты в браузере по дневным агрегатам с эталоном на Python и тестом равенства | `sections/calc.js` ↔ `src/almaty_air/metrics.py` | фильтры по любому периоду/сезону/месяцам без пересборки |
+| Правило сопоставимости «≥ 75 % периода и ≥ 50 % каждого месяца» | `metrics.comparable` | сравнение объектов с разной длиной рядов |
+| Полнота суток от собственного интервала датчика | `etl.native_interval`, `metrics.day_valid` | датчики с редким расписанием |
+| Учёт смены часового пояса (UTC+6 → UTC+5, 25-часовые сутки) | `etl.local_offset`, `metrics.expected_readings` | Казахстан с 01.03.2024 |
+| Сборка мультиполигонов OSM и точка в полигоне без GIS-библиотек | `boundaries.stitch`, `point_in_polygon` | привязка точек к районам |
+| Детерминированная сборка без времени в данных | `build.py` + тест | воспроизводимость |
+| Период по умолчанию — полный год или серия полных месяцев | `build.default_period` | публичный набор без полного года |
+| Межгодовое сравнение в одном календарном окне (январь — последний полный месяц последнего года) | `build.year_window`, `dynamics.js` | одинаковые даты во всех годах |
+| Пустое состояние вместо чужого ряда; строка «Территория» у каждой карточки | `common.noData`, `common.scope` | область действия фильтров |
+
+### 20.3 Запуск
+- `python -m src.almaty_air.update` (загрузка → агрегаты → тексты) → `python -m pytest tests/test_almaty_air.py tests/e2e/test_almaty_air_ui.py`
+- `start-report.cmd 8848 almaty-air` → http://127.0.0.1:8848/reports/almaty-air/index.html
+- локальные копии: `python -m src.almaty_air.build --profile licensed` (порт 8853) и `--profile full` →
+  `python -m http.server 8850 --directory data/derived/almaty-air/local-full/web` → http://127.0.0.1:8850/reports/almaty-air/index.html

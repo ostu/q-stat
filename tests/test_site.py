@@ -217,7 +217,7 @@ def test_search_index(builds):
     for lang in C.LANGS:
         idx = json.loads((C.PROFILES["production"] / "assets" / "site" / f"search-index.{lang}.json").read_text(encoding="utf-8"))
         urls = {i["u"] for i in idx}
-        assert len([i for i in idx if i.get("k") == "study"]) == 9
+        assert len([i for i in idx if i.get("k") == "study"]) == len(list(C.STUDIES.glob('*.toml')))
         assert any(("мультимер" if lang == "ru" else "multimeasure") in i["x"] for i in idx)
         assert "/dtp-russia/" in urls or "/en/dtp-russia/" in urls
 

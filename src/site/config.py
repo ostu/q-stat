@@ -34,7 +34,7 @@ BASE_URL = "https://q-stat.ru"
 LANGS = ("ru", "en")
 GMT_OFFSET = 10  # wp_options.gmt_offset of the old site
 
-REPORT_IDS = ("coronavirus", "dtp", "hs-duels", "long-term", "panoramas", "voting2018", "waste", "wasteRussia")
+REPORT_IDS = ("coronavirus", "dtp", "hs-duels", "long-term", "panoramas", "voting2018", "waste", "wasteRussia", "almaty-air")
 
 
 def url_quote(path: str) -> str:

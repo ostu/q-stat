@@ -55,7 +55,7 @@ def test_report_in_site(browser, base, rid, variant):
         assert bar.count() == 1
         home = page.get_by_test_id("site-home").get_attribute("href")
         assert home == ("/en/" if lang == "en" else "/")
-        assert page.get_by_test_id("site-article").count() >= 1
+        assert (page.get_by_test_id("site-article").count() >= 1) == (rid != "almaty-air")   # the new 2026 study has no historical article
         assert page.locator(".qs-logo").get_attribute("href") == home
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "horizontal scroll"
         assert page.locator("[data-testid='static-summary']").count() == 0   # replaced by the running report
@@ -127,7 +127,7 @@ def test_catalogue_to_every_report(browser, base):
     try:
         page.goto(base + "/reports/")
         hrefs = page.eval_on_selector_all(".study-card__link", "els => els.map(e => e.getAttribute('href'))")
-        assert len(hrefs) == 9
+        assert len(hrefs) == len(list(C.STUDIES.glob('*.toml')))   # every study card (9 + almaty-air)
         for h in hrefs:
             r = page.request.get(base + h)
             assert r.status == 200, h

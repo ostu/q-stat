@@ -14,7 +14,7 @@ import zlib
 PALETTE = {  # theme -> (background, accent)
     "health": ("#0f5257", "#5fd3c4"), "roads": ("#7a3b0a", "#ffb35c"), "elections": ("#3f2a7a", "#b9a2ff"),
     "city": ("#0b4a6f", "#7cc7f2"), "waste": ("#35530f", "#b5e06a"), "games": ("#6b1430", "#ff8fab"),
-    "personal": ("#1c3f8f", "#93b5ff"), "powerbi": ("#5c4300", "#ffd25c"), "open-data": ("#173f7a", "#8fb8ff"),
+    "personal": ("#1c3f8f", "#93b5ff"), "environment": ("#5a3416", "#ffc07a"), "powerbi": ("#5c4300", "#ffd25c"), "open-data": ("#173f7a", "#8fb8ff"),
     "default": ("#25313f", "#a9b8cb"),
 }
 

@@ -66,6 +66,7 @@ study_sources = "Источники"
 study_updated = "обновлено"
 update_changes = "Что изменилось по сравнению с исторической версией"
 status_full = "Обновлено в 2026"
+status_new = "Новое исследование 2026"
 status_card = "Интерактивная часть пока не опубликована"
 status_unavailable = "Интерактивная часть временно недоступна"
 status_historical = "Архивный отчёт"
@@ -101,7 +102,7 @@ months = ["январь", "февраль", "март", "апрель", "май"
 months_gen = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
 items = "материалов"
 breadcrumbs = "Навигация по разделам"
-theme_label_studies = { health = "Здоровье", roads = "Дороги", elections = "Выборы", city = "Город", waste = "Отходы", games = "Игры", personal = "Личный проект" }
+theme_label_studies = { health = "Здоровье", roads = "Дороги", elections = "Выборы", city = "Город", waste = "Отходы", games = "Игры", personal = "Личный проект", environment = "Экология" }
 
 [en]
 lang_name = "English"
@@ -169,6 +170,7 @@ study_sources = "Sources"
 study_updated = "updated"
 update_changes = "What changed compared with the historical version"
 status_full = "Updated in 2026"
+status_new = "New study, 2026"
 status_card = "Interactive part not yet published"
 status_unavailable = "Interactive part temporarily unavailable"
 status_historical = "Archived report"
@@ -204,4 +206,4 @@ months = ["January", "February", "March", "April", "May", "June", "July", "Augus
 months_gen = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 items = "items"
 breadcrumbs = "Breadcrumbs"
-theme_label_studies = { health = "Health", roads = "Roads", elections = "Elections", city = "City", waste = "Waste", games = "Games", personal = "Personal project" }
+theme_label_studies = { health = "Health", roads = "Roads", elections = "Elections", city = "City", waste = "Waste", games = "Games", personal = "Personal project", environment = "Environment" }

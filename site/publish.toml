@@ -24,6 +24,7 @@ panoramas = "full"
 voting2018 = "full"
 waste = "full"
 wasteRussia = "full"
+almaty-air = "full"   # new 2026 study (feature/almaty-air-quality); owner review before publication
 # CS2: target variant teams-pseudonymized (owner); until the identifiability of participants is settled (Q2-Q4)
 # the aggregated variant (teams only, no individual player profiles) is published.
 cs2-tournament = { mode = "full", variant = "aggregated" }

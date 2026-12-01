@@ -1,0 +1,43 @@
+id = "almaty-air"
+order = 10
+report = "/reports/almaty-air/"
+theme = "environment"
+kind = "new"                 # a new 2026 study (not a rebuilt historical one): no historical article
+articles = []
+related_articles = []
+period = "2023–2026"
+updated = "2026-12-01"
+cover_motif = "map"
+
+[title]
+ru = "Качество воздуха в Алматы: где дышится легче"
+en = "Air quality in Almaty: where the air is cleaner"
+
+[question]
+ru = "В каких частях Алматы воздух чище или грязнее на длинной дистанции, особенно зимой: PM2.5 по районам и станциям за 2023–2026 годы."
+en = "Which parts of Almaty have cleaner or dirtier air over the long run, especially in winter: PM2.5 by district and station, 2023–2026."
+
+[geography]
+ru = "Алматы (8 районов)"
+en = "Almaty (8 districts)"
+
+[data_period]
+ru = "недорогие датчики (Clarity, AirGradient) 01.2023 – 10.2026, монитор посольства США 04.2020 – 11.2025"
+en = "low-cost sensors (Clarity, AirGradient) Jan 2023 – Oct 2026, US Embassy monitor Apr 2020 – Nov 2025"
+
+[sources]
+ru = ["Almaty Air Initiative, открытые данные датчиков Clarity и AirGradient («для исследований и образования»)", "Монитор посольства США (AirNow, общественное достояние США) через AirData.kz (CC BY-NC 4.0)", "Архив OpenAQ (Clarity, CC0 1.0)", "Рекомендации ВОЗ по качеству воздуха, 2021", "Границы районов © участники OpenStreetMap (ODbL)"]
+en = ["Almaty Air Initiative open sensor data, Clarity and AirGradient (“for research and education”)", "US Embassy monitor (AirNow, US public domain) via AirData.kz (CC BY-NC 4.0)", "OpenAQ archive (Clarity, CC0 1.0)", "WHO global air quality guidelines, 2021", "District boundaries © OpenStreetMap contributors (ODbL)"]
+
+# Numbers below are checked against web/reports/almaty-air/data/meta.json by tests/test_almaty_air.py
+[kpis]
+ru = ["183 станции в городе: 182 недорогих датчика и 1 эталонная", "2024: Бостандыкский 18,4 против Турксибского 37,3 мкг/м³", "Зимой в 4,5 раза грязнее, чем летом (2024)"]
+en = ["183 stations in the city: 182 low-cost sensors and 1 reference monitor", "2024: Bostandyk 18.4 vs Turksib 37.3 µg/m³", "Winter air 4.5 times dirtier than summer (2024)"]
+
+[changes]
+ru = ["Новое исследование 2026 года: публикуются собственные статистические результаты, без исходных рядов станций", "Сети недорогих датчиков и эталонных станций не смешиваются; правила полноты данных описаны", "Карта измеренных точек, сравнение районов и станций, сезонность и суточный цикл, эпизоды загрязнения"]
+en = ["A new 2026 study: own statistical results are published, without the stations' source series", "Low-cost and reference networks are never mixed; data completeness rules are documented", "Map of measured points, comparison of districts and stations, seasons and the daily cycle, pollution episodes"]
+
+[update]
+ru = "Новое интерактивное исследование: где в Алматы воздух чище на длинной дистанции — районы, станции, сезоны и часы суток по данным PM2.5 за 2023–2026 годы."
+en = "A new interactive study: where Almaty's air is cleaner over the long run — districts, stations, seasons and hours of the day from PM2.5 data for 2023–2026."

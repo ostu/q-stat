@@ -1,0 +1,319 @@
+"""Almaty air quality report in a real browser: every tab loads without errors or external requests, the browser
+calculations (calc.js, used by the local builds) equal the Python rules, the published analytical build shows the
+precomputed results, filters, map, station card and comparison, mobile layout.
+Screenshots: _docs/screenshots/almaty-air/."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+from pathlib import Path
+
+import pytest
+
+from src.almaty_air import metrics as M
+
+pytestmark = pytest.mark.e2e
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "web" / "reports" / "almaty-air" / "data"
+SHOTS = ROOT / "_docs" / "screenshots" / "almaty-air"
+TABS = ["overview", "geography", "districts", "dynamics", "seasonality", "episodes", "quality"]
+TAB_CONTENT = {"overview": ["kpi-mean", "ov-dynamics", "ov-districts", "map", "findings"], "geography": ["geo-map", "stations-table"],
+               "districts": ["district-table", "ds-bars-winter"], "dynamics": ["yearly-chart", "monthly-areas", "daily-chart"],
+               "seasonality": ["season-bars", "diurnal-chart", "heat-month-hour", "heat-weekday-hour", "heating-table"],
+               "episodes": ["histogram", "top-days", "above-table", "episodes-table"],
+               "quality": ["q-sources", "exclusions-table", "q-collocation", "aai-table", "coverage-heatmap", "q-method", "q-limits", "q-answers"]}
+META = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
+RES = {n: json.loads((DATA / f"results-{n}.json").read_text(encoding="utf-8")) for n in ("lowcost", "reference")}
+
+
+def res(net, year="all", season="all", m1=1, m2=12):
+    """the precomputed result of a selection of the published (analytical) build"""
+    return RES[net]["selections"][f"{year}|{season}|1-12" if season != "all" else f"{year}|all|{m1}-{m2}"]
+
+
+def open_page(browser, base_url, query="", tab="overview", width=1366, scheme="light", mobile=False):
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme, is_mobile=mobile, has_touch=mobile)
+    page = ctx.new_page()
+    page._errors, page._external = [], []
+    page.on("pageerror", lambda e: page._errors.append(str(e)))
+    page.on("console", lambda m: page._errors.append(m.text) if m.type == "error" else None)
+    page.on("request", lambda r: page._external.append(r.url) if not r.url.startswith(base_url) and not r.url.startswith(("data:", "blob:")) else None)
+    page.goto(f"{base_url}/reports/almaty-air/index.html{('?' + query) if query else ''}#{tab}")
+    page.wait_for_selector("body[data-ready='1']", state="attached", timeout=30000)
+    page.wait_for_selector(f"main[data-section='{tab}']", timeout=30000)
+    page.wait_for_timeout(500)
+    return ctx, page
+
+
+@pytest.mark.parametrize("lang,scheme", [("ru", "light"), ("en", "dark")])
+def test_all_tabs(browser, base_url, lang, scheme):
+    for tab in TABS:
+        ctx, page = open_page(browser, base_url, f"lang={lang}", tab, scheme=scheme)
+        try:
+            for tid in TAB_CONTENT[tab]:
+                assert page.get_by_test_id(tid).count() >= 1, (tab, tid)
+            assert page._errors == [] and page._external == [], (tab, page._errors, page._external)
+            assert page.get_attribute("html", "lang") == lang and page.get_attribute("html", "data-theme") == scheme
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), tab
+            # every chart card names its period, source and unit
+            metas = page.locator("[data-testid='chart-meta']")
+            for i in range(metas.count()):
+                t = metas.nth(i).inner_text()
+                assert all(w in t for w in (("Период", "Источник", "Единица") if lang == "ru" else ("Period", "Source", "Unit"))), t
+        finally:
+            ctx.close()
+
+
+def _synthetic():
+    first = dt.date(2024, 1, 1)
+    days = [first + dt.timedelta(days=i) for i in range(400)]
+    daily = {"a": {d: 8.0 + (i % 11) * 6 for i, d in enumerate(days) if i % 13}, "b": {d: 30.0 + (i % 5) for i, d in enumerate(days[:300])},
+             "c": {d: 3.0 + (i % 17) * 4 for i, d in enumerate(days) if i % 4}, "d": {d: 20.0 for d in days[100:]}}
+    st = {"a": "x", "b": "x", "c": "y", "d": "z"}
+    return first, days[-1], daily, st
+
+
+@pytest.mark.parametrize("sel", [{"year": "2024"}, {"year": "2025", "season": "winter"}, {"year": "2024", "m1": 3, "m2": 5}, {"year": "all", "season": "summer"}])
+def test_browser_rules_equal_python(browser, base_url, sel):
+    """calc.js (the engine of the local builds) and metrics.py give the same numbers on the same daily data."""
+    first, last, daily, st = _synthetic()
+    enc = {k: [(min(v) - first).days, [v.get(min(v) + dt.timedelta(days=i)) for i in range((max(v) - min(v)).days + 1)]] for k, v in daily.items()}
+    ctx, page = open_page(browser, base_url)
+    try:
+        js = page.evaluate("""async ([daily, stations, sel]) => {
+            const C = await import('./sections/calc.js'); const cal = C.calendar(daily.first, daily.last);
+            const ev = C.evaluate({ daily, cal, stations, rules: window.__qstat.meta.rules }, C.selection(cal, sel));
+            return { city: ev.city, districts: ev.districts, comp: Object.keys(ev.stations).filter((k) => ev.stations[k].comparable).sort() };
+        }""", [{"first": first.isoformat(), "last": last.isoformat(), "stations": enc}, [{"key": k, "district": d} for k, d in st.items()], sel])
+        py = M.evaluate(daily, {k: {"district": d} for k, d in st.items()},
+                        M.selection(first, last, sel.get("year", "all"), sel.get("season", "all"), sel.get("m1", 1), sel.get("m2", 12)))
+        assert js["comp"] == sorted(k for k, v in py["stations"].items() if v["comparable"])
+        for key in ("mean", "median", "p90", "p95", "n_days", "share_15", "above_37.5", "comparable", "districts"):
+            a, b = js["city"].get(key), py["city"].get(key)
+            assert (a == pytest.approx(b, abs=1e-9)) if isinstance(b, float) else a == b, (key, a, b)
+        assert set(js["districts"]) == set(py["districts"])
+    finally:
+        ctx.close()
+
+
+def _default_eval():
+    d = META["default"]
+    return res("lowcost", str(d["year"]), "all", d["m1"], d["m2"])
+
+
+def test_default_kpis_match_prepared_data(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=en")
+    try:
+        d = META["default"]
+        ev = _default_eval()
+        city = ev["city"]
+        assert city["mean"] == pytest.approx(META["findings"]["lowcost"]["city"]["mean"], abs=1e-3)   # meta.json keeps 3 decimals
+        assert page.get_by_test_id("kpi-mean-value").inner_text().startswith(f"{city['mean']:.1f}")
+        assert page.get_by_test_id("kpi-stations-value").inner_text() == str(sum(1 for v in ev["stations"].values() if v["comparable"]))
+        assert page.get_by_test_id("kpi-who-value").inner_text() == f"{round(city['share_15'] * 100)}%"
+        assert page.locator("[data-testid='f-year']").input_value() == str(d["year"])
+        assert page.locator("[data-testid='f-m1']").input_value() == str(d["m1"]) and page.locator("[data-testid='f-m2']").input_value() == str(d["m2"])
+    finally:
+        ctx.close()
+
+
+def test_filters_drive_kpis_and_url(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=ru", "overview")
+    try:
+        before = page.get_by_test_id("kpi-mean-value").inner_text()
+        page.select_option("[data-testid='f-year']", "2025")
+        page.wait_for_timeout(600)
+        assert "year=2025" in page.url and page.get_by_test_id("kpi-mean-value").inner_text() != before
+        page.select_option("[data-testid='f-season']", "winter")
+        page.wait_for_timeout(600)
+        assert page.locator("[data-testid='f-m1']").is_disabled() and "season=winter" in page.url
+        txt = page.get_by_test_id("kpi-mean-value").inner_text().split()[0]
+        exp = META["seasons"]["lowcost"]["winter-2025"]["city"]["mean"]       # None: no city value in the public data
+        assert txt == "—" if exp is None else float(txt.replace(",", ".")) == pytest.approx(exp, abs=0.05)
+        page.select_option("[data-testid='f-district']", "turksib")
+        page.wait_for_timeout(600)
+        assert "Турксибский" in page.get_by_test_id("kpi-mean").inner_text()
+        page.get_by_test_id("f-reset").click()
+        page.wait_for_timeout(600)
+        assert page.get_by_test_id("kpi-mean-value").inner_text() == before and "year=" not in page.url
+        assert page._errors == []
+    finally:
+        ctx.close()
+
+
+def test_map_station_card_and_comparison(browser, base_url):
+    comp = sorted(k for k, v in _default_eval()["stations"].items() if v["comparable"])
+    a, b = comp[0], comp[1]
+    ctx, page = open_page(browser, base_url, "lang=en", "geography")
+    try:
+        # the map draws one point per station that has data in the selection
+        n = page.evaluate("""() => { const el = document.querySelector('[data-testid=map]'); const ch = echarts.getInstanceByDom(el);
+            return ch.getOption().series[0].data.length; }""")
+        assert n == page.locator("[data-testid='stations-table'] tbody tr").count()
+        page.locator(f"[data-testid='stations-table'] tr[data-key='{a}']").click()
+        page.wait_for_selector("[data-testid='station-title']")
+        assert f"station={a}" in page.url and page.get_by_test_id("station-history").count() == 1
+        page.select_option("[data-testid='f-compare']", b)
+        page.wait_for_selector("[data-testid='compare-table']")       # analytical build: the two stations' period figures
+        assert page.get_by_test_id("station-history").count() == 1 and "Coverage" in page.get_by_test_id("compare-table").inner_text()
+        # clicking a district on the map selects it
+        page.get_by_test_id("toggle-choropleth").check()
+        page.wait_for_timeout(400)
+        assert "choro=1" in page.url and page._errors == []
+    finally:
+        ctx.close()
+
+
+def test_incomplete_year_and_reference_notes(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=en&year=2026", "districts")
+    try:
+        assert "incomplete" in page.get_by_test_id("selection-note").inner_text()
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, "lang=en&net=reference&year=2024", "districts")
+    try:
+        t = page.get_by_test_id("selection-note").inner_text()
+        assert "reference network of the public version is one monitor" in t and page.get_by_test_id("district-insufficient").count() == 1
+    finally:
+        ctx.close()
+
+
+# ------------------------------------------------------------------ regressions of the review of fb6e78d (P1)
+def _series_names(page, testid):
+    return page.evaluate("""(tid) => { const el = document.querySelector(`[data-testid=${tid}]`); const ch = el && echarts.getInstanceByDom(el);
+        return ch ? ch.getOption().series.map((s) => s.name).filter(Boolean) : null; }""", testid)
+
+
+def test_district_without_data_is_never_filled_with_another_series(browser, base_url):
+    """The reference network has no station in Auezov: every district view shows 'no data', never the city's series."""
+    assert not any(s["district"] == "auezov" for s in META["stations"] if s["net"] == "reference")
+    q = "lang=en&net=reference&year=2024&district=auezov"
+    ctx, page = open_page(browser, base_url, q, "dynamics")
+    try:
+        # analytical build: no district daily series at all; never the city's series under the district's name
+        assert page.get_by_test_id("daily-chart").count() == 0 and page.get_by_test_id("daily-unpublished").count() == 1
+        assert "Auezov" not in (_series_names(page, "monthly-areas") or [])
+        assert "no data" in page.get_by_test_id("dyn-months").inner_text()
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, q, "episodes")
+    try:
+        assert page.get_by_test_id("hist-empty").count() == 1 and page.get_by_test_id("top-empty").count() == 1
+        assert page.get_by_test_id("top-days").count() == 0 and page.get_by_test_id("histogram").count() == 0
+        assert page._errors == []
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, q, "overview")
+    try:
+        assert page.get_by_test_id("kpi-mean-value").inner_text().startswith("—")
+        assert _series_names(page, "monthly-chart") == ["City (mean of districts)"]
+        assert "Auezov: no data" in page.get_by_test_id("ov-dynamics").inner_text()
+    finally:
+        ctx.close()
+
+
+def test_filter_scope_is_labelled(browser, base_url):
+    """Overview: the district filter drives the KPI and the monthly chart (city + district); rankings, map and findings
+    always cover all districts and say so."""
+    d = META["findings"]["lowcost"]["districts_ranked"][-1][0]
+    name = next(x["en"] for x in META["districts"] if x["id"] == d)
+    ctx, page = open_page(browser, base_url, f"lang=en&district={d}", "overview")
+    try:
+        assert _series_names(page, "monthly-chart") == ["City (mean of districts)", name]
+        assert f"Area: the city and {name}" in page.get_by_test_id("ov-dynamics").inner_text()
+        for tid in ("ov-districts", "ov-map", "ov-findings"):
+            assert "district filter does not apply here" in page.get_by_test_id(tid).inner_text(), tid
+    finally:
+        ctx.close()
+
+
+def test_sparse_reference_names_stations_instead_of_ranking(browser, base_url):
+    ctx, page = open_page(browser, base_url, "lang=en&net=reference&year=2024", "overview")
+    try:
+        t = page.get_by_test_id("findings").inner_text()
+        assert "too few to rank districts" in t and "cleanest air" not in t
+        assert page.get_by_test_id("kpi-mean").inner_text().count("Stations:") == 1
+    finally:
+        ctx.close()
+
+
+def test_same_months_button_uses_one_calendar_window(browser, base_url):
+    """Years are compared on January .. the last complete month of the final year — the same dates in every year."""
+    n = META["networks"]["lowcost"]
+    w1, w2 = n["year_window"]
+    ctx, page = open_page(browser, base_url, "lang=en", "dynamics")
+    try:
+        page.get_by_test_id("same-months").click()
+        page.wait_for_selector("[data-testid='yearly-window']")
+        page.wait_for_timeout(500)
+        assert f"m1={w1}" in page.url or w1 == 1
+        assert f"m2={w2}" in page.url and "year=all" in page.url
+        t = page.get_by_test_id("yearly-window").inner_text()
+        assert t.startswith("The same dates in every year")
+        opt = page.evaluate("""() => { const ch = echarts.getInstanceByDom(document.querySelector('[data-testid=yearly-chart]'));
+            const o = ch.getOption(); return { x: o.xAxis[0].data, city: o.series[0].data }; }""")
+        first, last = dt.date.fromisoformat(n["first"]), dt.date.fromisoformat(n["last"])
+        for label, v in zip(opt["x"], opt["city"]):
+            y = int(label.rstrip("*"))
+            complete = dt.date(y, w1, 1) >= first and (dt.date(y + (w2 == 12), w2 % 12 + 1, 1) - dt.timedelta(days=1)) <= last
+            assert label.endswith("*") is (not complete), label
+            py = res("lowcost", str(y), "all", w1, w2)["city"]
+            assert (v is None) is (not py["comparable"]) and (v is None or v == pytest.approx(round(py["mean"], 2), abs=0.006)), label
+            if not complete and py["n_days"]:
+                assert str(y) in t
+    finally:
+        ctx.close()
+
+
+def test_analytical_build_shows_precomputed_results(browser, base_url):
+    """No station x day file is requested; KPIs, district values and the city daily chart come from results-*.json."""
+    ctx, page = open_page(browser, base_url, "lang=en&year=2023&season=winter", "overview")
+    try:
+        urls = page.evaluate("performance.getEntriesByType('resource').map((e) => e.name)")
+        assert not any("daily-" in u for u in urls) and any("results-lowcost.json" in u for u in urls)
+        e = res("lowcost", "2023", "winter")
+        assert page.get_by_test_id("kpi-mean-value").inner_text().startswith(f"{e['city']['mean']:.1f}")
+        assert "applies to a full calendar year" in page.get_by_test_id("findings").inner_text()   # a season is never compared with the annual guideline
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, "lang=en&year=2024", "overview")
+    try:
+        assert "times the WHO annual guideline" in page.get_by_test_id("findings").inner_text()       # a whole calendar year
+    finally:
+        ctx.close()
+    ctx, page = open_page(browser, base_url, "lang=en&m1=3&m2=5", "overview")
+    try:
+        assert "precomputed selections" in page.get_by_test_id("selection-note").inner_text()
+    finally:
+        ctx.close()
+
+
+def test_mobile_layout(browser, base_url):
+    for tab in ("overview", "geography", "seasonality", "quality"):
+        ctx, page = open_page(browser, base_url, "lang=ru", tab, width=390, mobile=True)
+        try:
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), tab
+            assert page._errors == []
+        finally:
+            ctx.close()
+
+
+@pytest.mark.parametrize("name,query,tab,width,scheme,mobile", [
+    ("desktop-light-overview", "lang=ru", "overview", 1366, "light", False),
+    ("desktop-dark-overview", "lang=en", "overview", 1366, "dark", False),
+    ("mobile-overview", "lang=ru", "overview", 390, "light", True),
+    ("geography", "lang=ru", "geography", 1366, "light", False),
+    ("geography-station", "lang=ru&station=clarity-DIWEV3860&cmp=clarity-DMKZM8328", "geography", 1366, "light", False),
+    ("seasonality", "lang=ru", "seasonality", 1366, "light", False),
+    ("districts", "lang=ru", "districts", 1366, "light", False),
+    ("quality-en-dark", "lang=en", "quality", 1366, "dark", False),
+])
+def test_screenshots(browser, base_url, name, query, tab, width, scheme, mobile):
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    ctx, page = open_page(browser, base_url, query, tab, width=width, scheme=scheme, mobile=mobile)
+    try:
+        page.wait_for_timeout(800)
+        page.screenshot(path=str(SHOTS / f"{name}.png"), full_page=True)
+        assert page._errors == []
+    finally:
+        ctx.close()

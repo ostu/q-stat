@@ -35,7 +35,19 @@ other people: third-party data, libraries, images and team materials keep their 
          (web/assets/geo/vladivostok-osm.json, web/reports/wasteRussia/data/; see the LICENSE-ODbL.txt files);
        official statistics of the Russian Interior Ministry, the State Traffic Inspectorate, Rosprirodnadzor and
          the Primorsky Krai election commission — the terms of these bodies;
-       Google Street View Publish API — Google APIs Terms of Service (aggregates of the author's own panoramas).
+       Google Street View Publish API — Google APIs Terms of Service (aggregates of the author's own panoramas);
+       Almaty air quality (web/reports/almaty-air/data/): only Q-Stat's own statistical results are published
+         (figures of stations, districts and the city for years, seasons and month windows; monthly means of districts
+         and the city; the city's daily composite series; hourly profiles; episode statistics) — no hourly source
+         values and no daily or monthly series of single stations (disclosure rules: _docs/ALMATY_AIR_DATA_SOURCES.md
+         §6.5). Sources and terms: Almaty Air Initiative, kz-open-air-quality-data (commit 06304b5; Clarity and
+         AirGradient sensors) — no licence, "open for research and educational use"; AirData.kz Open Data (commit
+         693f746; only the US Embassy monitor, AirNow, US public domain) — CC BY-NC 4.0 (AirData.kz / Global Shapers
+         Almaty Hub); results derived from it are for non-commercial use only; AirKaz and Kazhydromet data are not
+         used in the published results; OpenAQ archive (Clarity) — CC0 1.0; district boundaries — OpenStreetMap, ODbL 1.0
+         (districts.json, web/reports/almaty-air/data/LICENSE-ODbL.txt). Data retrieved 2026-11-30 – 2026-12-01.
+         The Q-Stat licences above do not extend to these data or their owners; the legal basis and open questions
+         are documented in _docs/ALMATY_AIR_DATA_SOURCES.md §6.
    * Amateur CS2 tournament data and everything that shows them, including the CS2 report screenshots: they come
      from the separate project https://github.com/ostu/cs2-tournament-analytics; they are not open data and are
      not licensed.

@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from src.site import cs2, release_check
+from src.site import config as C, cs2, release_check
 from src.site.build import build
 from site_iso import iso  # noqa: F401  (iso is a fixture)
 
@@ -29,7 +29,7 @@ def test_release_check_passes_on_the_artefact(browser, iso):
     res = release_check.release_check("production", browser=browser)
     assert res["ok"], (res["manifest"], res["static_errors"][:5], res["browser"][:5])
     runs = {k: v for k, v in res["details"].items() if not k.startswith("/")}
-    assert len(runs) == 2 * 9                                             # 9 reports x desktop and phone width
+    assert len(runs) == 2 * (len(C.REPORT_IDS) + 1)                       # every interactive report (+ CS2) x desktop and phone width
     assert all(v["charts"] > 0 and v["echarts"] and all(tuple(x) == (release_check.ECHARTS_PATH, 200) for x in v["echarts"])
                for v in runs.values())
     assert (root.parent / "_build" / "production" / "release-check.json").exists()

@@ -49,7 +49,7 @@ def test_report_page_metadata(builds, rid):
     assert ld["@type"] == "Report" and ld["dateModified"] == s["updated"] and ld["temporalCoverage"]
     site = json.loads(re.search(r'<script type="application/json" id="qs-site">(.*?)</script>', t, re.S).group(1))
     assert site["home"] == {"ru": "/", "en": "/en/"}
-    assert len(site["articles"]) >= 1
+    assert len(site["articles"]) == len(s.get("articles", [])) + len(s.get("related_articles", []))   # a new study (almaty-air) has none
     # the description of the study is readable without JavaScript
     summary = t[t.index('data-testid="static-summary"'):t.index('</div></div>', t.index('data-testid="static-summary"'))]
     assert s["title"]["ru"] in summary and s["question"]["ru"] in summary and s["data_period"]["ru"] in summary

@@ -25,6 +25,7 @@ Each study has the same set of documents: **audit** of the historical Power BI r
 | Hearthstone Duels | [audit](HS_DUELS_AUDIT.md) | [sources](HS_DUELS_DATA_SOURCES.md) | [design](HS_DUELS_REPORT_DESIGN.md) | [implementation](HS_DUELS_IMPLEMENTATION_REPORT.md) | [validation](HS_DUELS_VALIDATION_REPORT.md) |
 | Google Street View | [audit](PANORAMAS_AUDIT.md) | [sources](PANORAMAS_DATA_SOURCES.md) | [design](PANORAMAS_REPORT_DESIGN.md) | [implementation](PANORAMAS_IMPLEMENTATION_REPORT.md) | [validation](PANORAMAS_VALIDATION_REPORT.md) |
 | CS2 tournaments | [audit](CS2_MODERNIZATION_AUDIT.md) | — | [plan](CS2_MODERNIZATION_PLAN.md) | [implementation](CS2_MODERNIZATION_IMPLEMENTATION.md) | [validation](CS2_MODERNIZATION_VALIDATION.md) |
+| Air quality in Almaty (new, 2026) | — | [sources](ALMATY_AIR_DATA_SOURCES.md) | [methodology](ALMATY_AIR_METHODOLOGY.md) | [implementation and validation](ALMATY_AIR_IMPLEMENTATION_REPORT.md) | ← |
 
 Additional study documents: [COVID-19 metric specification](CORONAVIRUS_METRIC_SPEC.md),
 [COVID-19 data quality](CORONAVIRUS_DATA_QUALITY.md), [COVID-19 comparison with the historical report](CORONAVIRUS_LEGACY_COMPARISON.md),
@@ -35,6 +36,7 @@ Additional study documents: [COVID-19 metric specification](CORONAVIRUS_METRIC_S
 
 ## Architecture, build and site
 
+- **[Report design standard](REPORT_DESIGN_STANDARD.md)** — the common look, structure and technical rules every new report follows (with a checklist and the list of known differences between reports)
 - [Architecture of the HTML reports](QSTAT_ARCHITECTURE.md) and [of the site](QSTAT_WEBSITE_ARCHITECTURE.md)
 - [One public build](QSTAT_SIMPLIFIED_BUILD_PLAN.md): how the site is generated from public folders only
 - [Site design](QSTAT_WEBSITE_DESIGN.md), [content migration](QSTAT_CONTENT_MIGRATION_PLAN.md),

@@ -1,0 +1,32 @@
+/* Report-specific styles for «Качество воздуха в Алматы» (built on qstat.css tokens). */
+.qs-col-2 { grid-column: span 2; }
+@media (max-width: 1100px) { .qs-col-2 { grid-column: span 4; } }
+@media (max-width: 560px) { .qs-col-2 { grid-column: span 6; } }
+.aq-kpi .qs-kpi__value { font-size: 24px; }
+@media (max-width: 560px) { .aq-kpi .qs-kpi__value { font-size: 19px; } }
+.aq-meta { font-size: 12px; margin: -4px 0 8px; line-height: 1.45; }
+.aq-filters .qs-field select:disabled { opacity: .45; }
+.aq-scale { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--qs-text-2); margin: 0 0 6px; align-items: center; }
+.aq-scale__title { font-weight: 600; }
+.aq-scale__item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.aq-scale__item i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid var(--qs-axis); }
+.aq-scale__item i.aq-hollow { background: transparent; border: 1.6px solid #9aa4b2; }
+.aq-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--qs-axis); }
+.aq-findings { margin: 0; padding-left: 18px; }
+.aq-findings li { margin: 7px 0; color: var(--qs-text-2); }
+.aq-findings li b { color: var(--qs-text); }
+.aq-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--qs-text-2); }
+.aq-compare-sum { font-size: 13px; color: var(--qs-text-2); margin: 4px 0 8px; }
+.aq-station-title { margin: 0 0 8px; font-size: 16px; }
+.aq-prose { font-size: 13px; max-width: none; }
+.aq-prose p, .aq-prose li { color: var(--qs-text-2); }
+.aq-prose h3 { font-size: 14px; margin: 14px 0 4px; color: var(--qs-text); }
+.aq-prose table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
+.aq-prose th, .aq-prose td { border-bottom: 1px solid var(--qs-grid); padding: 4px 6px; text-align: left; vertical-align: top; }
+.aq-prose a { overflow-wrap: anywhere; }
+.aq-prose code { font-family: var(--qs-mono); font-size: 12px; }
+.qs-table td { white-space: normal; }
+.qs-table td:first-child { white-space: nowrap; }
+@media (max-width: 560px) { .qs-table td:first-child { white-space: normal; } .aq-prose { overflow-x: auto; } }
+/* empty state: the selected area has no data (nothing else is drawn in its place) */
+.aq-empty { margin: 0; padding: 28px 16px; min-height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--qs-text-2); border: 1px dashed var(--qs-border); border-radius: var(--qs-radius); font-size: 14px; }
