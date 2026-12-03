@@ -107,6 +107,41 @@ def test_powerbi_embeds_replaced_and_inventoried():
         assert "powerbi.com/view" not in t and "<iframe" not in t, f
 
 
+# The one permitted mention of a team member's name outside posts 85/123: the owner's own name as the author of the
+# cover credit (site.toml [author], spelling given by the owner on 03.12.2026). Only these two exact lines inside the
+# [author] table are exempt; any other value, key or table — including [author].project_* — is still checked.
+AUTHOR_NAME_LINES = ('ru = "Алексей Федорищев"', 'en = "Aleksei Fedorishchev"')
+
+
+def _without_author_name(text: str) -> str:
+    start = text.index("\n[author]\n")
+    end = text.find("\n[", start + 1)
+    end = len(text) if end < 0 else end
+    lines = text[start:end].split("\n")
+    for allowed in AUTHOR_NAME_LINES:
+        assert lines.count(allowed) == 1, f"[author] must contain exactly one line {allowed!r}"
+    kept = [ln for ln in lines if ln not in AUTHOR_NAME_LINES]
+    return text[:start] + "\n".join(kept) + text[end:]
+
+
+def test_author_exception_is_narrow():
+    """The exemption hides only the two approved name lines; the owner's name anywhere else is still caught."""
+    text = (C.CONTENT / "site.toml").read_text(encoding="utf-8")
+    assert not _tokens(_without_author_name(text)) & TEAM_TOKEN_HASHES
+    surname = AUTHOR_NAME_LINES[0].split()[-1].strip('"')
+    tampered = [
+        text.replace('project_ru = "Проект Q-Stat"', f'project_ru = "Проект {surname}"'),          # other key of [author]
+        text.replace("\n[author]\n", f'\n[author]\nco = "{surname}"\n', 1),                          # extra key
+        text.replace('ru = "Независимая аналитика открытых данных"', f'ru = "{surname}"', 1),      # another table
+        text + f'\n[extra]\nru = "{surname}"\n',                                                     # appended table
+    ]
+    for t in tampered:
+        assert t != text
+        assert _tokens(_without_author_name(t)) & TEAM_TOKEN_HASHES
+    with pytest.raises(AssertionError):                       # a changed author line is not exempt either
+        _without_author_name(text.replace(AUTHOR_NAME_LINES[0], 'ru = "Алексей Федорищев и другие"'))
+
+
 def test_team_names_only_for_the_confirmed_team():
     """Names of team members appear only in the articles of the team whose rights the owner confirmed (85, 123);
     the 2020 hackathon teams keep role labels (Q6)."""
@@ -114,9 +149,8 @@ def test_team_names_only_for_the_confirmed_team():
     for f in list(C.POSTS.rglob("*")) + list(C.CONTENT.glob("*.toml")) + list(C.STUDIES.glob("*.toml")):
         if f.is_file() and f.parent not in allowed:
             text = f.read_text(encoding="utf-8")
-            if f == C.CONTENT / "site.toml":   # [author]: the owner's own name for the cover credit (owner, 03.12.2026)
-                start = text.index("\n[author]\n")
-                text = text[:start] + text[text.index("\n[", start + 1):]
+            if f == C.CONTENT / "site.toml":
+                text = _without_author_name(text)
             assert not _tokens(text) & TEAM_TOKEN_HASHES, f.name
     for pid in (270, 282):
         m = tomllib.loads((_meta()[pid] / "meta.toml").read_text(encoding="utf-8"))
