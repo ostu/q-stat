@@ -62,8 +62,9 @@ other people: third-party data, libraries, images and team materials keep their 
      made with an AI image generator and selected by the author for Q-Stat (set v2, December 2026). They are not data
      and not documentary photographs. Q-Stat claims no exclusive rights in them and does not license them under
      CC BY 4.0; their status depends on the generator's terms and the applicable law. Games, brands and places they
-     evoke belong to their owners (see "Trademarks"). The authorship line shown on the report covers is page text,
-     not part of the images; for the team studies (waste, wasteRussia) it names the Q-Stat project, not a person.
+     evoke belong to their owners (see "Trademarks"). The authorship line shown over the covers on the study cards
+     is page text, not part of the images; for the team studies (waste, wasteRussia) it names the Q-Stat project,
+     not a person.
    * Apache ECharts 6.1.0 (web/assets/vendor/echarts/) — Apache License 2.0, Copyright The Apache Software
      Foundation; see web/assets/vendor/echarts/LICENSE and NOTICE.
 

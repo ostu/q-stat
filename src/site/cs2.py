@@ -200,7 +200,7 @@ def verify(variant: str | None = None) -> dict:
     return m
 
 
-def files(head_extra: str, title: str, variant: str | None = None, public: bool = False, body_prefix: str = "") -> dict[str, bytes]:
+def files(head_extra: str, title: str, variant: str | None = None, public: bool = False) -> dict[str, bytes]:
     """{path inside reports/cs2-tournament/: bytes} for the site build.
 
     The upstream manifest is kept as provenance (upstream-manifest.json); manifest.json describes the integrated
@@ -224,9 +224,6 @@ def files(head_extra: str, title: str, variant: str | None = None, public: bool 
     html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.S)
     html = re.sub(r'<meta name="description"[^>]*>\n?', "", html, count=1)
     html = html.replace("</head>", head_extra + "\n</head>", 1)
-    if body_prefix:   # Q-Stat cover band (study_covers.report_cover): markup only, placed before the report's own #app
-        assert html.count('<div id="app">') == 1
-        html = html.replace('<div id="app">', body_prefix + '<div id="app">', 1)
     assert 'src="vendor/' not in html and "<script>" not in html
     out["index.html"] = html.encode("utf-8")
     upstream = (d / "manifest.json").read_bytes()
@@ -237,7 +234,7 @@ def files(head_extra: str, title: str, variant: str | None = None, public: bool 
         "bundle_version": m["bundle_version"], "source_commit": m["source_commit"],
         "provenance": {"upstream_manifest": "upstream-manifest.json", "upstream_manifest_sha256": hashlib.sha256(upstream).hexdigest(),
                        "pin": "site/content/cs2_source.json"},
-        "transformations": {"index.html": "Q-Stat metadata, site links block, title and description replaced; Q-Stat cover band before #app; ECharts path points to the shared copy",
+        "transformations": {"index.html": "Q-Stat metadata, site links block, title and description replaced; ECharts path points to the shared copy",
                             "vendor/": "not copied — the page loads the byte-identical shared files listed in shared_files"},
         "shared_files": shared,
         "files": {rel: hashlib.sha256(b).hexdigest() for rel, b in sorted(out.items())},

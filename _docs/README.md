@@ -44,8 +44,8 @@ Additional study documents: [COVID-19 metric specification](CORONAVIRUS_METRIC_S
 - Implementation and validation of the site: [implementation](WEBSITE_IMPLEMENTATION_REPORT.md),
   [content migration report](WEBSITE_CONTENT_MIGRATION_REPORT.md), [reports integration](WEBSITE_REPORTS_INTEGRATION.md),
   [integration validation](WEBSITE_INTEGRATION_VALIDATION.md), [site validation](WEBSITE_VALIDATION_REPORT.md)
-- [Study covers and authorship line](REPORT_COVERS_IMPLEMENTATION_REPORT.md) (covers on cards, report headers and
-  social previews; screenshots in `screenshots/report-covers/`)
+- [Study covers and authorship line](REPORT_COVERS_IMPLEMENTATION_REPORT.md) (covers and the authorship line on study
+  cards, social previews; screenshots in `screenshots/report-covers/`)
 - [Source licences and terms](QSTAT_SOURCE_LICENSES.md)
 
 ## Screenshots

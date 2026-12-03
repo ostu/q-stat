@@ -103,6 +103,10 @@ class Renderer:
         return (f'<img class="{cls}" src="{self.cover("study-" + s["id"])}" alt="" width="800" height="450"'
                 + (' loading="lazy" decoding="async">' if card else ">"))
 
+    def study_card_credit(self, s, lang):
+        """Authorship link over the card cover (study_covers.card_credit); none for a study without an approved cover."""
+        return study_covers.card_credit(s, self.site.texts["author"], lang) if study_covers.has_cover(s) else ""
+
     def og(self, key):
         """Social preview: the approved cover for a study ("study-<id>"), a generated picture otherwise."""
         if key.startswith("study-"):
@@ -256,7 +260,7 @@ f'<li><button type="button" class="linklike" data-consent-settings>{E(self.t(lan
         return f"""<article class="study-card {cls}" data-theme-filter="{E(s["theme"])}" data-study="{E(s["id"])}">
 <a class="study-card__link" href="{target}">
 {self.study_cover_img(s, lang, card=True)}
-<{heading} class="study-card__title">{E(s["title"][lang])}</{heading}></a>
+<{heading} class="study-card__title">{E(s["title"][lang])}</{heading}></a>{self.study_card_credit(s, lang)}
 <p class="study-card__q">{E(s["question"][lang])}</p>{kpis}
 <p class="study-card__meta"><span>{E(theme_label)}</span> · <span>{E(self.t(lang, "study_period"))}: {E(s["period"])}</span> · <span>{E(self.t(lang, "study_updated"))} {short_date(updated, lang)}</span></p>
 {art_html}<p class="study-card__status"><span class="status-dot" aria-hidden="true"></span>{E(status)}</p>

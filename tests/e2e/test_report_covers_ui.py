@@ -1,6 +1,9 @@
-"""Report covers and the authorship line in Chromium (REPORT_DESIGN_STANDARD §9): all reports, RU/EN, light/dark,
-desktop/mobile; picture loaded, credit visible and keyboard-reachable, no layout shift, analytics stay on the first
-screen, no external requests and no console errors. Acceptance screenshots: tools in the implementation report."""
+"""Study covers and the authorship line in Chromium (REPORT_DESIGN_STANDARD §1.12, Report Covers v1.2):
+* the 10 analytical reports show no cover block and load no cover image (compact layout as before the covers);
+* every study card on the home page and in the catalogue (RU/EN, light/dark, desktop/mobile) shows its cover with the
+  authorship link over the bottom-right corner — visible without hover, not adding height to the card;
+* the card link and the credit link are independent targets for mouse, keyboard and touch.
+No request leaves the machine (every outside request is recorded and aborted)."""
 from __future__ import annotations
 
 import threading
@@ -18,9 +21,9 @@ HAS_CS2 = cs2.available("aggregated")
 REPORTS = list(C.REPORT_IDS) + (["cs2-tournament"] if HAS_CS2 else [])
 STUDIES = {s["id"]: s for s in (tomllib.loads(f.read_text(encoding="utf-8")) for f in C.STUDIES.glob("*.toml"))}
 READY = "body[data-ready='1']"
-HEADERS = []   # (report, width, height, header bottom, band height) — printed for the implementation report
 CREDIT = {"author": {"ru": "Алексей Федорищев · GitHub ↗", "en": "Aleksei Fedorishchev · GitHub ↗"},
           "project": {"ru": "Проект Q-Stat · GitHub ↗", "en": "Q-Stat project · GitHub ↗"}}
+PAGES = {"/": "ru", "/en/": "en", "/reports/": "ru", "/en/reports/": "en"}
 
 
 @pytest.fixture(scope="module")
@@ -33,113 +36,138 @@ def base():
 
 
 def open_page(browser, base, width, height, scheme, mobile=False):
-    ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, is_mobile=mobile, has_touch=mobile, locale="ru-RU")
+    ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, is_mobile=mobile, has_touch=mobile,
+                              locale="ru-RU")
     ctx.route(lambda url: not url.startswith(base), lambda route: route.abort())   # tests never leave the machine
     page = ctx.new_page()
-    page._errors, page._external = [], []
+    page._errors, page._external, page._requests = [], [], []
     page.on("pageerror", lambda e: page._errors.append(str(e)))
-    page.on("console", lambda m: page._errors.append(m.text) if m.type == "error" else None)
+    page.on("console", lambda m: page._errors.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text else None)
+    page.on("request", lambda r: page._requests.append(r.url))
     page.on("request", lambda r: page._external.append(r.url) if not r.url.startswith(base) and not r.url.startswith(("data:", "blob:")) else None)
-    page.add_init_script("""window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
-      .observe({type: 'layout-shift', buffered: true});""")
     return ctx, page
 
 
-def cover_state(page):
-    return page.evaluate("""() => {
-      const f = document.querySelector('[data-testid=report-cover]');
-      const img = [...f.querySelectorAll('.qs-cover__img')].find(i => getComputedStyle(i).display !== 'none');
-      const a = f.querySelector('[data-testid=cover-credit]');
-      const fr = f.querySelector('.qs-cover__frame').getBoundingClientRect(), ar = a.getBoundingClientRect(), br = f.getBoundingClientRect();
-      const text = a.innerText.replace(/\\s+/g, ' ').trim();
-      return {loaded: img.complete && img.naturalWidth > 0 && img.currentSrc.includes('/assets/covers/') && img.currentSrc.endsWith('.webp'), alt: img.alt, lang: img.lang, height: br.height, width: br.width,
-              frameW: fr.width, frameH: fr.height, credit: text, href: a.href,
-              inside: ar.right <= fr.right + 0.5 && ar.bottom <= fr.bottom + 0.5 && ar.left >= fr.left - 0.5,
-              cornerRight: fr.right - ar.right, cornerBottom: fr.bottom - ar.bottom,
-              first: f === document.body.firstElementChild, scrollW: document.documentElement.scrollWidth};
-    }""")
+def load_cards(page):
+    """Scroll every card into view and wait for its cover (the covers are lazy-loaded)."""
+    return page.evaluate("""async () => {
+      const out = [];
+      for (const c of document.querySelectorAll('.study-card')) {
+        c.scrollIntoView({block: 'center'});
+        const img = c.querySelector('.study-card__cover');
+        await Promise.race([img.decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+        const a = c.querySelector('[data-testid=card-credit]'), box = c.querySelector('.study-card__credit-box');
+        const ir = img.getBoundingClientRect(), ar = a.getBoundingClientRect(), br = box.getBoundingClientRect();
+        const cs = getComputedStyle(a);
+        const hitCredit = document.elementFromPoint(ar.left + ar.width / 2, ar.top + ar.height / 2);
+        const hitImage = document.elementFromPoint(ir.left + ir.width / 2, ir.top + ir.height / 3);
+        out.push({id: c.dataset.study, src: img.getAttribute('src'), ok: img.naturalWidth > 0, alt: img.alt,
+                  ratio: ir.width / ir.height, cardW: Math.round(c.getBoundingClientRect().width),
+                  text: a.innerText.replace(/\\s+/g, ' ').trim(), href: a.getAttribute('href'),
+                  right: ir.right - ar.right, bottom: ir.bottom - ar.bottom, inside: ar.left >= ir.left && ar.top >= ir.top,
+                  boxMatches: Math.abs(br.height - ir.height) < 1 && Math.abs(br.top - ir.top) < 1,
+                  position: getComputedStyle(box).position, visible: cs.visibility === 'visible' && +cs.opacity === 1 && cs.display !== 'none',
+                  tall: ar.height, wide: ar.width,
+                  hitCredit: hitCredit === a || a.contains(hitCredit),
+                  hitImage: !!hitImage && !!hitImage.closest('.study-card__link'),
+                  nested: !!a.closest('.study-card__link') || !!c.querySelector('.study-card__link a')});
+      }
+      return out; }""")
 
 
 @pytest.mark.parametrize("rid", REPORTS)
-def test_cover_desktop_and_mobile(browser, base, rid):
-    s = STUDIES[rid]
-    for width, height, scheme, mobile, lang in ((1440, 900, "light", False, "ru"), (1280, 800, "dark", False, "en"), (390, 844, "light", True, "en"),
-                                                (390, 844, "dark", True, "ru")):
+def test_reports_without_cover(browser, base, rid):
+    for width, height, scheme, mobile, lang in ((1440, 900, "light", False, "ru"), (390, 844, "dark", True, "en")):
         ctx, page = open_page(browser, base, width, height, scheme, mobile)
         page.goto(base + f"/reports/{rid}/?lang={lang}")
         page.wait_for_selector(READY, state="attached", timeout=30000)
-        page.wait_for_function("() => [...document.querySelectorAll('.qs-cover__img')].some(i => getComputedStyle(i).display !== 'none' && i.complete && i.naturalWidth > 0)", timeout=15000)
-        page.wait_for_timeout(250)
-        st = cover_state(page)
-        assert st["loaded"] and st["first"], (rid, st)
-        assert st["lang"] == lang and st["alt"] == s["cover"]["alt"][lang]
-        assert st["credit"] == CREDIT[s["cover"]["credit"]][lang], st["credit"]
-        assert st["href"] == s["cover"]["repo"]
-        assert st["inside"] and st["cornerRight"] < 12 and st["cornerBottom"] < 12, st          # bottom-right corner
-        assert abs(st["frameW"] / st["frameH"] - 16 / 9) < 0.02                                  # whole picture, no crop
-        assert 130 <= st["height"] <= 220, st["height"]                                         # compact band
-        assert st["scrollW"] <= width + 1, "no horizontal scroll"
-        # analytics start on the first screen: the report header (band included) ends well inside the viewport
-        hdr = page.evaluate("() => document.querySelector('header.qs-header, header.hdr').getBoundingClientRect().bottom")
-        assert hdr < height * (0.8 if mobile else 0.6), (rid, width, hdr)
-        HEADERS.append((rid, width, height, round(hdr), round(st["height"])))
-        assert page.evaluate("window.__cls") < 0.05
+        page.wait_for_timeout(300)
+        st = page.evaluate("""() => ({cover: document.querySelectorAll('.qs-cover, [data-testid=report-cover], [data-testid=cover-credit]').length,
+                                       top: document.querySelector('header.qs-header, header.hdr').getBoundingClientRect().top,
+                                       scrollW: document.documentElement.scrollWidth})""")
+        assert st["cover"] == 0 and st["top"] < 1, (rid, st)              # the report header is again at the very top
+        assert st["scrollW"] <= width + 1
+        assert not [u for u in page._requests if "/assets/covers/" in u or "report-cover" in u], rid
         assert page._external == [], page._external
         assert page._errors == [], page._errors
         ctx.close()
 
 
-@pytest.mark.parametrize("rid", ["dtp", "waste", "cs2-tournament"] if HAS_CS2 else ["dtp", "waste"])
-def test_credit_language_switch_and_keyboard(browser, base, rid):
-    s = STUDIES[rid]
-    ctx, page = open_page(browser, base, 1280, 800, "light")
-    page.goto(base + f"/reports/{rid}/")
-    page.wait_for_selector(READY, state="attached", timeout=30000)
-    assert cover_state(page)["credit"] == CREDIT[s["cover"]["credit"]]["ru"]
-    page.click("header [aria-pressed][data-value='en'], header [data-lang='en']")
-    page.wait_for_function("document.documentElement.lang === 'en'")
-    assert cover_state(page)["credit"] == CREDIT[s["cover"]["credit"]]["en"]
-    page.reload()                                   # keyboard from the top of the page: the credit is the first stop
-    page.wait_for_selector(READY, state="attached", timeout=30000)
-    assert cover_state(page)["credit"] == CREDIT[s["cover"]["credit"]]["en"]   # the language choice is remembered
-    page.keyboard.press("Tab")
-    focused = page.evaluate("() => document.activeElement.dataset.testid")
-    assert focused == "cover-credit"
-    outline = page.evaluate("() => getComputedStyle(document.activeElement).outlineStyle")
-    assert outline != "none"
-    page.keyboard.press("Enter")
-    page.wait_for_timeout(300)
-    # navigation to GitHub is requested by the link itself (blocked offline — only the URL is checked)
-    assert any(u.startswith(s["cover"]["repo"]) for u in page._external) or page.url.startswith(s["cover"]["repo"])
-    ctx.close()
-
-
-@pytest.mark.parametrize("path", ["/", "/en/", "/reports/", "/en/reports/"])
-def test_cards_show_covers(browser, base, path):
-    for width, scheme in ((1440, "light"), (390, "dark")):
-        ctx, page = open_page(browser, base, width, 900, scheme, mobile=width < 500)
+@pytest.mark.parametrize("path", list(PAGES))
+def test_cards_show_cover_and_credit(browser, base, path):
+    lang = PAGES[path]
+    for width, height, scheme, mobile in ((1440, 900, "light", False), (1440, 900, "dark", False), (390, 844, "light", True), (390, 844, "dark", True)):
+        ctx, page = open_page(browser, base, width, height, scheme, mobile)
         page.goto(base + path)
         page.wait_for_load_state("networkidle")
-        cards = page.evaluate("""async () => {
-          const out = [];
-          for (const c of document.querySelectorAll('.study-card')) {
-            c.scrollIntoView(); const img = c.querySelector('.study-card__cover');
-            await img.decode().catch(() => {});
-            const r = img.getBoundingClientRect();
-            out.push({id: c.dataset.study, src: img.getAttribute('src'), w: r.width, h: r.height, ok: img.naturalWidth > 0, alt: img.alt,
-                      cardW: c.getBoundingClientRect().width});
-          }
-          return out; }""")
+        cards = load_cards(page)
         assert len(cards) == len(STUDIES)
-        widths = {round(c["cardW"]) for c in cards}
-        assert len(widths) == 1, widths                                                         # uniform cards
+        assert len({c["cardW"] for c in cards}) == 1                      # uniform cards
         for c in cards:
-            assert c["src"] == f"/assets/covers/{c['id']}-card.webp" and c["ok"], c
-            assert abs(c["w"] / c["h"] - 16 / 9) < 0.02 and c["alt"] == ""
+            s = STUDIES[c["id"]]
+            assert c["src"] == f"/assets/covers/{c['id']}-card.webp" and c["ok"] and c["alt"] == "", c
+            assert abs(c["ratio"] - 16 / 9) < 0.02, c
+            assert c["text"] == CREDIT[s["cover"]["credit"]][lang] and c["href"] == s["cover"]["repo"], c
+            assert c["visible"] and c["inside"] and 0 <= c["right"] <= 12 and 0 <= c["bottom"] <= 12, c   # bottom-right, no hover needed
+            assert c["boxMatches"] and c["position"] == "absolute", c     # overlay: the card is not taller
+            assert c["tall"] >= 24 and c["tall"] <= 30 and c["wide"] < 0.75 * 960, c   # compact, but a usable target
+            assert c["hitCredit"] and c["hitImage"] and not c["nested"], c
         assert page._external == [] and page._errors == [], (page._external, page._errors)
         ctx.close()
 
 
-def test_print_first_screen_budget():
-    for row in HEADERS:
-        print("first-screen", *row)
+def test_card_heights_unchanged_by_credit(browser, base):
+    ctx, page = open_page(browser, base, 1440, 900, "light")
+    page.goto(base + "/reports/")
+    page.wait_for_load_state("networkidle")
+    heights = page.evaluate("""() => [...document.querySelectorAll('.study-card')].map(c => {
+        const h1 = c.getBoundingClientRect().height; const box = c.querySelector('.study-card__credit-box');
+        box.style.display = 'none'; const h2 = c.getBoundingClientRect().height; box.style.display = ''; return [h1, h2]; })""")
+    assert all(abs(a - b) < 0.5 for a, b in heights), heights
+    ctx.close()
+
+
+CLICK_CASES = [("dtp", "/"), ("waste", "/reports/"), ("cs2-tournament", "/en/") if HAS_CS2 else ("panoramas", "/en/")]
+
+
+@pytest.mark.parametrize("sid,path", CLICK_CASES)
+def test_two_independent_targets(browser, base, sid, path):
+    s = STUDIES[sid]
+    repo, report = s["cover"]["repo"], s["report"]
+    card = f".study-card[data-study='{sid}']"
+    for mode in ("mouse", "keyboard", "touch"):
+        mobile = mode == "touch"
+        ctx, page = open_page(browser, base, 390 if mobile else 1440, 844 if mobile else 900, "light", mobile)
+        page.goto(base + path)
+        page.wait_for_load_state("networkidle")
+        page.locator(card).scroll_into_view_if_needed()
+        credit = page.locator(f"{card} [data-testid=card-credit]")
+        # 1) the credit goes to GitHub (the request is recorded and aborted) and the page does not open the report
+        with page.expect_request(lambda r: r.url.startswith(repo), timeout=5000):
+            if mode == "mouse":
+                credit.click()
+            elif mode == "touch":
+                credit.tap()
+            else:
+                page.locator(f"{card} .study-card__link").focus()
+                page.keyboard.press("Tab")
+                assert page.evaluate("document.activeElement.dataset.testid") == "card-credit"
+                assert page.evaluate("getComputedStyle(document.activeElement).outlineStyle") != "none"
+                page.keyboard.press("Enter")
+        page.wait_for_timeout(200)
+        assert report not in page.url
+        # 2) the cover (outside the credit) and the title open the report
+        page.goto(base + path)
+        page.wait_for_load_state("networkidle")
+        page.locator(card).scroll_into_view_if_needed()
+        img = page.locator(f"{card} .study-card__cover")
+        if mode == "mouse":
+            img.click(position={"x": 40, "y": 40})
+        elif mode == "touch":
+            img.tap(position={"x": 40, "y": 40})
+        else:
+            page.locator(f"{card} .study-card__link").focus()
+            page.keyboard.press("Enter")
+        page.wait_for_url(f"**{report}**", timeout=10000)
+        assert not [u for u in page._external if u.startswith(repo)][1:], "credit and card fired together"
+        ctx.close()

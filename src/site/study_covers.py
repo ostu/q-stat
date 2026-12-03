@@ -1,12 +1,12 @@
-"""Approved study covers (owner-approved set v2, 2026-12-03) — the one component for cards, study pages, report
-headers and social previews (REPORT_DESIGN_STANDARD §9).
+"""Approved study covers (owner-approved set v2, 2026-12-03) — the one component for study cards, study pages and
+social previews (REPORT_DESIGN_STANDARD §1.12). The analytical reports themselves show no cover (owner, v1.2).
 
 Single source of metadata: the [cover] table of site/content/studies/<id>.toml (alt texts RU/EN, credit kind, repository)
 and the [author] table of site/content/site.toml (the authorship line). The image files are prepared once by
 tools/prepare_covers.py into web/assets/covers/ (published at /assets/covers/):
   <id>.webp 1600x900, <id>-card.webp 960x540, <id>-og.jpg 1200x630.
-Nothing is drawn into the images: the authorship line is HTML/CSS (report_cover), localised by the page language
-(<html lang>, set by every report when it renders) — no script of its own, no layout shift (fixed box sizes).
+Nothing is drawn into the images: the authorship line on a card is an HTML link laid over the cover's bottom-right
+corner (card_credit), a sibling of the card's own link — never nested in it.
 
 Adding a study: put <id>.webp into the source folder, run tools/prepare_covers.py, add [cover] to the study TOML.
 """
@@ -21,7 +21,6 @@ BASE = "/assets/covers/"
 CARD_W, CARD_H = 960, 540
 FULL_W, FULL_H = 1600, 900
 OG_W, OG_H = 1200, 630
-CSS = "/assets/css/report-cover.css"
 
 
 def files(sid: str) -> dict:
@@ -65,19 +64,10 @@ def repo(s: dict, author: dict) -> str:
     return s["cover"].get("repo") or author["repo"]
 
 
-def report_cover(s: dict, author: dict) -> str:
-    """Compact cover band above the report header (all reports, CS2 included). Both languages are in the markup;
-    report-cover.css shows the one matching <html lang>. The whole picture stays visible (16:9 frame, no crop);
-    the band around it is the same picture blurred. The credit is a separate link in the frame's bottom-right corner."""
-    f = files(s["id"])
-    sid = E(s["id"])
-    imgs = "".join(
-        f'<img class="qs-cover__img" data-cover-lang="{l}" lang="{l}" src="{f["card"]}" srcset="{srcset(s["id"])}" '
-        f'sizes="(max-width: 560px) 270px, 400px" alt="{E(alt(s, l))}" width="{CARD_W}" height="{CARD_H}" decoding="async">'
-        for l in C.LANGS)
-    names = "".join(f'<span data-cover-lang="{l}" lang="{l}">{E(credit(s, author, l))} · GitHub</span>' for l in C.LANGS)
-    return (f'<figure class="qs-cover" data-testid="report-cover" data-study="{sid}">'
-            f'<img class="qs-cover__backdrop" src="{f["card"]}" alt="" aria-hidden="true" width="{CARD_W}" height="{CARD_H}" decoding="async">'
-            f'<div class="qs-cover__frame">{imgs}'
-            f'<a class="qs-cover__credit" data-testid="cover-credit" href="{E(repo(s, author))}" rel="noopener">'
-            f'{names}<span class="qs-cover__arrow" aria-hidden="true"> ↗</span></a></div></figure>')
+def card_credit(s: dict, author: dict, lang: str) -> str:
+    """Authorship link over the bottom-right corner of a card's cover. The positioning box has the cover's size and
+    lets clicks through (pointer-events: none) except on the link itself, so the card link and the credit are two
+    independent targets without nesting. Placed right after the card link, it is the next Tab stop after it."""
+    return (f'<div class="study-card__credit-box"><a class="study-card__credit" data-testid="card-credit" '
+            f'href="{E(repo(s, author))}" rel="noopener">{E(credit(s, author, lang))} · GitHub'
+            f'<span aria-hidden="true"> ↗</span></a></div>')

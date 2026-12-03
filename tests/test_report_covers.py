@@ -1,4 +1,4 @@
-"""Approved study covers and the authorship line (Report Covers & Authorship v1.0, REPORT_DESIGN_STANDARD §9).
+"""Approved study covers and the authorship line on study cards (Report Covers & Authorship v1.2, REPORT_DESIGN_STANDARD §1.12).
 Build level; browser checks in tests/e2e/test_report_covers_ui.py."""
 from __future__ import annotations
 
@@ -92,27 +92,22 @@ def test_covers_folder_holds_only_prepared_files():
 
 
 # ------------------------------------------------------------------ the built site
+CREDIT = {"author": {"ru": "Алексей Федорищев · GitHub", "en": "Aleksei Fedorishchev · GitHub"},
+          "project": {"ru": "Проект Q-Stat · GitHub", "en": "Q-Stat project · GitHub"}}
+
+
 @pytest.mark.parametrize("rid", REPORTS)
-def test_report_cover_band(site, rid):
+def test_reports_show_no_cover_but_keep_open_graph(site, rid):
+    """v1.2 (owner): the analytical reports have no cover block; the page is the report's own compact layout.
+    The individual social preview of the study stays."""
     s = STUDIES[rid]
     t = (site / "reports" / rid / "index.html").read_text(encoding="utf-8")
-    assert t.count('data-testid="report-cover"') == 1
-    band = t[t.index('<figure class="qs-cover"'):t.index("</figure>") + 9]
-    assert t.index("</figure>") < t.index('<div id="app">'), "the band must stay outside the re-rendered #app"
-    assert f'href="{s["cover"]["repo"]}"' in band and band.count('class="qs-cover__credit"') == 1
-    names = re.findall(r'<span data-cover-lang="(ru|en)" lang="\1">([^<]+)</span>', band)
-    credit = dict(names)
-    if rid in TEAM:
-        assert credit == {"ru": "Проект Q-Stat · GitHub", "en": "Q-Stat project · GitHub"}
-        assert AUTHOR["ru"] not in band and AUTHOR["en"] not in band
-    else:
-        assert credit == {"ru": "Алексей Федорищев · GitHub", "en": "Aleksei Fedorishchev · GitHub"}
-    for lang in C.LANGS:
-        assert f'alt="{study_covers.alt(s, lang)}"' in band
-    assert f'src="/assets/covers/{rid}-card.webp"' in band and f"/assets/covers/{rid}.webp 1600w" in band
-    assert 'width="960" height="540"' in band                             # reserved box: no layout shift
-    assert '<link rel="stylesheet" href="/assets/css/report-cover.css">' in t
-    # Open Graph: absolute production URL of the JPEG preview, its size, alt text, Twitter card
+    body = t[t.index("<body"):]
+    for gone in ("qs-cover", "report-cover", "/assets/covers/", "card-credit", "github.com/ostu"):
+        assert gone not in body, (rid, gone)                              # no block, no image load, no credit
+    assert "report-cover.css" not in t
+    if rid != "cs2-tournament":
+        assert '<body>\n  <div id="app">' in t                             # #app is again the first element
     for need in (f'<meta property="og:image" content="https://q-stat.ru/assets/covers/{rid}-og.jpg">',
                  '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
                  '<meta property="og:image:type" content="image/jpeg">', '<meta name="twitter:card" content="summary_large_image">',
@@ -120,24 +115,40 @@ def test_report_cover_band(site, rid):
                  f'<meta property="og:image:alt" content="{study_covers.alt(s, "ru")}">'):
         assert need in t, need
     assert (site / "assets" / "covers" / f"{rid}-og.jpg").is_file()
+    assert not (site / "assets" / "css" / "report-cover.css").exists()
 
 
-def test_cs2_integrity_with_cover(site):
+def test_report_sources_unchanged_by_covers(site):
+    """The web/ sources and the CS2 integration are back to what they were before the covers (only OG tags differ)."""
+    for rid in C.REPORT_IDS:
+        src = (C.WEB / "reports" / rid / "index.html").read_text(encoding="utf-8")
+        assert "cover" not in src.lower()
+
+
+def test_cs2_integrity(site):
     if not HAS_CS2:
         pytest.skip("CS2 pinned build not available")
     assert cs2.verify_integrated(site / "reports" / "cs2-tournament", site, "aggregated") == []
 
 
 @pytest.mark.parametrize("lang", C.LANGS)
-def test_cards_use_approved_covers(site, lang):
+def test_cards_use_approved_covers_and_credit(site, lang):
     for page in ("index.html", "reports/index.html"):
         t = (site / C.lang_path("/", lang).lstrip("/") / page).read_text(encoding="utf-8")
-        for sid in STUDIES:
+        for sid, s in STUDIES.items():
             m = re.search(rf'<article class="study-card[^"]*"[^>]*data-study="{re.escape(sid)}">(.*?)</article>', t, re.S)
             assert m, (page, sid)
             card = m.group(1)
             assert f'src="/assets/covers/{sid}-card.webp"' in card and 'width="960" height="540"' in card
-            assert "qs-cover__credit" not in card and "github.com" not in card   # no credit on small cards, no nested link
+            # the card link (cover + title) closes before the credit starts: two sibling links, never nested
+            link_end = card.index("</a>")
+            assert card.index('<a class="study-card__link"') < link_end < card.index('class="study-card__credit-box"')
+            assert card[:link_end].count("<a ") == 1
+            credits = re.findall(r'<a class="study-card__credit" data-testid="card-credit" href="([^"]+)" rel="noopener">([^<]+)'
+                                 r'<span aria-hidden="true"> ↗</span></a>', card)
+            assert credits == [(s["cover"]["repo"], CREDIT[s["cover"]["credit"]][lang])], (page, sid, credits)
+            if sid in TEAM:
+                assert AUTHOR["ru"] not in card and AUTHOR["en"] not in card
         assert "/assets/covers/study-" not in t                               # generated study covers are gone
 
 
