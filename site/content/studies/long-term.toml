@@ -41,3 +41,12 @@ en = ["All buildings of the 2019 article re-checked seven years later", "Every s
 [update]
 ru = "Повторная проверка 31 дома из статьи 2019 года: состояние на 26.11.2026, сроки, застройщики, карта."
 en = "A re-check of the 31 buildings from the 2019 article: status as of 26.11.2026, timelines, developers, map."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/long-term*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: недостроенные жилые дома и башенные краны во Владивостоке"
+en = "Illustration: unfinished residential buildings and tower cranes in Vladivostok"

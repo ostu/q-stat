@@ -5,6 +5,8 @@ The sources in web/reports/<id>/ are not changed: the build writes a copy of ind
     favicon, JSON-LD Report with the data period and the update date);
   * <script type="application/json" id="qs-site"> — links to the site home, the study catalogue and the
     related historical articles, read by the shared header (web/components/widgets.js: shell);
+  * the cover band with the authorship link (study_covers.report_cover) right before #app, outside the part the
+    report re-renders, and its stylesheet;
   * a static summary inside #app (title, question, data period, sources, articles) — readable without
     JavaScript and replaced by the report when it starts.
 CS2 (the ninth report) is the pinned build of the CS2 repository (src/site/cs2.py).
@@ -15,7 +17,7 @@ import html
 import json
 
 from . import config as C
-from . import cs2
+from . import cs2, study_covers
 
 E = html.escape
 LABELS = {"ru": {"home": "Q-Stat", "studies": "Исследования", "article": "Историческая статья", "nav": "Навигация по сайту Q-Stat",
@@ -72,6 +74,12 @@ def head_extra(r, s, path: str, bilingual: bool = True) -> str:
         f'<meta property="og:url" content="{E(url)}">',
         f'<meta property="og:image" content="{E(r.abs(r.og("study-" + s["id"])))}">',
         '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+    ]
+    if study_covers.has_cover(s):
+        tags += ['<meta property="og:image:type" content="image/jpeg">',
+                 f'<meta property="og:image:alt" content="{E(study_covers.alt(s, "ru"))}">',
+                 f'<link rel="stylesheet" href="{study_covers.CSS}">']
+    tags += [
         '<meta property="og:locale" content="ru_RU">' + ('<meta property="og:locale:alternate" content="en_US">' if bilingual else ""),
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="dcterms.modified" content="{E(s["updated"])}">',
@@ -102,8 +110,13 @@ def report_index(r, s) -> str:
     out = src.replace("</title>", "</title>\n  " + head_extra(r, s, s["report"]), 1)
     loading = '<div id="app"><div class="qs-loading">Загрузка данных… / Loading data…</div></div>'
     assert loading in out, s["id"]
-    out = out.replace(loading, f'<div id="app">{static_summary(r, s)}</div>', 1)
+    out = out.replace(loading, cover_band(r, s) + f'<div id="app">{static_summary(r, s)}</div>', 1)
     return out
+
+
+def cover_band(r, s) -> str:
+    """The cover band (study_covers.report_cover) placed right before #app: outside the part the report re-renders."""
+    return study_covers.report_cover(s, r.site.texts["author"]) + "\n  " if study_covers.has_cover(s) else ""
 
 
 def cs2_files(r, s) -> dict:
@@ -117,5 +130,5 @@ def cs2_files(r, s) -> dict:
     if not cs2.available(variant):
         raise SystemExit(f"CS2 variant '{variant}' is listed but its pinned build is missing")
     title = E(s["title"]["ru"]) + " — Q-Stat"
-    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title, variant, public=True)
+    files = cs2.files(head_extra(r, s, s["report"], bilingual=True), title, variant, public=True, body_prefix=cover_band(r, s))
     return {f"reports/cs2-tournament/{k}": v for k, v in files.items()}

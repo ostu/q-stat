@@ -41,3 +41,12 @@ en = ["A frozen retrospective of the completed series instead of a daily-updated
 [update]
 ru = "Ретроспектива по финальному архиву JHU CSSE с недельной агрегацией: волны, смертность на 100 тыс. жителей, сравнение стран. В отличие от статьи 2020 года, которая обновлялась вместе с отчётом Power BI, это зафиксированный срез завершённого ряда данных."
 en = "A retrospective on the final JHU CSSE archive with weekly aggregation: waves, deaths per 100k, country comparisons. Unlike the 2020 article, which was updated together with its Power BI report, this is a frozen snapshot of the completed series."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/coronavirus*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: модель коронавируса и земной шар со светящимися связями"
+en = "Illustration: a coronavirus model and a globe with glowing connections"

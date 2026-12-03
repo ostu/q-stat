@@ -41,7 +41,7 @@ def test_report_page_metadata(builds, rid):
     url = f"https://q-stat.ru/reports/{rid}/"
     for need in (f'<link rel="canonical" href="{url}">', f'<link rel="alternate" hreflang="en" href="{url}?lang=en">',
                  '<link rel="alternate" hreflang="x-default"', 'property="og:title"', 'property="og:description"',
-                 f'property="og:image" content="https://q-stat.ru/assets/og/study-{rid}.png"', '<link rel="icon" href="/assets/site/favicon.svg"',
+                 f'property="og:image" content="https://q-stat.ru/assets/covers/{rid}-og.jpg"', '<link rel="icon" href="/assets/site/favicon.svg"',
                  f'<meta name="dcterms.modified" content="{s["updated"]}">', 'id="qs-site"', 'data-testid="static-summary"'):
         assert need in t, need
     assert t.count("<title>") == 1

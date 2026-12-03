@@ -24,7 +24,7 @@ from html import escape as E
 from pathlib import Path
 
 from . import config as C
-from . import boundary, covers, redirects, reports
+from . import boundary, covers, redirects, reports, study_covers
 from .content import load, published_view
 from .htmlclean import plain_text
 from .render import Renderer, excerpt
@@ -220,7 +220,9 @@ def build(profile: str = "production", base_url: str = C.BASE_URL, out: Path | N
         label, sub = _post_label(site, p)
         files[f"assets/covers/{p.key()}.svg"] = covers.svg_cover(p.key(), theme, _motif(site, p), label, sub)
         files[f"assets/og/{p.key()}.png"] = covers.og_png(p.key(), theme, _motif(site, p))
-    for s in site.studies:
+    for s in site.studies:   # studies use the approved covers (web/assets/covers, study_covers.py); generated ones only as fallback
+        if study_covers.has_cover(s):
+            continue
         files[f"assets/covers/study-{s['id']}.svg"] = covers.svg_cover("study-" + s["id"], s["theme"], s["cover_motif"],
                                                                        s["title"]["ru"].split(":")[0][:34], s["period"])
         files[f"assets/og/study-{s['id']}.png"] = covers.og_png("study-" + s["id"], s["theme"], s["cover_motif"])

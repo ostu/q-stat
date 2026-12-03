@@ -43,3 +43,12 @@ en = ["A new 2026 study: own statistical results are published, without the stat
 [update]
 ru = "Новое интерактивное исследование: где в Алматы воздух чище на длинной дистанции — районы, станции, сезоны и часы суток по данным PM2.5 за 2023–2026 годы."
 en = "A new interactive study: where Almaty's air is cleaner over the long run — districts, stations, seasons and hours of the day from PM2.5 data for 2023–2026."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/almaty-air*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: датчик качества воздуха на фоне Алматы и заснеженных гор"
+en = "Illustration: an air quality sensor against Almaty and snow-capped mountains"

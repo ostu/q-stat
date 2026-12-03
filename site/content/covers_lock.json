@@ -1,0 +1,305 @@
+{
+ "covers": {
+  "almaty-air": {
+   "card_quality": 86,
+   "outputs": {
+    "almaty-air-card.webp": {
+     "bytes": 118044,
+     "height": 540,
+     "sha256": "bbf39d0f3ebad2ed21b358ce9a919c1726f40b7af9e29094f659b7ecc1e7c454",
+     "width": 960
+    },
+    "almaty-air-og.jpg": {
+     "bytes": 201595,
+     "height": 630,
+     "sha256": "9176fc4fe0cbb7b7cf97a2510df02807d4ba4d6f63d5805ab96c9fd520f9b981",
+     "width": 1200
+    },
+    "almaty-air.webp": {
+     "bytes": 215446,
+     "height": 900,
+     "sha256": "5a4b84a8f77d8cf8f5d048fa1097a23dcfe67098a59280b94c223f6b9409ed42",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 425010,
+    "height": 941,
+    "name": "almaty-air.webp",
+    "sha256": "af2348e89ebf1aa8b18d8ae54675886ba13cb8b4aa2b0a6c1c99d66eef824edb",
+    "width": 1672
+   }
+  },
+  "coronavirus": {
+   "card_quality": 86,
+   "outputs": {
+    "coronavirus-card.webp": {
+     "bytes": 106800,
+     "height": 540,
+     "sha256": "c73cefbae4e64869d8ddde592e431034f17edda3560bb8866c2e86c0f43a0a39",
+     "width": 960
+    },
+    "coronavirus-og.jpg": {
+     "bytes": 189063,
+     "height": 630,
+     "sha256": "bea34b9c3a03041557194a28633b577cb441a6198b022d28575518c59b8323c7",
+     "width": 1200
+    },
+    "coronavirus.webp": {
+     "bytes": 194270,
+     "height": 900,
+     "sha256": "8b9c14a7425de2678827ecbee7711c9cbafc50d3809ac1a1cfb1c4bd2042247f",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 372942,
+    "height": 941,
+    "name": "coronavirus.webp",
+    "sha256": "9f5c52f3a42855cb1ffa892d57f4c533ff4d39d8bf38731f51fa96d49d32a22c",
+    "width": 1672
+   }
+  },
+  "cs2-tournament": {
+   "card_quality": 86,
+   "outputs": {
+    "cs2-tournament-card.webp": {
+     "bytes": 103414,
+     "height": 540,
+     "sha256": "48ef6c4951bca7c60e1c1892dfdf20235bfd2d2a8406baf2189903067f29dd36",
+     "width": 960
+    },
+    "cs2-tournament-og.jpg": {
+     "bytes": 183791,
+     "height": 630,
+     "sha256": "55ead91a5281b2f4a454352b4d7a45bd3bfea2c79de131f58dac6537541110cc",
+     "width": 1200
+    },
+    "cs2-tournament.webp": {
+     "bytes": 182426,
+     "height": 900,
+     "sha256": "9350d3075b991f3c7922059e87dd868f4f979c1129493b55e793705f846dc387",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 350950,
+    "height": 941,
+    "name": "cs2-tournament.webp",
+    "sha256": "34b281f3f7715cb1369b1736b74722c773e8d1301870f71e55c1e8738e72e9ca",
+    "width": 1672
+   }
+  },
+  "dtp": {
+   "card_quality": 86,
+   "outputs": {
+    "dtp-card.webp": {
+     "bytes": 141182,
+     "height": 540,
+     "sha256": "9cf068cc42599d02c212220ae521ed826eba7f15a7db2e82f3b820be7c0fa7a6",
+     "width": 960
+    },
+    "dtp-og.jpg": {
+     "bytes": 239120,
+     "height": 630,
+     "sha256": "414b5043a75fcbbc364af1dc82a32d92e8558cb846c0beb7e33cd7d54b5a42dc",
+     "width": 1200
+    },
+    "dtp.webp": {
+     "bytes": 271956,
+     "height": 900,
+     "sha256": "19376cc16064c70bc6fc8684d7dfe112b4a810f3f94fb322a50dc82572bf42b2",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 506372,
+    "height": 941,
+    "name": "dtp.webp",
+    "sha256": "a1690d43a071f480837a8b755e771cf81af3e0e070a5ba9cc2a0d85cb13ff97d",
+    "width": 1672
+   }
+  },
+  "hs-duels": {
+   "card_quality": 86,
+   "outputs": {
+    "hs-duels-card.webp": {
+     "bytes": 115544,
+     "height": 540,
+     "sha256": "3afa2a858f6f41dc3854f977a6c5cf6589ce1d274f273bbb48cc5db0dabffa40",
+     "width": 960
+    },
+    "hs-duels-og.jpg": {
+     "bytes": 191090,
+     "height": 630,
+     "sha256": "951b7f7e221860d9636af7b2d52c78b98127585f36ea62f9bbf068bc92407f9f",
+     "width": 1200
+    },
+    "hs-duels.webp": {
+     "bytes": 201610,
+     "height": 900,
+     "sha256": "74ba8fdc0448ed5ccb5f4ffdcadaeba802a1ec60f4a1ccf0f6659260bf60e291",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 404004,
+    "height": 941,
+    "name": "hs-duels.webp",
+    "sha256": "330ce3a5cbf310edc8a7d47542b8879301432866d43315923d73296bf7e08aba",
+    "width": 1672
+   }
+  },
+  "long-term": {
+   "card_quality": 86,
+   "outputs": {
+    "long-term-card.webp": {
+     "bytes": 153342,
+     "height": 540,
+     "sha256": "1f18631b556c601ef6306c58759dc2a4f042201e1e8f63bbea4f37a99c2478a4",
+     "width": 960
+    },
+    "long-term-og.jpg": {
+     "bytes": 256002,
+     "height": 630,
+     "sha256": "eba5b638fda8d5585215907d35363273f17bdd0db882a2053a2b91e31608ef35",
+     "width": 1200
+    },
+    "long-term.webp": {
+     "bytes": 292802,
+     "height": 900,
+     "sha256": "e4ca70df3a2a41afc5661d909bc2fc55ded60b6f2e6f19e44dc7fd1fb975450e",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 526782,
+    "height": 941,
+    "name": "long-term.webp",
+    "sha256": "8f63ebac134cfe4534bcc3cc3b8bc04a6483130076d0343178883887c407669b",
+    "width": 1672
+   }
+  },
+  "panoramas": {
+   "card_quality": 86,
+   "outputs": {
+    "panoramas-card.webp": {
+     "bytes": 127226,
+     "height": 540,
+     "sha256": "66850490cfcce38c64ec4f72ca05b91bcfbdcbf6db6ce8cfbbb05dc3d491cf89",
+     "width": 960
+    },
+    "panoramas-og.jpg": {
+     "bytes": 218121,
+     "height": 630,
+     "sha256": "afd92ae2fbc1021bda1ffe97d43da20f0bba68c4e0eb9166554484e936e02b8d",
+     "width": 1200
+    },
+    "panoramas.webp": {
+     "bytes": 230468,
+     "height": 900,
+     "sha256": "59fc5aecb27f519878d8472e734303b912abcd97fab748dc683d8ba09512d3b5",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 435390,
+    "height": 941,
+    "name": "panoramas.webp",
+    "sha256": "6e140e77e2761e815cb98fa48097faf28ff18e3411a7d0793fe17e2d1e91e955",
+    "width": 1672
+   }
+  },
+  "voting2018": {
+   "card_quality": 86,
+   "outputs": {
+    "voting2018-card.webp": {
+     "bytes": 114212,
+     "height": 540,
+     "sha256": "b6f394db8adb91151236c0239d5e405bd2d6e027e1aa2fcee0e1ed301fbefa87",
+     "width": 960
+    },
+    "voting2018-og.jpg": {
+     "bytes": 198344,
+     "height": 630,
+     "sha256": "f51e02ff121d18fbb87f0a9fab0181a10268612c90e1c6e454eabc2cf339a97c",
+     "width": 1200
+    },
+    "voting2018.webp": {
+     "bytes": 213290,
+     "height": 900,
+     "sha256": "84bc762be4d0a326dace92dceeb68a8a481a8d0fa75e44b02237d3831b9b54a1",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 409420,
+    "height": 941,
+    "name": "voting2018.webp",
+    "sha256": "2732c8ac45b65751b5f83e940a457cf06d763ef6b9d296f703d31027ecca64c9",
+    "width": 1672
+   }
+  },
+  "waste": {
+   "card_quality": 86,
+   "outputs": {
+    "waste-card.webp": {
+     "bytes": 142416,
+     "height": 540,
+     "sha256": "3a8de266c841f579ea69caf60be8f695728aa4b52453af763988160c9ccb76a0",
+     "width": 960
+    },
+    "waste-og.jpg": {
+     "bytes": 234831,
+     "height": 630,
+     "sha256": "ab28673acfba38b50b8e66e45d3f71c5bfb2025d40b9597db5540cc6dc62eb8d",
+     "width": 1200
+    },
+    "waste.webp": {
+     "bytes": 263258,
+     "height": 900,
+     "sha256": "e417a3ba6118aac00bc33d365e646ec35bcf52477a9ab45ed2ed29b117edd4ef",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 487486,
+    "height": 941,
+    "name": "waste.webp",
+    "sha256": "838ef8c5080e681413bc68c3866d545877c6a720a66868baa40a509f4ef10e2e",
+    "width": 1672
+   }
+  },
+  "wasteRussia": {
+   "card_quality": 86,
+   "outputs": {
+    "wasteRussia-card.webp": {
+     "bytes": 139296,
+     "height": 540,
+     "sha256": "268154955d2f0f447a4fb0356b592544611c4bacfa0f100d4b6529110c146f67",
+     "width": 960
+    },
+    "wasteRussia-og.jpg": {
+     "bytes": 234668,
+     "height": 630,
+     "sha256": "fe1ca06df9724cc39573438b79eca1a589ab4b555189477df1ac16db7e6e8dc3",
+     "width": 1200
+    },
+    "wasteRussia.webp": {
+     "bytes": 260408,
+     "height": 900,
+     "sha256": "5d9c22f3d2b1b6e9833fdfa51bf38b6c79848dff00f09c26a8238806e5ef2a37",
+     "width": 1600
+    }
+   },
+   "source": {
+    "bytes": 479002,
+    "height": 941,
+    "name": "wasteRussia.webp",
+    "sha256": "a2dd8b55fcb93c62703556b774e2f98e3ba1f329b0fd6fef98203d8406ee23c7",
+    "width": 1672
+   }
+  }
+ },
+ "note": "Approved study covers (set v2). Sources: decorative AI illustrations approved by the owner; outputs made by tools/prepare_covers.py. Provenance only — the site build does not read this file."
+}

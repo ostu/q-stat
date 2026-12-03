@@ -1,6 +1,7 @@
 # Q-Stat — стандарт оформления и устройства аналитических отчётов
 
-Версия 1.0, 2026-12-01 (ветка `feature/almaty-air-quality`). Документ описывает **фактически используемые** решения
+Версия 1.1, 2026-12-03 (ветка `feature/report-covers-authorship`: обложки исследований и авторство, §1.12);
+версия 1.0 — 2026-12-01 (ветка `feature/almaty-air-quality`). Документ описывает **фактически используемые** решения
 девяти отчётов Q-Stat и нового отчёта «Качество воздуха в Алматы», а не абстрактный гайд. Источники правил — код:
 `web/assets/css/qstat.css`, `web/components/core.js`, `web/components/widgets.js`, `web/reports/*/`, генератор сайта
 `src/site/`, тесты `tests/`. Если код и этот документ расходятся, прав код; расхождение — повод обновить документ.
@@ -109,6 +110,38 @@
 Единицы — отдельной строкой словаря (в almaty-air ключ `u`: «мкг/м³» / «µg/m³»). Неполный год помечается
 звёздочкой «2026*» и пояснением.
 
+### 1.12 Обложка исследования и авторство
+У каждого исследования — одна утверждённая владельцем обложка (декоративная иллюстрация 16:9, без текста на самом
+изображении). Компонент один — `src/site/study_covers.py`, единый источник метаданных — таблица `[cover]` в
+`site/content/studies/<id>.toml` и `[author]` в `site/content/site.toml`.
+
+| Где | Что показывается | Файл |
+|---|---|---|
+| Карточка на главной и в каталоге | обложка 16:9 во всю ширину карточки, `alt=""` (в ссылке карточки уже есть заголовок), без подписи автора | `<id>-card.webp` 960×540 + `srcset` `<id>.webp` 1600w |
+| Страница-карточка исследования (`mode = "card"`) | обложка с локализованным `alt` | те же |
+| Отчёт | **полоса обложки** над шапкой отчёта: картинка целиком (рамка 16:9, без обрезки) по центру, вокруг — та же картинка с размытием; высота `clamp(136px, 10vw + 72px, 216px)`; полоса прокручивается вместе со страницей, липкая шапка остаётся | `<id>-card.webp` / `<id>.webp` |
+| Соцсети | `og:image` (абсолютный production-URL), `og:image:width/height` 1200×630, `og:image:type`, `og:image:alt`, `twitter:card = summary_large_image` | `<id>-og.jpg` (центральная часть 16:9) |
+
+- **Подпись авторства** — отдельная ссылка в правом нижнем углу рамки обложки отчёта (HTML/CSS, не в картинке):
+  «Алексей Федорищев · GitHub ↗» / «Aleksei Fedorishchev · GitHub ↗» → репозиторий из `[cover] repo` (по умолчанию
+  `https://github.com/ostu/q-stat`; CS2 — `https://github.com/ostu/cs2-tournament-analytics`). Командные исследования
+  (`credit = "project"`: waste, wasteRussia) — нейтральная подпись «Проект Q-Stat · GitHub ↗» / «Q-Stat project ·
+  GitHub ↗»; сведения о команде остаются в тексте отчёта и статьях.
+- Подпись: 11–11,5 px, белый текст на подложке `rgba(6,12,20,.72)`, видимый фокус клавиатуры, первая остановка Tab на
+  странице отчёта, переход в той же вкладке. На карточках подпись не дублируется.
+- Локализация без скрипта: в разметке обе версии (`data-cover-lang`), `report-cover.css` показывает ту, что совпадает с
+  `<html lang>` (его выставляет каждый отчёт при отрисовке). Размеры заданы заранее (`width/height`, `aspect-ratio`) —
+  сдвигов вёрстки нет (тест CLS < 0,05).
+- Полоса вставляется сборкой сайта перед `#app` — вне перерисовываемой части; одинаково для отчётов `web/` и закреплённой
+  сборки CS2 (`cs2.files(..., body_prefix=…)`). Отчёт, открытый напрямую из `web/` (`start-report.cmd`), полосы не имеет.
+- **Новое исследование:** положить `<id>.webp` (16:9) в папку исходников, выполнить `python tools/prepare_covers.py
+  [папка]` (ffmpeg только для подготовки: 1600×900 и 960×540 WebP, 1200×630 JPEG, без метаданных; хэши →
+  `site/content/covers_lock.json`), добавить `[cover]` (`credit`, `repo`, `[cover.alt] ru/en`) в toml исследования.
+  Исследование без обложки получает сгенерированную картинку `src/site/covers.py`. Исходные изображения (`_incoming/`)
+  в Git и в сборку не попадают.
+- Обложки — декоративные AI-иллюстрации, не данные и не документальные фотографии; исключительные права на них и
+  лицензия CC BY 4.0 не заявляются (`NOTICE`, п. 3).
+
 ## 2. Структура аналитического отчёта
 
 Порядок блоков (вкладки могут объединять пункты):
@@ -132,7 +165,8 @@ src/<study>/                 sources.py (+ *lock.json), etl / build / metrics, i
 web/reports/<id>/            index.html (CSP, qstat.css, theme-boot.js, echarts, <id>.css, app.js)
                              app.js, sections/<section>.js, sections/common.js (+ calc.js, если расчёты в браузере)
                              i18n/{ru,en}.json, data/*.json + data/manifest.json
-site/content/studies/<id>.toml   карточка исследования (title, question, period, sources, kpis, data_period …)
+site/content/studies/<id>.toml   карточка исследования (title, question, period, sources, kpis, data_period …, [cover])
+web/assets/covers/<id>*.webp|jpg обложка (tools/prepare_covers.py, §1.12)
 tests/test_<study>.py, tests/e2e/test_<study>_ui.py
 _docs/<STUDY>_DATA_SOURCES.md, _METHODOLOGY / _REPORT_DESIGN, _IMPLEMENTATION_REPORT
 _docs/screenshots/<id>/
@@ -162,8 +196,9 @@ _docs/screenshots/<id>/
 ### 3.5 Интеграция в сборку сайта
 `src/site/config.REPORT_IDS` + `site/publish.toml` (`<id> = "full"`) + `site/content/studies/<id>.toml`. Сборка
 (`build-site.cmd`) копирует `web/reports/<id>/`, вставляет в копию `index.html` метаданные (description, canonical,
-hreflang, Open Graph со сгенерированной картинкой, JSON-LD `Report` с `temporalCoverage`, `#qs-site`) и статическое
-описание; страница попадает в sitemap, поиск и каталог «Исследования», обложка — `src/site/covers.py` (тема и мотив
+hreflang, Open Graph с обложкой исследования, JSON-LD `Report` с `temporalCoverage`, `#qs-site`), полосу обложки с
+подписью авторства (§1.12) и статическое описание; страница попадает в sitemap, поиск и каталог «Исследования»;
+обложка — `src/site/study_covers.py` (запасной вариант без утверждённой обложки — `src/site/covers.py`, тема и мотив
 из toml). Новые темы каталога добавляются в `site/i18n.toml` (`theme_label_studies`) и `covers.PALETTE`.
 
 **Порядок исследований** на главной странице и в каталоге (RU и EN) задаётся одним правилом
@@ -227,6 +262,8 @@ CSP `default-src 'self'; script-src 'self'` без inline-скриптов; ни
 - [ ] Раздел методологии и качества данных: источники, исключения, покрытие, ограничения, лицензии, дата данных.
 - [ ] Тесты pytest + Playwright; детерминизм сборки; скриншоты в `_docs/screenshots/<id>/`.
 - [ ] `REPORT_IDS`, `publish.toml`, `studies/<id>.toml` (+ тема каталога); `build-site.cmd`, `check-site.cmd` без ошибок.
+- [ ] Обложка 16:9 утверждена владельцем, подготовлена `tools/prepare_covers.py`; `[cover]` с alt RU/EN, видом подписи
+      (`author` / `project`) и репозиторием; `tests/test_report_covers.py` и `tests/e2e/test_report_covers_ui.py` зелёные.
 - [ ] Документация: `_docs/README.md`, README.md / README.ru.md, `QSTAT_SOURCE_LICENSES.md`, `NOTICE`.
 - [ ] Полный набор тестов зелёный; публикация — только после решения владельца.
 
@@ -244,5 +281,5 @@ CSP `default-src 'self'; script-src 'self'` без inline-скриптов; ни
 | TD-7 | Сообщение об ошибке загрузки только на английском | все `app.js` | двуязычный текст |
 | TD-8 | Палитры категорий заданы в каждом отчёте отдельно | `STATUS_COLOR`, `C`, `SERIES` | общий набор Okabe–Ito в core.js |
 | TD-9 | `python -m http.server` (start-report.cmd) отдаёт ES-модули с кэшированием — после правок браузер может показывать старый код | разработка | для разработки — сервер с `Cache-Control: no-store` или новый порт |
-| TD-10 | CS2 — отдельная закреплённая сборка со своим стилем | cs2-tournament | вне области этого стандарта |
+| TD-10 | CS2 — отдельная закреплённая сборка со своим стилем | cs2-tournament | вне области этого стандарта; полоса обложки (§1.12) одинакова для всех отчётов |
 | TD-11 | В репозитории нет отдельного файла инструкций для разработчиков и AI-агентов (CLAUDE.md / AGENTS.md); ссылка на стандарт добавлена в README и `_docs/README.md` | — | решение владельца |

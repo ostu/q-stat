@@ -113,7 +113,7 @@ class Policy:
 # Study fields: the public ones always; the 2026 texts and key indicators by their switches in publish.toml.
 STUDY_PUBLIC_FIELDS = ("id", "order", "kind", "title", "question", "sources", "geography", "period", "theme",
                        "cover_motif", "report", "articles", "related_articles", "updated", "github",
-                       "update_status", "data_actual")
+                       "update_status", "data_actual", "cover")
 
 # Catalogue order of studies (home page and catalogue, RU and EN; REPORT_DESIGN_STANDARD §2.5): updating studies first,
 # then current studies refreshed periodically, then completed historical studies, archive studies last; inside a group

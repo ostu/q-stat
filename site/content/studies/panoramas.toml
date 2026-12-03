@@ -41,3 +41,12 @@ en = ["Observations only, no interpolation between snapshots", "Catalogue of the
 [update]
 ru = "Исторический профиль вклада по снимкам статистики 2013–2023 годов. Место и время съёмки вместе не публикуются."
 en = "A historical contribution profile from statistics snapshots of 2013–2023. Place and time of capture are never published together."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/panoramas*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: автомобиль со сферической панорамной камерой на городской улице"
+en = "Illustration: a car with a spherical panoramic camera on a city street"

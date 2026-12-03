@@ -1,0 +1,34 @@
+/* Q-Stat report cover band (REPORT_DESIGN_STANDARD §9). Shared by all reports, CS2 included: it relies on no other
+   stylesheet. The band sits above the sticky report header and scrolls away with the page. */
+.qs-cover {
+  position: relative; margin: 0; overflow: hidden; isolation: isolate;
+  height: clamp(136px, 10vw + 72px, 216px);
+  background: #0b2036;                        /* shown until the picture is decoded: no flash, no layout shift */
+  border-bottom: 1px solid rgba(127, 140, 160, .28);
+}
+.qs-cover__backdrop {
+  position: absolute; z-index: -1; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px);
+  object-fit: cover; filter: blur(26px) saturate(1.15) brightness(.55); pointer-events: none;
+}
+.qs-cover__frame {
+  position: relative; height: 100%; aspect-ratio: 16 / 9; max-width: 100%; margin: 0 auto;
+  box-shadow: 0 0 36px rgba(0, 0, 0, .35);
+}
+.qs-cover__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html:not([lang="en"]) .qs-cover [data-cover-lang="en"],
+html[lang="en"] .qs-cover [data-cover-lang="ru"] { display: none; }
+
+.qs-cover__credit {
+  position: absolute; right: 8px; bottom: 8px; z-index: 1; max-width: calc(100% - 16px);
+  padding: 3px 8px; border-radius: 4px;
+  font: 500 11.5px/1.35 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; letter-spacing: .01em;
+  color: #fff; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(6, 12, 20, .72);
+}
+.qs-cover__credit:hover { background: rgba(6, 12, 20, .9); text-decoration: underline; text-underline-offset: 2px; }
+.qs-cover__credit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(6, 12, 20, .9); }
+
+@media (max-width: 560px) {
+  .qs-cover__credit { right: 6px; bottom: 6px; padding: 2px 6px; font-size: 11px; }
+}
+@media print { .qs-cover { display: none; } }

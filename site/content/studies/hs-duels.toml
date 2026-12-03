@@ -41,3 +41,12 @@ en = ["The author's own runs only, no records of other players", "Record states 
 [update]
 ru = "Ретроспектива героических забегов автора за 2021–2022 годы. В отличие от статьи 2021 года, записи других игроков в отчёт не входят."
 en = "A retrospective of the author's heroic runs in 2021–2022. Unlike the 2021 article, records of other players are not included."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/hs-duels*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: фэнтезийные игровые карты и арена с порталом"
+en = "Illustration: fantasy game cards and an arena with a portal"

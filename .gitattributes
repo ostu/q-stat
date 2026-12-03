@@ -13,3 +13,4 @@ site/** text eol=lf
 *.jpeg binary
 *.gif binary
 site/media/** binary
+*.webp binary

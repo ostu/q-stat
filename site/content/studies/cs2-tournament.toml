@@ -43,3 +43,12 @@ en = ["Russian and English, light and dark themes, mobile layout, local ECharts"
 [update]
 ru = "Версия 2.0 отчёта: двуязычный интерфейс, темы, мобильная вёрстка, разделы о рейтинговой системе, истории версий формулы, качестве данных и ограничениях. Исторические рейтинги не пересчитывались."
 en = "Report version 2.0: bilingual interface, themes, mobile layout, sections on the rating system, the formula versions, data quality and limitations. Historical ratings were not recalculated."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/cs2-tournament*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/cs2-tournament-analytics"
+
+[cover.alt]
+ru = "Иллюстрация: киберспортсмен в экипировке и турнирная арена с кубком"
+en = "Illustration: an esports player in gear and a tournament arena with a trophy"

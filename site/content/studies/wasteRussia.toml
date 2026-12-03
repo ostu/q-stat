@@ -41,3 +41,12 @@ en = ["Official 2-TP reporting instead of the simulated 2019 data", "Recycling i
 [update]
 ru = "Официальная статистика 2-ТП за 2019–2025 годы по 85 субъектам и инфраструктура приёма вторсырья по OpenStreetMap. Смоделированные данные 2019 года не используются."
 en = "Official 2-TP statistics for 2019–2025 for 85 regions and recycling infrastructure from OpenStreetMap. The simulated 2019 data are not used."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/wasteRussia*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "project"      # team study (hackathon 2019): neutral Q-Stat project credit, team credits stay in the report
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: мусоросортировочный завод с конвейером и контейнерами для вторсырья"
+en = "Illustration: a waste sorting plant with a conveyor and recycling containers"

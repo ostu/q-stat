@@ -41,3 +41,12 @@ en = ["All three voting days, including the repeat election of 16 Dec 2018", "Ne
 [update]
 ru = "Нейтральное сравнение трёх дней голосования по протоколам УИК: явка, кандидаты, территории, статистические свойства."
 en = "A neutral comparison of the three voting days from precinct protocols: turnout, candidates, territories, statistical properties."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/voting2018*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: прозрачная избирательная урна на фоне Владивостока и карты Приморья"
+en = "Illustration: a transparent ballot box against Vladivostok and a map of Primorye"

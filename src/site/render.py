@@ -9,6 +9,7 @@ from datetime import datetime
 
 from . import config as C
 from .covers import image_size
+from . import study_covers
 from .htmlclean import plain_text
 
 E = html.escape
@@ -92,7 +93,22 @@ class Renderer:
     def cover(self, key):
         return f"/assets/covers/{key}.svg"
 
+    def study_cover_img(self, s, lang, card=True):
+        """Approved cover (study_covers.py); the generated SVG only for a study that has none yet."""
+        if study_covers.has_cover(s):
+            if card:
+                return study_covers.card_img(s, "study-card__cover", "(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px")
+            return study_covers.page_img(s, lang, "study-page__cover")
+        cls = "study-card__cover" if card else "study-page__cover"
+        return (f'<img class="{cls}" src="{self.cover("study-" + s["id"])}" alt="" width="800" height="450"'
+                + (' loading="lazy" decoding="async">' if card else ">"))
+
     def og(self, key):
+        """Social preview: the approved cover for a study ("study-<id>"), a generated picture otherwise."""
+        if key.startswith("study-"):
+            s = self.site.study(key[len("study-"):])
+            if s and study_covers.has_cover(s):
+                return study_covers.files(s["id"])["og"]
         return f"/assets/og/{key}.png"
 
     # ------------------------------------------------------------------ page shell
@@ -239,7 +255,7 @@ f'<li><button type="button" class="linklike" data-consent-settings>{E(self.t(lan
         updated = datetime.fromisoformat(s["updated"])
         return f"""<article class="study-card {cls}" data-theme-filter="{E(s["theme"])}" data-study="{E(s["id"])}">
 <a class="study-card__link" href="{target}">
-<img class="study-card__cover" src="{self.cover("study-" + s["id"])}" alt="" width="800" height="450" loading="lazy" decoding="async">
+{self.study_cover_img(s, lang, card=True)}
 <{heading} class="study-card__title">{E(s["title"][lang])}</{heading}></a>
 <p class="study-card__q">{E(s["question"][lang])}</p>{kpis}
 <p class="study-card__meta"><span>{E(theme_label)}</span> · <span>{E(self.t(lang, "study_period"))}: {E(s["period"])}</span> · <span>{E(self.t(lang, "study_updated"))} {short_date(updated, lang)}</span></p>
@@ -324,7 +340,7 @@ f'<li><button type="button" class="linklike" data-consent-settings>{E(self.t(lan
         main = f"""<article class="study-page">
 <header class="page-head"><p class="eyebrow">{E(self.t(lang, "studies_title"))}</p><h1>{E(s["title"][lang])}</h1>
 <p class="lead">{E(s["question"][lang])}</p></header>
-<img class="study-page__cover" src="{self.cover("study-" + s["id"])}" alt="" width="800" height="450">
+{self.study_cover_img(s, lang, card=False)}
 <p class="notice notice--info"><strong>{E(status)}.</strong> {E(note)}</p>
 <dl class="facts"><dt>{E(self.t(lang, "study_period"))}</dt><dd>{E(s["period"])}</dd>
 <dt>{E(self.t(lang, "study_geo"))}</dt><dd>{E(s["geography"][lang])}</dd>

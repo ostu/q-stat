@@ -113,7 +113,11 @@ def test_team_names_only_for_the_confirmed_team():
     allowed = {_meta()[pid] for pid in PUTYOVKA}
     for f in list(C.POSTS.rglob("*")) + list(C.CONTENT.glob("*.toml")) + list(C.STUDIES.glob("*.toml")):
         if f.is_file() and f.parent not in allowed:
-            assert not _tokens(f.read_text(encoding="utf-8")) & TEAM_TOKEN_HASHES, f.name
+            text = f.read_text(encoding="utf-8")
+            if f == C.CONTENT / "site.toml":   # [author]: the owner's own name for the cover credit (owner, 03.12.2026)
+                start = text.index("\n[author]\n")
+                text = text[:start] + text[text.index("\n[", start + 1):]
+            assert not _tokens(text) & TEAM_TOKEN_HASHES, f.name
     for pid in (270, 282):
         m = tomllib.loads((_meta()[pid] / "meta.toml").read_text(encoding="utf-8"))
         assert m["team_names_withheld"] >= 3

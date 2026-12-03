@@ -41,3 +41,12 @@ en = ["Series extended to 2025 using official Interior Ministry totals", "Crash 
 [update]
 ru = "Исследование пересобрано по официальным данным за 2015–2025 годы: динамика, регионы, типы происшествий, география. Карточки ДТП используются только в виде агрегатов."
 en = "The study is rebuilt on official data for 2015–2025: trends, regions, crash types and geography. Crash cards are used in aggregated form only."
+
+# Approved cover (REPORT_DESIGN_STANDARD §9): web/assets/covers/dtp*.{webp,jpg}, prepared by tools/prepare_covers.py.
+[cover]
+credit = "author"      # individual study
+repo = "https://github.com/ostu/q-stat"
+
+[cover.alt]
+ru = "Иллюстрация: вечерняя дорога с автомобилями и знаком аварийной остановки, карта России"
+en = "Illustration: an evening road with cars and a warning triangle, a map of Russia"

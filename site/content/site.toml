@@ -5,6 +5,15 @@ since = 2018
 github = "https://github.com/q-stat-ru"
 text_status = "draft"   # draft | approved — new 2026 texts (home, about, methodology, study cards)
 
+# Authorship line on the report covers (REPORT_DESIGN_STANDARD §9). Spelling of the name in both languages
+# given by the owner on 03.12.2026; team studies use the neutral project line instead (studies/*.toml [cover] credit).
+[author]
+ru = "Алексей Федорищев"
+en = "Aleksei Fedorishchev"
+repo = "https://github.com/ostu/q-stat"
+project_ru = "Проект Q-Stat"
+project_en = "Q-Stat project"
+
 [tagline]   # WEB-D2 default
 ru = "Независимая аналитика открытых данных"
 en = "Independent open-data analytics"
