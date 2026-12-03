@@ -16,6 +16,7 @@
 !/start-site.cmd
 !/check-site.cmd
 !/check-release.cmd
+!/deploy-production.ps1
 !/site/
 !/pytest.ini
 !/src/

@@ -14,3 +14,7 @@ site/** text eol=lf
 *.gif binary
 site/media/** binary
 *.webp binary
+# Deployment: the server helper and the pinned host keys are sent/read byte-exact
+tools/deploy/remote.py text eol=lf
+tools/deploy/known_hosts text eol=lf
+*.ps1 text eol=crlf

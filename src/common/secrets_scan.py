@@ -28,7 +28,7 @@ PATTERNS = {
 # IPv4-looking strings that are not addresses in our artifacts (version numbers, localhost)
 IPV4_ALLOW = re.compile(r"^(127\.0\.0\.1|0\.0\.0\.0|\d+\.\d+\.\d+\.\d+)$")
 TEXT_SUFFIXES = {".py", ".js", ".mjs", ".css", ".html", ".json", ".md", ".txt", ".cmd", ".bat", ".ini",
-                 ".toml", ".cfg", ".yml", ".yaml", ".csv", ".svg", ".gitignore", ".gitattributes"}
+                 ".toml", ".cfg", ".yml", ".yaml", ".csv", ".svg", ".gitignore", ".gitattributes", ".ps1"}
 
 
 def _ipv4_is_suspicious(s: str) -> bool:

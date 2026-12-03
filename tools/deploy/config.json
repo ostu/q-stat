@@ -1,0 +1,61 @@
+{
+ "_comment": "Q-Stat automated deployment (deploy-production.ps1). No secrets here: the private key stays in the user's .ssh folder and is only referenced by path. Paths on the server are fixed in tools/deploy/remote.py (TARGETS) and must match 'docroot' below.",
+ "ssh": {
+  "host": "s137.webhost1.ru",
+  "port": 9999,
+  "user": "u946446",
+  "identity": "~/.ssh/q-stat-deploy",
+  "known_hosts": "tools/deploy/known_hosts",
+  "connect_timeout": 20,
+  "min_interval": 8
+ },
+ "require_branch": "main",
+ "required_files": [
+  ".htaccess", "index.html", "404.html", "robots.txt", "sitemap.xml", "en/index.html", "reports/index.html",
+  "articles/index.html", "privacy/index.html", "assets/site/site.css", "assets/vendor/echarts/echarts.min.js",
+  "reports/almaty-air/index.html", "reports/almaty-air/app.js", "reports/coronavirus/index.html",
+  "reports/cs2-tournament/index.html", "reports/dtp/index.html", "reports/hs-duels/index.html",
+  "reports/long-term/index.html", "reports/panoramas/index.html", "reports/voting2018/index.html",
+  "reports/waste/index.html", "reports/wasteRussia/index.html"
+ ],
+ "carry": [".well-known/", "google*.html", "yandex_*.html"],
+ "drop_ok": ["site-ispmanager.tar.gz", "site.zip", "error_log"],
+ "keep_backups": 3,
+ "smoke": {
+  "delay": 0.4,
+  "rounds": 4,
+  "wait": 10,
+  "changed_files_to_check": 12,
+  "checks": [
+   {"url": "/", "file": "index.html", "type": "text/html"},
+   {"url": "/en/", "file": "en/index.html"},
+   {"url": "/reports/", "file": "reports/index.html"},
+   {"url": "/articles/", "file": "articles/index.html"},
+   {"url": "/privacy/", "file": "privacy/index.html"},
+   {"url": "/robots.txt", "file": "robots.txt"},
+   {"url": "/sitemap.xml", "file": "sitemap.xml"},
+   {"url": "/assets/site/site.css", "file": "assets/site/site.css", "type": "text/css"},
+   {"url": "/assets/vendor/echarts/echarts.min.js", "file": "assets/vendor/echarts/echarts.min.js", "type": "javascript"},
+   {"url": "/reports/almaty-air/app.js", "file": "reports/almaty-air/app.js", "type": "javascript"},
+   {"url": "/qstat-deploy-smoke-missing-page/", "status": [404]},
+   {"url": "/.htaccess", "status": [403, 404, 410]},
+   {"url": "/q-stat-deploy/", "status": [404]}
+  ]
+ },
+ "targets": {
+  "production": {
+   "site_url": "https://q-stat.ru",
+   "docroot": "/var/www/u946446/data/www/q-stat.ru",
+   "disk_budget_mb": 2048,
+   "min_free_mb": 1024,
+   "watchdog_seconds": 900
+  },
+  "sandbox": {
+   "site_url": null,
+   "docroot": "/var/www/u946446/data/q-stat-deploy-sandbox/www/q-stat.ru",
+   "disk_budget_mb": 2048,
+   "min_free_mb": 1024,
+   "watchdog_seconds": 45
+  }
+ }
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 from src.common.secrets_scan import scan_paths
 
 ROOT = Path(__file__).resolve().parents[1]
-NEW_ARTIFACTS = ["src", "web", "tests", "tools", "_docs", "_diagnostics", "start-report.cmd", "README.md",
+NEW_ARTIFACTS = ["src", "web", "tests", "tools", "_docs", "_diagnostics", "start-report.cmd", "deploy-production.ps1", "README.md",
                  "requirements-dev.txt", ".gitignore", "pytest.ini"]
 FORBIDDEN_SUFFIXES = {".pbix", ".pbit", ".xls", ".xlsx", ".ods", ".kml", ".kmz", ".rda", ".pdf"}
 HISTORICAL_DIRS = ["_common_info", "coronavirus", "dtp", "hs-duels", "long-term_constructions", "Panoramas",
