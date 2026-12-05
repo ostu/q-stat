@@ -48,7 +48,7 @@ TARGETS = {
 # Never written, moved or deleted — in the real www/ and (as decoys) in the sandbox www/.
 PROTECTED_NAMES = ("drom.dtree.ru", "dtree.ru", "ostu.games", "pano.dtree.ru", "ss.dtree.ru", "sw.dtree.ru",
                    "q-stat-backup-20261201", "q-stat-wordpress-backup-20261129")
-ID_RX = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{7,12}$")
+ID_RX = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{7,12}(-[0-9a-f]{6})?$")   # time-commit[-random]
 SHA_RX = re.compile(r"^[0-9a-f]{64}$")
 SUBDIRS = ("staging", "backups", "logs", "state")
 RENAME_EXCHANGE = 2
@@ -365,22 +365,40 @@ def drop_lease(t: dict, deploy: str) -> None:
         os.unlink(guard(t["root"] + "/state/lock.json", t))
 
 
+_MUTEX = {"fd": None, "depth": 0}
+
+
 class Mutex:
-    """Short exclusive lock around every state change (deploy script, watchdog, rollback)."""
+    """One exclusive lock (flock on state/mutex) held for the WHOLE of every state-changing command — begin,
+    prepare, switch, confirm, rollback, finish/unlock — and by the watchdog when it acts. So reading the state,
+    deciding and changing files is never interleaved with another operation. Re-entrant within a process."""
 
     def __init__(self, t: dict):
         self.path = guard(t["root"] + "/state/mutex", t)
 
     def __enter__(self):
-        import fcntl
-        self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
-        fcntl.flock(self.fd, fcntl.LOCK_EX)
+        if _MUTEX["depth"] == 0:
+            import fcntl
+            fd = os.open(self.path, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            _MUTEX["fd"] = fd
+        _MUTEX["depth"] += 1
         return self
 
     def __exit__(self, *exc):
-        import fcntl
-        fcntl.flock(self.fd, fcntl.LOCK_UN)
-        os.close(self.fd)
+        _MUTEX["depth"] -= 1
+        if _MUTEX["depth"] == 0:
+            import fcntl
+            fcntl.flock(_MUTEX["fd"], fcntl.LOCK_UN)
+            os.close(_MUTEX["fd"])
+            _MUTEX["fd"] = None
+
+
+def forget_inherited_mutex() -> None:
+    """In a forked child: drop the parent's mutex descriptor without unlocking it (the parent still holds it)."""
+    if _MUTEX["fd"] is not None:
+        os.close(_MUTEX["fd"])
+    _MUTEX["fd"], _MUTEX["depth"] = None, 0
 
 
 def set_phase(t: dict, deploy: str, phase: str, **extra) -> dict:
@@ -393,34 +411,46 @@ def set_phase(t: dict, deploy: str, phase: str, **extra) -> dict:
     return j
 
 
-def exchange(a: str, b: str) -> str:
-    """Atomically swap two directories (same filesystem). Returns 'exchange' or 'rename' (fallback)."""
+_NO_EXCHANGE = {"on": False}            # sandbox test fault: behave as if the kernel had no RENAME_EXCHANGE
+
+
+def exchange(a: str, b: str) -> None:
+    """Atomically swap two directories with renameat2(RENAME_EXCHANGE): one system call, either both names
+    are swapped or nothing changed. There is deliberately NO fallback (a sequence of renames could leave the
+    site missing halfway): without the system call the operation is refused."""
     import ctypes
     libc = ctypes.CDLL(None, use_errno=True)
     fn = getattr(libc, "renameat2", None)
-    if fn is not None:
-        AT_FDCWD = -100
-        rc = fn(AT_FDCWD, a.encode(), AT_FDCWD, b.encode(), RENAME_EXCHANGE)
-        if rc == 0:
-            return "exchange"
+    if fn is None or _NO_EXCHANGE["on"]:
+        raise Refused("atomic directory exchange (renameat2 RENAME_EXCHANGE) is not available on this server")
+    AT_FDCWD = -100
+    rc = fn(AT_FDCWD, a.encode(), AT_FDCWD, b.encode(), RENAME_EXCHANGE)
+    if rc != 0:
         err = ctypes.get_errno()
-        if err not in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP):
-            raise OSError(err, os.strerror(err), a)
-    # fallback: three renames through a temporary name next to `a` (window of microseconds)
-    tmp = a + ".swap"
-    os.rename(a, tmp)
+        if err in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP):
+            raise Refused(f"atomic directory exchange is not supported here: {os.strerror(err)}")
+        raise OSError(err, os.strerror(err), a)
+
+
+def check_exchange_supported(t: dict, deploy: str) -> None:
+    """Swap two empty test folders in staging/<id>/ — proves the exchange works on this filesystem before the
+    live folder is touched."""
+    base = guard(t["root"] + "/staging/" + check_id(deploy), t)
+    a, b = base + "/xchg-a", base + "/xchg-b"
+    for d in (a, b):
+        if os.path.lexists(d):
+            os.rmdir(d)
+        os.mkdir(d, 0o700)
+    open(a + "/A", "w").close()
     try:
-        os.rename(b, a)
-    except Exception:
-        os.rename(tmp, a)
-        raise
-    try:
-        os.rename(tmp, b)
-    except Exception:
-        os.rename(a, b)
-        os.rename(tmp, a)
-        raise
-    return "rename"
+        exchange(a, b)
+        if not os.path.exists(b + "/A") or os.path.exists(a + "/A"):
+            raise Refused("atomic directory exchange did not swap the test folders")
+    finally:
+        for d in (a, b):
+            if os.path.exists(d + "/A"):
+                os.unlink(d + "/A")
+            os.rmdir(d)
 
 
 _SAVED_SIGNALS: dict = {}
@@ -481,20 +511,6 @@ def cmd_probe(t: dict, p: dict) -> dict:
     return {"ok": not problems, "problems": problems, "info": info}
 
 
-def list_backups(t: dict) -> list:
-    d = t["root"] + "/backups"
-    if not os.path.isdir(d):
-        return []
-    out = []
-    for name in sorted(os.listdir(d), reverse=True):
-        if ID_RX.match(name):
-            meta = read_json(f"{d}/{name}/BACKUP.json", {}) or {}
-            out.append({"id": name, "kind": meta.get("kind"), "content": meta.get("content"),
-                        "files": meta.get("files"), "bytes": meta.get("bytes"),
-                        "has_site": os.path.isdir(f"{d}/{name}/site")})
-    return out
-
-
 def cmd_begin(t: dict, p: dict) -> dict:
     deploy = check_id(p["deploy"])
     if p.get("expect_docroot") != t["docroot"]:
@@ -502,13 +518,16 @@ def cmd_begin(t: dict, p: dict) -> dict:
     mkdir_safe(t["root"], t, allow_root=True)
     for sub in SUBDIRS:
         mkdir_safe(t["root"] + "/" + sub, t)
-    j = read_json(t["root"] + "/state/journal.json", {}) or {}
-    if j.get("phase") in ("switching", "switched"):
-        raise Refused(f"deployment {j.get('deploy')} was interrupted after the switch (phase {j['phase']}); "
-                      "run -Status and -Rollback first")
-    take_lease(t, deploy, {"client": p.get("client", "?"), "commit": p.get("commit")})
-    mkdir_safe(t["root"] + "/staging/" + deploy, t)
     with Mutex(t):
+        j = read_json(t["root"] + "/state/journal.json", {}) or {}
+        if j.get("phase") in UNSETTLED:
+            raise Refused(f"deployment {j.get('deploy')} was interrupted (phase {j['phase']}); "
+                          "run -Status, then -Rollback or -Unlock as it says")
+        take_lease(t, deploy, {"client": p.get("client", "?"), "commit": p.get("commit")})
+        if os.path.lexists(t["root"] + "/staging/" + deploy):
+            drop_lease(t, deploy)
+            raise Refused(f"staging/{deploy} already exists")
+        mkdir_safe(t["root"] + "/staging/" + deploy, t)
         set_phase(t, deploy, "begun", commit=p.get("commit"))
     log(t, deploy, "begin", commit=p.get("commit"), client=p.get("client"))
     return {"ok": True, "staging": t["root"] + "/staging/" + deploy}
@@ -625,19 +644,21 @@ def cmd_prepare(t: dict, p: dict) -> dict:
         expected[rel] = sha256_file(dest)
         if expected[rel] != live["files"][rel]:
             raise Refused(f"carry-over copy differs: {rel}")
-    os.rename(tmp, st_dir + "/site")
+    # PLAN.json is written before staging/<id>/site appears: whoever finds that folder can check that it is the
+    # candidate (expected_digest) — the only thing ever removed from staging (see safe_staging_removal()).
     plan = {"deploy": deploy, "commit": mf.get("commit"), "expected": expected,
             "expected_digest": manifest_digest(expected), "new_digest": manifest_digest(files),
-            "live_digest": manifest_digest(live["files"]), "live_fingerprint": quick_fingerprint(doc),
+            "live_digest": manifest_digest(live["files"]), "live_files": live["files"], "live_bytes": live["bytes"],
+            "live_fingerprint": quick_fingerprint(doc),
             "diff": diff_summary(live["files"], expected), "carry": ex["carry"], "drop": ex["drop"],
             "archive_sha256": p["archive_sha256"], "files": len(expected), "bytes": got["bytes"]}
     write_json(st_dir + "/PLAN.json", plan, t)
-    with Mutex(t):
-        set_phase(t, deploy, "prepared", commit=mf.get("commit"))
+    os.rename(tmp, st_dir + "/site")
+    set_phase(t, deploy, "prepared", commit=mf.get("commit"))
     d = plan["diff"]
     log(t, deploy, "prepared", files=len(expected), added=len(d["added"]), changed=len(d["changed"]),
         removed=len(d["removed"]), carry=ex["carry"], drop=ex["drop"])
-    return {"ok": True, "plan": {k: v for k, v in plan.items() if k != "expected"}}
+    return {"ok": True, "plan": {k: v for k, v in plan.items() if k not in ("expected", "live_files")}}
 
 
 def cmd_switch(t: dict, p: dict) -> dict:
@@ -651,39 +672,51 @@ def cmd_switch(t: dict, p: dict) -> dict:
         raise Refused("nothing prepared for this deployment")
     if quick_fingerprint(doc) != plan["live_fingerprint"]:
         raise Refused("the live site changed after `prepare` (someone uploaded files?) — start again")
+    if tree_digest(new_site) != plan["expected_digest"]:
+        raise Refused("the prepared folder no longer matches the plan — start again")
+    check_exchange_supported(t, deploy)                   # before anything live changes (no non-atomic fallback)
     bdir = t["root"] + "/backups/" + deploy
     mkdir_safe(bdir, t)
     cur = read_json(t["root"] + "/state/current.json")
+    # Everything needed to recover is on disk BEFORE the live folder changes: the manifest of the version that
+    # is live now (verified at prepare, unchanged since — fingerprint above) and both digests in the journal.
+    write_json(bdir + "/MANIFEST.json", plan["live_files"], t)
+    write_json(bdir + "/BACKUP.json", {
+        "kind": "previous", "replaced_by": deploy, "created": now(), "state": "pending",
+        "content": {"deploy": cur.get("deploy") if cur else None, "commit": cur.get("commit") if cur else None,
+                    "digest": plan["live_digest"],
+                    "note": None if cur else "site uploaded before automated deployment"},
+        "files": len(plan["live_files"]), "bytes": plan.get("live_bytes")}, t)
+    seconds = int(p.get("watchdog_seconds", 0))
+    fault = p.get("fault") if p.get("_target") == "sandbox" else None
     critical_signals(True)
     try:
-        with Mutex(t):
-            set_phase(t, deploy, "switching", backup=bdir)
-            os.chmod(new_site, 0o755)
-            t0 = time.time()
-            try:
-                how = exchange(new_site, doc)        # new site is live now; the old one is at staging/<id>/site
-            except OSError as e:
-                set_phase(t, deploy, "switch_failed", error=str(e))
-                os.rmdir(bdir)
-                log(t, deploy, "switch_failed", error=str(e))
-                raise Refused(f"switch failed, the live site was not changed: {e}")
-            ms = round((time.time() - t0) * 1000, 3)
-            os.rename(new_site, guard(bdir + "/site", t))
-            set_phase(t, deploy, "switched", backup=bdir, docroot_inode=os.lstat(doc).st_ino,
-                      watchdog_deadline=int(time.time()) + int(p.get("watchdog_seconds", 900)))
+        set_phase(t, deploy, "switching", backup=bdir, old_digest=plan["live_digest"],
+                  new_digest=plan["expected_digest"], watchdog_deadline=int(time.time()) + seconds if seconds else None)
+        if seconds > 0:                                   # armed before the first change of the live folder
+            spawn_watchdog(t, deploy, seconds)
+        if fault == "crash_before_exchange":
+            os._exit(9)
+        os.chmod(new_site, 0o755)
+        t0 = time.time()
+        try:
+            exchange(new_site, doc)                       # new site is live now; the old one is at staging/<id>/site
+        except Exception as e:                            # noqa: BLE001 — renameat2 failed: nothing was swapped
+            set_phase(t, deploy, "switch_failed", error=str(e))
+            remove_pending_backup(t, bdir)
+            log(t, deploy, "switch_failed", error=str(e))
+            raise Refused(f"switch failed, the live site was not changed: {e}")
+        ms = round((time.time() - t0) * 1000, 3)
+        if fault == "crash_after_exchange":
+            os._exit(9)
+        os.rename(new_site, guard(bdir + "/site", t))
+        mark_backup_complete(t, bdir)
+        set_phase(t, deploy, "switched", backup=bdir, old_digest=plan["live_digest"],
+                  new_digest=plan["expected_digest"], watchdog_deadline=int(time.time()) + seconds if seconds else None)
     finally:
         critical_signals(False)
-    old = tree_manifest(bdir + "/site")
-    write_json(bdir + "/BACKUP.json", {
-        "kind": "previous", "replaced_by": deploy, "created": now(),
-        "content": {"deploy": cur.get("deploy") if cur else None, "commit": cur.get("commit") if cur else None,
-                    "digest": manifest_digest(old["files"]),
-                    "note": None if cur else "site uploaded before automated deployment"},
-        "files": len(old["files"]), "bytes": old["bytes"]}, t)
-    write_json(bdir + "/MANIFEST.json", old["files"], t)
+    how = "exchange"
     log(t, deploy, "switched", method=how, ms=ms, backup=bdir, previous=cur.get("commit") if cur else None)
-    if int(p.get("watchdog_seconds", 0)) > 0:
-        spawn_watchdog(t, deploy, int(p["watchdog_seconds"]), os.lstat(doc).st_ino, p.get("_target"))
     res = {"ok": True, "method": how, "switch_ms": ms, "backup": bdir}
     if p.get("check"):
         res.update(checks_after(t, p, deploy, "plan"))
@@ -765,9 +798,75 @@ def cmd_http_smoke(t: dict, p: dict) -> dict:
     return dict(res, ok=res["ok"])
 
 
+# ------------------------------------------------------------------------------------ backups & recovery
+
+UNSETTLED = ("switching", "switched", "rolling_back")
+STAGING_ENTRIES = {"site.tar.gz", "manifest.json", "PLAN.json", "site", "site.tmp", "xchg-a", "xchg-b"}
+
+
+def tree_digest(top: str) -> str | None:
+    """Digest over the SHA-256 of every file under `top`; None if it is not a plain tree (missing, link, special)."""
+    if not os.path.isdir(top) or os.path.islink(top):
+        return None
+    m = tree_manifest(top)
+    if m["links"] or m["special"]:
+        return None
+    return manifest_digest(m["files"])
+
+
+def mark_backup_complete(t: dict, bdir: str) -> None:
+    meta = read_json(bdir + "/BACKUP.json", {}) or {}
+    write_json(bdir + "/BACKUP.json", dict(meta, state="complete"), t)
+
+
+def remove_pending_backup(t: dict, bdir: str) -> None:
+    """After a refused switch: remove the metadata written for it. Never touches a folder that holds a site."""
+    bdir = guard(bdir, t)
+    if os.path.lexists(bdir + "/site"):
+        return
+    for n in ("BACKUP.json", "MANIFEST.json"):
+        if os.path.isfile(bdir + "/" + n) and not os.path.islink(bdir + "/" + n):
+            os.unlink(bdir + "/" + n)
+    if os.path.isdir(bdir) and not os.listdir(bdir):
+        os.rmdir(bdir)
+
+
+def verified_backup(t: dict, backup_id: str) -> tuple:
+    """A backup is restored only if it is registered (BACKUP.json, state complete), has its site folder and every
+    file of that folder matches MANIFEST.json — checked BEFORE the live folder is touched."""
+    bdir = guard(t["root"] + "/backups/" + check_id(backup_id), t)
+    bsite = guard(bdir + "/site", t)
+    meta = read_json(bdir + "/BACKUP.json")
+    mf = read_json(bdir + "/MANIFEST.json")
+    if not meta or meta.get("state") != "complete" or not isinstance(mf, dict):
+        raise Refused(f"backup {backup_id} is not complete (BACKUP.json/MANIFEST.json) — the live site was not changed")
+    if tree_digest(bsite) != manifest_digest(mf):
+        raise Refused(f"backup {backup_id} is damaged or incomplete (its files differ from MANIFEST.json) — "
+                      "the live site was not changed")
+    return bdir, bsite, meta, mf
+
+
+def list_backups(t: dict) -> list:
+    d = t["root"] + "/backups"
+    if not os.path.isdir(d):
+        return []
+    out = []
+    for name in sorted(os.listdir(d), reverse=True):
+        if ID_RX.match(name):
+            meta = read_json(f"{d}/{name}/BACKUP.json", {}) or {}
+            out.append({"id": name, "kind": meta.get("kind"), "state": meta.get("state"),
+                        "content": meta.get("content"), "files": meta.get("files"), "bytes": meta.get("bytes"),
+                        "has_site": os.path.isdir(f"{d}/{name}/site")})
+    return out
+
+
 def finish_backups(t: dict, keep: int, protect: str) -> list:
+    """Retention is OFF by default (keep_backups = 0): the owner removes old backups by hand. When enabled, only
+    registered, complete backups made by this tool are removed (never a folder merely named like one)."""
+    if keep <= 0:
+        return []
     removed = []
-    ours = [b for b in list_backups(t)]
+    ours = [b for b in list_backups(t) if b["state"] == "complete" and b["kind"] in ("previous", "rolled-back")]
     for b in ours[keep:]:
         if b["id"] == protect:
             continue
@@ -776,12 +875,92 @@ def finish_backups(t: dict, keep: int, protect: str) -> list:
     return removed
 
 
+def safe_staging_removal(t: dict, deploy: str) -> bool:
+    """Remove staging/<id> — only when it provably holds nothing but the upload and the prepared CANDIDATE
+    (re-creatable from Git): staging/<id>/site must match PLAN.json's expected digest. Anything else (for example
+    the previous live version left there by an interrupted switch) -> Refused, nothing removed."""
+    st = guard(t["root"] + "/staging/" + check_id(deploy), t)
+    if not os.path.lexists(st):
+        return False
+    doc = t["docroot"]
+    if not os.path.isdir(doc) or os.path.islink(doc):
+        raise Refused("the live folder is missing or not a directory — nothing was removed (see DEPLOYMENT.md §5)")
+    unknown = sorted(set(os.listdir(st)) - STAGING_ENTRIES)
+    if unknown:
+        raise Refused(f"staging/{deploy} holds unexpected entries {unknown[:5]} — nothing was removed")
+    if os.path.lexists(st + "/site"):
+        plan = read_json(st + "/PLAN.json") or {}
+        if tree_digest(st + "/site") != plan.get("expected_digest"):
+            raise Refused(f"staging/{deploy}/site is not the prepared candidate (it may be the previous live "
+                          "version) — nothing was removed (see DEPLOYMENT.md §5)")
+    safe_rmtree(st, t)
+    return True
+
+
+def settle(t: dict, apply: bool) -> dict:
+    """Find out what really happened to an interrupted switch or rollback by comparing the actual folders with the
+    digests written to the journal BEFORE the live folder was touched. apply=True puts the records in order
+    (renames only inside the deploy root, deletes nothing). Anything that does not match exactly -> 'ambiguous',
+    nothing is changed and the owner follows the manual recovery in DEPLOYMENT.md §5."""
+    root = t["root"]
+    j = read_json(root + "/state/journal.json", {}) if os.path.isdir(root + "/state") else {}
+    j = j or {}
+    ph, deploy = j.get("phase"), j.get("deploy")
+    if ph not in ("switching", "rolling_back"):
+        return {"state": "settled", "phase": ph}
+    D = tree_digest(t["docroot"])
+    if ph == "switching":
+        bdir = guard(j["backup"], t)
+        st_site, b_site = root + "/staging/" + deploy + "/site", bdir + "/site"
+        S = tree_digest(st_site) if os.path.lexists(st_site) else None
+        B = tree_digest(b_site) if os.path.lexists(b_site) else None
+        old, new = j.get("old_digest"), j.get("new_digest")
+        # checked first: if both versions are identical, either reading is content-safe; this one needs no rollback
+        if D == old and S == new and B is None:
+            if apply:
+                set_phase(t, deploy, "switch_failed", error="interrupted before the exchange")
+                remove_pending_backup(t, bdir)
+                log(t, deploy, "settled", result="switch_failed")
+            return {"state": "switch_failed", "deploy": deploy,
+                    "detail": "the switch did not happen, the live site was not changed — run -Unlock"}
+        if D == new and ((S == old and B is None) or (B == old and S is None)):
+            if apply:
+                if S is not None:
+                    os.rename(guard(st_site, t), guard(b_site, t))
+                mark_backup_complete(t, bdir)
+                set_phase(t, deploy, "switched", backup=bdir, old_digest=old, new_digest=new,
+                          watchdog_deadline=None, settled=now())
+                log(t, deploy, "settled", result="switched")
+            return {"state": "switched", "deploy": deploy,
+                    "detail": "the switch happened: the new version is live and unconfirmed, the previous version "
+                              "is kept in backups/" + deploy + " — run -Rollback (or publish again)"}
+        return {"state": "ambiguous", "deploy": deploy, "phase": ph, "live": D, "staging_site": S, "backup_site": B,
+                "expected_old": old, "expected_new": new}
+    bdir = guard(j["backup"], t)
+    B = tree_digest(bdir + "/site")
+    R, A = j.get("restore_digest"), j.get("away_digest")
+    if D == R and B == A:
+        if apply:
+            finish_rollback_records(t, deploy, bdir, j)
+            log(t, deploy, "settled", result="rolled_back")
+        return {"state": "rolled_back", "deploy": deploy, "detail": "the rollback happened; records completed"}
+    if D == A and B == R:
+        if apply:
+            prev = j.get("prev") or {}
+            set_phase(t, prev.get("deploy") or deploy, prev.get("phase") or "aborted")
+            log(t, deploy, "settled", result="rollback_not_done")
+        return {"state": "rollback_not_done", "deploy": deploy,
+                "detail": "the rollback did not happen, the live site was not changed"}
+    return {"state": "ambiguous", "deploy": deploy, "phase": ph, "live": D, "backup_site": B,
+            "expected_restore": R, "expected_away": A}
+
+
 def cmd_confirm(t: dict, p: dict) -> dict:
     deploy = check_id(p["deploy"])
-    own_lease(t, deploy)
-    st_dir = t["root"] + "/staging/" + deploy
-    plan = read_json(st_dir + "/PLAN.json")
     with Mutex(t):
+        own_lease(t, deploy)
+        st_dir = t["root"] + "/staging/" + deploy
+        plan = read_json(st_dir + "/PLAN.json")
         j = read_json(t["root"] + "/state/journal.json", {}) or {}
         if j.get("deploy") != deploy or j.get("phase") != "switched":
             raise Refused(f"cannot confirm: journal is {j.get('deploy')} / {j.get('phase')}")
@@ -791,126 +970,160 @@ def cmd_confirm(t: dict, p: dict) -> dict:
             "time": now(), "smoke": p.get("smoke_summary")}, t)
         write_json(t["root"] + "/state/current-manifest.json", plan["expected"], t)
         set_phase(t, deploy, "confirmed")
-    removed = finish_backups(t, int(p.get("keep", 3)), deploy)
-    safe_rmtree(st_dir, t)
-    drop_lease(t, deploy)
+        removed = finish_backups(t, int(p.get("keep", 0) or 0), deploy)
+        safe_staging_removal(t, deploy)
+        drop_lease(t, deploy)
     log(t, deploy, "confirmed", removed_backups=removed)
     return {"ok": True, "removed_backups": removed}
 
 
 def do_rollback(t: dict, deploy: str, backup_id: str, reason: str) -> dict:
-    """Swap the document root with backups/<backup_id>/site. Caller holds the mutex and the lease."""
-    bdir = guard(t["root"] + "/backups/" + check_id(backup_id), t)
-    bsite = guard(bdir + "/site", t)
+    """Swap the document root with backups/<backup_id>/site. Caller holds the mutex and the lease. The backup is
+    verified completely before the swap; the journal records both digests first, so an interruption can be
+    settled from the actual folders (settle())."""
+    bdir, bsite, meta, restored = verified_backup(t, backup_id)
     doc = guard(t["docroot"], t, allow_docroot=True)
-    meta = read_json(bdir + "/BACKUP.json")
-    if not meta or not os.path.isdir(bsite) or os.path.islink(bsite):
-        raise Refused(f"backup {backup_id} has no site")
+    away_digest = tree_digest(doc)
+    if away_digest is None:
+        raise Refused("the live folder is not a plain directory tree — nothing was changed (see DEPLOYMENT.md §5)")
+    j0 = read_json(t["root"] + "/state/journal.json", {}) or {}
     cur = read_json(t["root"] + "/state/current.json")
+    plan = read_json(t["root"] + "/staging/" + deploy + "/PLAN.json") if ID_RX.match(deploy) else None
+    away_content = ({"deploy": deploy, "commit": plan.get("commit"), "digest": away_digest,
+                     "note": "failed deployment"} if plan and away_digest == plan.get("expected_digest") else
+                    {"deploy": cur.get("deploy") if cur else None, "commit": cur.get("commit") if cur else None,
+                     "digest": away_digest})
     critical_signals(True)
     try:
-        set_phase(t, deploy, "rolling_back", backup=bdir)
-        how = exchange(bsite, doc)
-        set_phase(t, deploy, "rolled_back", backup=bdir, reason=reason)
+        set_phase(t, deploy, "rolling_back", backup=bdir, restore_digest=manifest_digest(restored),
+                  away_digest=away_digest, restore_content=meta.get("content") or {}, away_content=away_content,
+                  restore_created=meta.get("created"), prev={"deploy": j0.get("deploy"), "phase": j0.get("phase")},
+                  reason=reason)
+        try:
+            exchange(bsite, doc)
+        except Exception:
+            set_phase(t, j0.get("deploy") or deploy, j0.get("phase") or "aborted")
+            raise
+        j = read_json(t["root"] + "/state/journal.json", {}) or {}
+        res = finish_rollback_records(t, deploy, bdir, j, restored)
     finally:
         critical_signals(False)
-    # the backup folder now holds the version we rolled away from
-    away = tree_manifest(bsite)
-    restored = read_json(bdir + "/MANIFEST.json", {})
-    plan = read_json(t["root"] + "/staging/" + deploy + "/PLAN.json") if ID_RX.match(deploy) else None
-    away_content = ({"deploy": deploy, "commit": plan.get("commit"), "digest": manifest_digest(away["files"]),
-                     "note": "failed deployment"} if plan and
-                    manifest_digest(away["files"]) == plan.get("expected_digest") else
-                    {"deploy": cur.get("deploy") if cur else None, "commit": cur.get("commit") if cur else None,
-                     "digest": manifest_digest(away["files"])})
+    return res
+
+
+def finish_rollback_records(t: dict, deploy: str, bdir: str, j: dict, restored: dict | None = None) -> dict:
+    """After the swap of a rollback: the backup folder now holds the version rolled away from. Rewrites the
+    records from the journal and the actual folders (also used by settle() after an interruption)."""
+    if restored is None:
+        restored = tree_manifest(t["docroot"])["files"]
+    away = tree_manifest(bdir + "/site")
     write_json(bdir + "/MANIFEST.json", away["files"], t)
-    write_json(bdir + "/BACKUP.json", {"kind": "rolled-back", "created": meta.get("created"), "rolled_back": now(),
-                                       "reason": reason, "content": away_content,
-                                       "files": len(away["files"]), "bytes": away["bytes"]}, t)
-    content = meta.get("content") or {}
+    write_json(bdir + "/BACKUP.json", {"kind": "rolled-back", "state": "complete", "created": j.get("restore_created"),
+                                       "rolled_back": now(), "reason": j.get("reason"),
+                                       "content": j.get("away_content"), "files": len(away["files"]),
+                                       "bytes": away["bytes"]}, t)
+    content = j.get("restore_content") or {}
     write_json(t["root"] + "/state/current.json", {
         "deploy": content.get("deploy"), "commit": content.get("commit"), "digest": manifest_digest(restored),
-        "files": len(restored), "time": now(), "restored_from": backup_id, "reason": reason}, t)
+        "files": len(restored), "time": now(), "restored_from": os.path.basename(bdir), "reason": j.get("reason")}, t)
     write_json(t["root"] + "/state/current-manifest.json", restored, t)
-    log(t, deploy, "rolled_back", backup=backup_id, method=how, reason=reason)
-    return {"ok": True, "method": how, "restored": content, "backup": bdir, "deploy": deploy,
+    set_phase(t, deploy, "rolled_back", backup=bdir, reason=j.get("reason"))
+    log(t, deploy, "rolled_back", backup=os.path.basename(bdir), reason=j.get("reason"))
+    return {"ok": True, "method": "exchange", "restored": content, "backup": bdir, "deploy": deploy,
             "restored_digest": manifest_digest(restored), "restored_files": restored}
 
 
 def cmd_rollback(t: dict, p: dict) -> dict:
-    """Automatic (deploy given, holds the lease) or manual (rollback id, takes the lease) rollback."""
+    """Automatic (the deployment holds the lock) or manual (takes the lock; takes over a deployment that was
+    interrupted after its switch). Shares the one lock with deployments: never runs beside one."""
     deploy = check_id(p["deploy"])
     manual = bool(p.get("manual"))
+    took = False
     if manual:
         mkdir_safe(t["root"], t, allow_root=True)
         for sub in SUBDIRS:
             mkdir_safe(t["root"] + "/" + sub, t)
-        j = read_json(t["root"] + "/state/journal.json", {}) or {}
-        cur_lock = lease(t)
-        if cur_lock and not (j.get("phase") in ("switching", "switched", "rolling_back")
-                             and cur_lock.get("deploy") == j.get("deploy")):
-            raise Refused(f"another deployment is active: {cur_lock.get('deploy')}; see -Status")
-        if cur_lock:                              # an interrupted deployment after its switch: take it over
-            deploy = cur_lock["deploy"]
-        else:
-            take_lease(t, deploy, {"client": p.get("client", "?"), "kind": "rollback"})
-    else:
-        own_lease(t, deploy)
-    backup_id = p.get("to")
-    if not backup_id:
-        j = read_json(t["root"] + "/state/journal.json", {}) or {}
-        if j.get("deploy") == deploy and j.get("backup"):
-            backup_id = os.path.basename(j["backup"])
-        else:
-            cur = read_json(t["root"] + "/state/current.json") or {}
-            cands = [b for b in list_backups(t) if b["has_site"]]
-            backup_id = (cur.get("deploy") if any(b["id"] == cur.get("deploy") for b in cands)
-                         else (cands[0]["id"] if cands else None))
-    if not backup_id:
-        drop_lease(t, deploy)
-        raise Refused("no backup to roll back to")
-    try:
-        with Mutex(t):
-            res = do_rollback(t, deploy, backup_id, p.get("reason", "manual"))
-    except Exception:
+    with Mutex(t):
         if manual:
-            drop_lease(t, deploy)
-        raise
-    if p.get("check"):
-        res.update(checks_after(t, p, deploy, "current"))
-    if p.get("finish"):
+            s = settle(t, apply=True)
+            if s["state"] == "ambiguous":
+                raise Refused(f"an interrupted operation cannot be settled automatically, nothing was changed: {s} "
+                              "(see DEPLOYMENT.md §5)")
+            j = read_json(t["root"] + "/state/journal.json", {}) or {}
+            cur_lock = lease(t)
+            if cur_lock:
+                if j.get("phase") == "switched" and cur_lock.get("deploy") == j.get("deploy"):
+                    deploy = cur_lock["deploy"]           # interrupted after its switch: take it over
+                else:
+                    raise Refused(f"another operation holds the lock: {cur_lock.get('deploy')} "
+                                  f"(phase {j.get('phase')}); see -Status (-Unlock if it stopped before its switch)")
+            else:
+                take_lease(t, deploy, {"client": p.get("client", "?"), "kind": "rollback"})
+                took = True
+        else:
+            own_lease(t, deploy)
+        backup_id = p.get("to")
+        if not backup_id:
+            j = read_json(t["root"] + "/state/journal.json", {}) or {}
+            if j.get("deploy") == deploy and j.get("backup") and j.get("phase") == "switched":
+                backup_id = os.path.basename(j["backup"])
+            else:
+                cur = read_json(t["root"] + "/state/current.json") or {}
+                cands = [b for b in list_backups(t) if b["has_site"] and b["state"] == "complete"]
+                backup_id = (cur.get("deploy") if any(b["id"] == cur.get("deploy") for b in cands)
+                             else (cands[0]["id"] if cands else None))
+        if not backup_id:
+            if took:
+                drop_lease(t, deploy)
+            raise Refused("no backup to roll back to")
         try:
-            res["finish"] = cmd_finish(t, {"deploy": deploy, "reason": p.get("reason", "rollback")[:200]})
-        except Exception as e:                               # noqa: BLE001
-            res["finish"] = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
+            res = do_rollback(t, deploy, backup_id, p.get("reason", "manual"))
+        except Exception:
+            if took:
+                drop_lease(t, deploy)
+            raise
+        if p.get("check"):
+            res.update(checks_after(t, p, deploy, "current"))
+        if p.get("finish"):
+            try:
+                res["finish"] = cmd_finish(t, {"deploy": deploy, "reason": p.get("reason", "rollback")[:200]})
+            except Exception as e:                           # noqa: BLE001
+                res["finish"] = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
     return res
 
 
 def cmd_finish(t: dict, p: dict) -> dict:
-    """After a rollback or a failure before the switch: remove staging/<id> and release the lock."""
+    """After a failure before the switch, or after a rollback: remove staging/<id> (only the provable candidate,
+    see safe_staging_removal()) and release the lock. Refused whenever the state is not exactly known."""
     deploy = check_id(p["deploy"])
-    cur = lease(t)
-    if cur and cur.get("deploy") != deploy:
-        raise Refused(f"lock belongs to {cur.get('deploy')}")
-    j = read_json(t["root"] + "/state/journal.json", {}) or {}
-    if j.get("deploy") == deploy and j.get("phase") in ("switching", "switched", "rolling_back"):
-        raise Refused(f"deployment {deploy} is live and unconfirmed (phase {j['phase']}) — roll back first")
-    st_dir = t["root"] + "/staging/" + deploy
-    if os.path.isdir(st_dir):
-        safe_rmtree(st_dir, t)
-    if j.get("deploy") == deploy and j.get("phase") in ("begun", "prepared"):
-        with Mutex(t):
+    with Mutex(t):
+        s = settle(t, apply=True)
+        if s["state"] == "ambiguous":
+            raise Refused(f"an interrupted operation cannot be settled automatically, nothing was removed: {s} "
+                          "(see DEPLOYMENT.md §5)")
+        cur = lease(t)
+        if cur and cur.get("deploy") != deploy:
+            raise Refused(f"lock belongs to {cur.get('deploy')}")
+        j = read_json(t["root"] + "/state/journal.json", {}) or {}
+        if j.get("phase") in UNSETTLED:
+            raise Refused(f"deployment {j.get('deploy')} is live and unconfirmed (phase {j['phase']}) — "
+                          "run -Rollback; nothing was removed")
+        safe_staging_removal(t, deploy)
+        if j.get("deploy") == deploy and j.get("phase") in ("begun", "prepared", "switch_failed"):
             set_phase(t, deploy, "aborted", reason=p.get("reason"))
-    drop_lease(t, deploy)
+        drop_lease(t, deploy)
     log(t, deploy, "finished", reason=p.get("reason"))
     return {"ok": True}
 
 
 def cmd_unlock(t: dict, p: dict) -> dict:
-    cur = lease(t)
-    if not cur:
+    if not os.path.isdir(t["root"] + "/state"):
         return {"ok": True, "note": "no lock"}
-    return cmd_finish(t, {"deploy": cur["deploy"], "reason": "unlock: " + str(p.get("reason", "manual"))})
+    with Mutex(t):
+        cur = lease(t)
+        if not cur:
+            return {"ok": True, "note": "no lock"}
+        return cmd_finish(t, {"deploy": cur["deploy"], "reason": "unlock: " + str(p.get("reason", "manual"))})
 
 
 def cmd_status(t: dict, p: dict) -> dict:
@@ -925,6 +1138,7 @@ def cmd_status(t: dict, p: dict) -> dict:
         info["live_index_sha256"] = live["files"].get("index.html")
     if info["root_exists"]:
         info["deploy_root_bytes"] = disk_usage(t["root"])
+        info["settle"] = settle(t, apply=False)               # read-only diagnosis of an interrupted operation
     return res
 
 
@@ -988,13 +1202,15 @@ def _dry_rmtree_check(path: str, t: dict) -> None:
 
 # ---------------------------------------------------------------------------------------------- watchdog
 
-def spawn_watchdog(t: dict, deploy: str, seconds: int, inode: int, target: str) -> None:
-    """Detached process: if the deployment is still unconfirmed after `seconds`, roll it back."""
+def spawn_watchdog(t: dict, deploy: str, seconds: int) -> None:
+    """Detached process, armed before the live folder changes: if the deployment is still unconfirmed after
+    `seconds`, settle an interrupted switch and roll back (watchdog_fire)."""
     pid = os.fork()
     if pid:
         os.waitpid(pid, 0)                           # the intermediate child exits at once
         return
     try:
+        forget_inherited_mutex()
         os.setsid()
         if os.fork():
             os._exit(0)
@@ -1007,25 +1223,37 @@ def spawn_watchdog(t: dict, deploy: str, seconds: int, inode: int, target: str) 
         while time.time() < deadline:
             time.sleep(min(5, max(0.1, deadline - time.time())))
             j = read_json(t["root"] + "/state/journal.json", {}) or {}
-            if j.get("deploy") != deploy or j.get("phase") != "switched":
+            if j.get("deploy") != deploy or j.get("phase") not in ("switching", "switched"):
                 log(t, deploy, "watchdog_done", phase=j.get("phase"))
                 os._exit(0)
-        with Mutex(t):
-            j = read_json(t["root"] + "/state/journal.json", {}) or {}
-            if j.get("deploy") == deploy and j.get("phase") == "switched" and \
-                    os.lstat(t["docroot"]).st_ino == inode:
-                try:
-                    do_rollback(t, deploy, os.path.basename(j["backup"]), "watchdog: not confirmed in time")
-                except Exception as e:                       # noqa: BLE001 — logged, nothing else to do here
-                    log(t, deploy, "watchdog_failed", error=f"{e.__class__.__name__}: {e}")
-                    os._exit(1)
-        st_dir = t["root"] + "/staging/" + deploy
-        if os.path.isdir(st_dir):
-            safe_rmtree(st_dir, t)
-        drop_lease(t, deploy)
-        log(t, deploy, "watchdog_rolled_back")
+        watchdog_fire(t, deploy)
     finally:
         os._exit(0)
+
+
+def watchdog_fire(t: dict, deploy: str) -> str:
+    """Under the one lock: settle an interrupted switch, then roll back ONLY if this deployment is still live and
+    unconfirmed and still owns the lock. Otherwise (confirm or a manual rollback won) change nothing at all."""
+    with Mutex(t):
+        s = settle(t, apply=True)
+        j = read_json(t["root"] + "/state/journal.json", {}) or {}
+        cur_lock = lease(t)
+        if s["state"] == "ambiguous" or j.get("deploy") != deploy or j.get("phase") != "switched" or \
+                (cur_lock or {}).get("deploy") != deploy:
+            log(t, deploy, "watchdog_done", phase=j.get("phase"), settle=s["state"])
+            return "nothing"
+        try:
+            do_rollback(t, deploy, os.path.basename(j["backup"]), "watchdog: not confirmed in time")
+        except Exception as e:                       # noqa: BLE001 — logged; the lock stays, -Status shows it
+            log(t, deploy, "watchdog_failed", error=f"{e.__class__.__name__}: {e}")
+            return "failed"
+        try:
+            safe_staging_removal(t, deploy)
+        except Refused as e:
+            log(t, deploy, "watchdog_staging_kept", reason=str(e))
+        drop_lease(t, deploy)
+        log(t, deploy, "watchdog_rolled_back")
+        return "rolled_back"
 
 
 # ------------------------------------------------------------------------------------------ sandbox only
@@ -1086,6 +1314,13 @@ def cmd_sandbox_plant(t: dict, p: dict) -> dict:
     return {"ok": True}
 
 
+def cmd_sandbox_watchdog_fire(t: dict, p: dict) -> dict:
+    """Test helper: run the watchdog's decision for a deployment now (race tests: confirm or a newer run won)."""
+    if t is not TARGETS["sandbox"]:
+        raise Refused("sandbox only")
+    return {"ok": True, "result": watchdog_fire(t, check_id(p["deploy"]))}
+
+
 def cmd_sandbox_destroy(t: dict, p: dict) -> dict:
     if t is not TARGETS["sandbox"]:
         raise Refused("sandbox only")
@@ -1103,9 +1338,11 @@ COMMANDS = {
     "rollback": cmd_rollback, "finish": cmd_finish, "unlock": cmd_unlock, "status": cmd_status,
     "fingerprint": cmd_fingerprint, "selftest_guard": cmd_selftest_guard,
     "sandbox_init": cmd_sandbox_init, "sandbox_seed": cmd_sandbox_seed, "sandbox_plant": cmd_sandbox_plant,
-    "sandbox_destroy": cmd_sandbox_destroy,
+    "sandbox_destroy": cmd_sandbox_destroy, "sandbox_watchdog_fire": cmd_sandbox_watchdog_fire,
 }
-SANDBOX_ONLY = {"http_smoke", "sandbox_init", "sandbox_seed", "sandbox_plant", "sandbox_destroy"}
+LOCKED = {"begin", "prepare", "switch", "confirm", "rollback", "finish", "unlock"}
+SANDBOX_ONLY = {"http_smoke", "sandbox_init", "sandbox_seed", "sandbox_plant", "sandbox_destroy",
+                "sandbox_watchdog_fire"}
 
 
 def main(argv) -> int:
@@ -1121,7 +1358,12 @@ def main(argv) -> int:
         if p.get("fault") and tname != "sandbox":
             raise Refused("test faults are allowed for the sandbox only")
         p["_target"] = tname
-        res = COMMANDS[argv[1]](t, p)
+        _NO_EXCHANGE["on"] = p.get("fault") == "no_exchange" and tname == "sandbox"
+        if argv[1] in LOCKED and os.path.isdir(t["root"] + "/state") and not os.path.islink(t["root"]):
+            with Mutex(t):                       # the whole command under the one lock
+                res = COMMANDS[argv[1]](t, p)
+        else:
+            res = COMMANDS[argv[1]](t, p)
     except Refused as e:
         res = {"ok": False, "refused": True, "error": str(e)}
     except Exception as e:                                   # noqa: BLE001 — reported to the client as data

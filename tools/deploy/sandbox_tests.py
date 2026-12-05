@@ -240,7 +240,7 @@ class Runner:
         for _ in range(2):
             self.deploy()
         st = self.status()
-        self.record("T18", "backup retention keeps the newest 3", len(st["backups"]) <= self.cfg["keep_backups"]
+        self.record("T18", "backups are not removed automatically (keep_backups 0)", len(st["backups"]) >= 3
                     and st["live_matches_current"], backups=[b["id"] for b in st["backups"]])
 
         # 14/15 decoy neighbours and backups untouched; real www/ untouched

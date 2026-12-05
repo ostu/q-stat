@@ -276,3 +276,142 @@ def test_rollback_checks_cover_every_report_page():
         if rel.startswith("reports/") and rel.endswith("/index.html") and rel.count("/") == 2:
             assert "/" + rel[:-len("index.html")] in urls
     assert L.server_smoke(cfg, [1]) == [1] and L.server_smoke(L.load_config("production"), [1]) is None
+
+
+# ------------------------------------------------------------------------------ v1.0.1 Lite regression tests
+
+def test_run_ids_are_unique_within_one_second():
+    ids = {L.new_id("abcdef0123") for _ in range(200)}
+    assert len(ids) == 200 and all(R.ID_RX.match(i) for i in ids)
+
+
+def test_no_non_atomic_fallback():
+    import inspect
+    src = inspect.getsource(R.exchange)
+    assert "RENAME_EXCHANGE" in src and "os.rename" not in src and "raise Refused" in src
+    assert "check_exchange_supported(t, deploy)" in inspect.getsource(R.cmd_switch)
+
+
+def test_backups_are_not_removed_by_default(monkeypatch):
+    assert L.load_config("production")["keep_backups"] == 0 and L.load_config("sandbox")["keep_backups"] == 0
+    removed = []
+    monkeypatch.setattr(R, "safe_rmtree", lambda path, t: removed.append(path))
+    seven = [{"id": f"2026010{i}T000000Z-abcdef0", "state": "complete", "kind": "previous"} for i in range(1, 8)]
+    monkeypatch.setattr(R, "list_backups", lambda t: seven)
+    assert R.finish_backups(R.TARGETS["sandbox"], 0, "x") == [] and not removed
+    monkeypatch.setattr(R, "list_backups", lambda t: [            # when enabled: registered, complete ones only
+        {"id": "20260109T000000Z-abcdef0", "state": "complete", "kind": "previous"},
+        {"id": "20260108T000000Z-abcdef0", "state": None, "kind": None},
+        {"id": "20260107T000000Z-abcdef0", "state": "complete", "kind": "previous"}])
+    assert R.finish_backups(R.TARGETS["sandbox"], 1, "x") == ["20260107T000000Z-abcdef0"]
+
+
+def test_production_publishes_exactly_origin_main(monkeypatch):
+    a, b = "a" * 40, "b" * 40
+
+    def fake_git(*args):
+        if args[0] == "ls-remote":
+            return f"{a}\trefs/heads/main"
+        if args[0] == "rev-parse":
+            return b
+        if args[0] in ("cat-file", "diff"):
+            return ""
+        if args[:2] == ("show", "-s"):
+            return "1700000000" if "%ct" in args[2] else "subject"
+        raise AssertionError(args)
+
+    monkeypatch.setattr(L, "git", fake_git)
+    cfg = L.load_config("production")
+    rel = L.resolve_release(cfg)
+    assert rel["commit"] == a and any("clean export" in w for w in rel["warnings"])
+    with pytest.raises(L.DeployError):
+        L.resolve_release(cfg, "bbbbbbb")                     # anything but origin/main is refused
+
+
+def test_package_is_built_from_the_export_not_the_working_tree():
+    import inspect
+    src = inspect.getsource(L.cmd_deploy)
+    assert "export_release(gs, deploy_id)" in src and "cwd=repo" in src and "make_package(cfg, deploy_id, gs, repo" in src
+    assert "git_state" not in src and "DIST_SITE" not in inspect.getsource(L)
+    assert '"core.autocrlf=false"' in inspect.getsource(L.export_release)
+
+
+class _FakeSSH:
+    def __init__(self, script):
+        self.script, self.calls = script, []
+
+    def call(self, command, params, timeout=600, check=True):
+        self.calls.append(command)
+        res = self.script(command)
+        if isinstance(res, Exception):
+            raise res
+        if check and not res.get("ok"):
+            raise L.DeployError(f"server refused {command}: {res.get('error')}")
+        return res
+
+    def upload(self, files, remote_dir, timeout=900):
+        self.calls.append("upload")
+
+
+_PROBE = {"ok": True, "info": {"live": {"files": {"index.html": "0" * 64}, "digest": "d0"}, "lock": None,
+                               "journal": None, "current": None, "user": "u", "python": "3.9",
+                               "disk": {"account_used": 0, "budget": 1, "fs_free": 1 << 40}}}
+_PREP = {"ok": True, "plan": {"files": 1, "carry": [], "drop": [], "diff": None}}
+
+
+def _deploy_with(monkeypatch, tmp_path, script):
+    import argparse
+    cfg = L.load_config("sandbox")
+    monkeypatch.setattr(L, "resolve_release", lambda cfg, commit=None: {
+        "commit": "c" * 40, "branch": "test", "warnings": [], "commit_time": 0, "subject": "s"})
+    monkeypatch.setattr(L, "export_release", lambda rel, i: tmp_path)
+    monkeypatch.setattr(L, "run_step", lambda *a, **k: None)
+    monkeypatch.setattr(L, "make_package", lambda *a, **k: {
+        "dir": tmp_path, "archive": tmp_path / "a", "manifest": tmp_path / "m", "archive_sha256": "1" * 64,
+        "manifest_sha256": "2" * 64, "files": {"index.html": "0" * 64}, "count": 1, "bytes": 1,
+        "archive_bytes": 1, "digest": "d1"})
+    monkeypatch.setattr(L, "LOGS", tmp_path / "logs")
+    fake = _FakeSSH(script)
+    monkeypatch.setattr(L, "SSH", lambda cfg: fake)
+    a = argparse.Namespace(fault=None, skip_checks=True, dry_run=False, yes=True, verify_all=False, commit=None)
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = L.cmd_deploy(cfg, a)
+    return rc, buf.getvalue(), fake.calls
+
+
+def test_lost_connection_during_switch_is_unknown_and_nothing_is_cleaned(monkeypatch, tmp_path):
+    def script(cmd):
+        return {"probe": _PROBE, "prepare": _PREP,
+                "switch": L.DeployError("SSH failed (switch): connection lost")}.get(cmd, {"ok": True})
+    rc, out, calls = _deploy_with(monkeypatch, tmp_path, script)
+    assert rc == 2 and "RESULT: UNKNOWN" in out and "finish" not in calls and "rollback" not in calls
+
+
+def test_failed_begin_never_cleans_up_another_run(monkeypatch, tmp_path):
+    def script(cmd):
+        return {"probe": _PROBE, "begin": {"ok": False, "error": "another deployment is active"}}.get(cmd, {"ok": True})
+    rc, out, calls = _deploy_with(monkeypatch, tmp_path, script)
+    assert rc == 2 and calls == ["probe", "begin"] and "before anything was written" in out
+
+
+def test_refused_switch_cleans_up_the_own_candidate(monkeypatch, tmp_path):
+    def script(cmd):
+        return {"probe": _PROBE, "prepare": _PREP,
+                "switch": {"ok": False, "error": "atomic directory exchange is not available"}}.get(cmd, {"ok": True})
+    rc, out, calls = _deploy_with(monkeypatch, tmp_path, script)
+    assert rc == 2 and calls[-1] == "finish" and "rollback" not in calls and "before the switch" in out
+
+
+def test_state_changing_commands_run_under_the_one_lock():
+    assert R.LOCKED >= {"begin", "prepare", "switch", "confirm", "rollback", "finish", "unlock"}
+    import inspect
+    for fn in (R.cmd_begin, R.cmd_confirm, R.cmd_rollback, R.cmd_finish, R.cmd_unlock, R.watchdog_fire):
+        assert "with Mutex(t):" in inspect.getsource(fn), fn.__name__
+    wd = inspect.getsource(R.watchdog_fire)                   # cleanup only after its own rollback
+    assert wd.index("do_rollback(") < wd.index("safe_staging_removal(") < wd.index("drop_lease(")
+
+
+def test_helper_stays_python_39_compatible():
+    import ast
+    ast.parse((Path(R.__file__)).read_text(encoding="utf-8"), feature_version=(3, 9))

@@ -31,8 +31,6 @@ from . import remote as R
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-DIST_SITE = ROOT / "dist" / "site"
-BUILD_META = ROOT / "dist" / "_build" / "production"
 WORK = ROOT / "dist" / "_deploy"
 LOGS = ROOT / "data" / "deploy-logs"
 MARK = "@@QSTAT-DEPLOY-RESULT@@"
@@ -210,30 +208,75 @@ def git(*args: str) -> str:
     return p.stdout.strip()
 
 
-def git_state(cfg: dict, dry_run: bool = False) -> dict:
-    """Clean tree always; for production also the release branch, pushed (a dry run only warns about those)."""
+def resolve_release(cfg: dict, commit: str | None = None) -> dict:
+    """The one commit that is published. Production: exactly what GitHub has as `require_branch` (origin/main),
+    read now; sandbox: HEAD of this checkout (or --commit). The package is built from a clean export of that
+    commit (export_release), so the state of this working tree and parallel work in it never reach the site."""
     if not (ROOT / ".git").exists() or not (ROOT / "src" / "site" / "build.py").is_file():
         raise DeployError(f"not the Q-Stat repository: {ROOT}")
-    dirty = git("status", "--porcelain", "--untracked-files=normal")
-    if dirty:
-        raise DeployError("the working tree is not clean (commit or stash first):\n" + dirty[:800])
-    st = {"branch": git("rev-parse", "--abbrev-ref", "HEAD"), "commit": git("rev-parse", "HEAD"),
-          "commit_time": int(git("show", "-s", "--format=%ct", "HEAD")), "subject": git("show", "-s", "--format=%s", "HEAD")}
+    warnings = []
     if cfg["target"] == "production":
-        problems = []
-        if st["branch"] != cfg["require_branch"]:
-            problems.append(f"production is published from '{cfg['require_branch']}' only (current: {st['branch']})")
         remote = git("ls-remote", "origin", f"refs/heads/{cfg['require_branch']}").split()
-        if not remote or remote[0] != st["commit"]:
-            problems.append(f"HEAD {st['commit'][:7]} is not what GitHub has as {cfg['require_branch']} "
-                            f"({remote[0][:7] if remote else 'unknown'}) — push or pull first")
-        st["pushed"] = not problems
-        if problems and not dry_run:
-            raise DeployError("; ".join(problems))
-        for msg in problems:
-            say("warning", msg + " — a real deployment would stop here")
-        st["warnings"] = problems
-    return st
+        if not remote:
+            raise DeployError(f"cannot read origin/{cfg['require_branch']} from GitHub")
+        sha = remote[0]
+        if commit and not sha.startswith(commit.lower()):
+            raise DeployError(f"commit {commit} is not origin/{cfg['require_branch']} ({sha[:7]}): production "
+                              f"publishes only that commit")
+        label = f"origin/{cfg['require_branch']}"
+    else:
+        sha = git("rev-parse", "--verify", (commit or "HEAD") + "^{commit}")
+        label = commit or git("rev-parse", "--abbrev-ref", "HEAD")
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise DeployError(f"unexpected commit id {sha!r}")
+    try:
+        git("cat-file", "-e", sha + "^{commit}")
+    except DeployError:
+        raise DeployError(f"commit {sha[:7]} ({label}) is not in this repository yet — run `git fetch` first")
+    head = git("rev-parse", "HEAD")
+    if head != sha:
+        warnings.append(f"this checkout is at {head[:7]}; publishing {label} = {sha[:7]} from a clean export")
+    if git("diff", "--name-only", sha, "--", "tools/deploy", "deploy-production.ps1"):
+        warnings.append(f"the deployment tool in this checkout differs from {sha[:7]}")
+    for w in warnings:
+        say("note", w)
+    return {"commit": sha, "branch": label, "warnings": warnings,
+            "commit_time": int(git("show", "-s", "--format=%ct", sha)), "subject": git("show", "-s", "--format=%s", sha)}
+
+
+def export_release(rel: dict, deploy_id: str) -> Path:
+    """`git archive <sha>` into dist/_deploy/<id>/src/q-stat (bytes exactly as in Git, no eol conversion) plus a
+    copy of the pinned CS2 bundle next to it (the build verifies that bundle against the pin by SHA-256)."""
+    src = WORK / deploy_id / "src"
+    repo = src / "q-stat"
+    if src.exists():
+        raise DeployError(f"export folder already exists: {src}")
+    repo.mkdir(parents=True)
+    tar_path = src / "export.tar"
+    with open(tar_path, "wb") as out:
+        p = subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=tar",
+                            rel["commit"]], cwd=ROOT, stdout=out, stderr=subprocess.PIPE, timeout=300)
+    if p.returncode != 0:
+        raise DeployError(f"git archive failed: {p.stderr.decode('utf-8', 'replace')[-300:]}")
+    with tarfile.open(tar_path) as tf:
+        for m in tf:
+            if not (m.isreg() or m.isdir()) or not R.valid_rel(m.name.rstrip("/")):
+                if m.issym() or m.islnk():
+                    raise DeployError(f"link in the commit: {m.name}")
+                continue
+            tf.extract(m, repo, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+    tar_path.unlink()
+    lock = json.loads((repo / "site" / "content" / "cs2_source.json").read_text(encoding="utf-8"))
+    common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+    cands = [(ROOT / lock["release_dir"]).resolve(), (common / lock["release_dir"]).resolve()]
+    bundle = next((c for c in cands if c.is_dir()), None)
+    dest = (repo / lock["release_dir"]).resolve()
+    if bundle is None:
+        raise DeployError(f"CS2 bundle not found (looked in {', '.join(map(str, cands))})")
+    if src.resolve() not in dest.parents:
+        raise DeployError(f"unexpected CS2 release_dir {lock['release_dir']!r}")
+    shutil.copytree(bundle, dest)
+    return repo
 
 
 def python_exe() -> str:
@@ -241,10 +284,10 @@ def python_exe() -> str:
     return str(venv) if venv.is_file() else sys.executable
 
 
-def run_step(stage: str, argv: list[str], timeout: int) -> None:
+def run_step(stage: str, argv: list[str], timeout: int, cwd: Path = ROOT) -> None:
     say(stage, " ".join(Path(a).name if i == 0 else a for i, a in enumerate(argv)))
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
-    p = subprocess.run(argv, cwd=ROOT, env=env, timeout=timeout, capture_output=True, text=True, encoding="utf-8",
+    p = subprocess.run(argv, cwd=cwd, env=env, timeout=timeout, capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
     tail = "\n".join((p.stdout + p.stderr).strip().splitlines()[-6:])
     if p.returncode != 0:
@@ -320,17 +363,18 @@ def write_archive(root: Path, files: dict, dirs: list, mtime: int, arch: Path) -
                     tf.addfile(ti, io.BytesIO(data))
 
 
-def make_package(cfg: dict, deploy_id: str, gs: dict, fault: str | None = None) -> dict:
-    """Verify dist/site against the build manifest and pack it (deterministic tar.gz + manifest.json)."""
-    meta = json.loads((BUILD_META / "build.json").read_text(encoding="utf-8"))
+def make_package(cfg: dict, deploy_id: str, gs: dict, repo: Path, fault: str | None = None) -> dict:
+    """Verify the export's dist/site against its build manifest and pack it (deterministic tar.gz + manifest)."""
+    site, build_meta = repo / "dist" / "site", repo / "dist" / "_build" / "production"
+    meta = json.loads((build_meta / "build.json").read_text(encoding="utf-8"))
     if meta.get("profile") != "production" or (cfg["site_url"] and meta.get("base_url") != cfg["site_url"]):
         raise DeployError(f"dist/site is not a production build for {cfg['site_url']} ({meta.get('base_url')})")
-    build_manifest = json.loads((BUILD_META / "MANIFEST.json").read_text(encoding="utf-8"))
-    files, dirs, sizes = site_files(DIST_SITE)
+    build_manifest = json.loads((build_meta / "MANIFEST.json").read_text(encoding="utf-8"))
+    files, dirs, sizes = site_files(site)
     if fault == "incomplete_build":                     # sandbox test: a build that lost a report
         for rel in [r for r in files if r.startswith("reports/almaty-air/")]:
             files.pop(rel), sizes.pop(rel), build_manifest.pop(rel)
-    problems = package_problems(files, sizes, DIST_SITE, cfg, build_manifest)
+    problems = package_problems(files, sizes, site, cfg, build_manifest)
     if problems:
         raise DeployError("the build is not publishable:\n  " + "\n  ".join(problems[:30]))
     used_dirs = sorted({"/".join(r.split("/")[:i]) for r in files for i in range(1, r.count("/") + 1)})
@@ -341,8 +385,9 @@ def make_package(cfg: dict, deploy_id: str, gs: dict, fault: str | None = None) 
     out = WORK / deploy_id
     out.mkdir(parents=True, exist_ok=True)
     arch = out / "site.tar.gz"
-    write_archive(DIST_SITE, files, dirs, gs["commit_time"], arch)
-    manifest ={"format": R.FORMAT, "deploy": deploy_id, "commit": gs["commit"], "branch": gs["branch"],
+    write_archive(site, files, dirs, gs["commit_time"], arch)
+    manifest = {"format": R.FORMAT, "deploy": deploy_id, "commit": gs["commit"], "branch": gs["branch"],
+                "source": f"git archive {gs['commit']}",
                 "subject": gs["subject"], "commit_time": gs["commit_time"], "site_url": cfg["site_url"],
                 "created": R.now(), "files": files, "dirs": dirs, "count": len(files), "bytes": sum(sizes.values()),
                 "digest": R.manifest_digest(files)}
@@ -412,7 +457,8 @@ def rollback_checks(cfg: dict) -> list[dict]:
 # --------------------------------------------------------------------------------------------- commands
 
 def new_id(commit: str) -> str:
-    return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + commit[:7]
+    """Unique per run: time, commit and 6 random hex digits (two runs in the same second never share an id)."""
+    return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + commit[:7] + "-" + os.urandom(3).hex()
 
 
 def confirm_prompt(text: str, assume_yes: bool) -> None:
@@ -434,21 +480,23 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         raise DeployError("test faults are allowed for the sandbox only")
     if a.skip_checks and cfg["target"] != "sandbox":
         raise DeployError("--skip-checks is allowed for the sandbox only")
-    gs = git_state(cfg, a.dry_run)
+    gs = resolve_release(cfg, a.commit)
     deploy_id = new_id(gs["commit"])
     J = Journal(deploy_id + ("-dry-run" if a.dry_run else ""), "dry-run" if a.dry_run else "deploy", cfg["target"])
     J.set(commit=gs["commit"], branch=gs["branch"], subject=gs["subject"], warnings=gs.get("warnings", []))
     say("preflight", f"target {cfg['target']} ({cfg['site_url'] or cfg['docroot']}), commit {gs['commit'][:7]} "
-                     f"on {gs['branch']}{' (= origin)' if gs.get('pushed') else ''}, tree clean")
+                     f"= {gs['branch']} ({gs['subject'][:60]})")
     py = python_exe()
-    if not a.skip_checks:
+    if not a.skip_checks:                                # checks of the deployment tool itself (this checkout)
         run_step("tests", [py, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_deploy.py",
                            "tests/test_security.py"], 900)
-        run_step("build", [py, "-m", "src.site.build", "--profile", "production"], 1800)
-        run_step("release-check", [py, "-m", "src.site.release_check", "--profile", "production"], 3600)
-        git_state(cfg, True)                                 # the build must not have touched tracked files
-    J.step("checks", True, skipped=bool(a.skip_checks))
-    pkg = make_package(cfg, deploy_id, gs, fault)
+    repo = export_release(gs, deploy_id)
+    say("export", f"git archive {gs['commit'][:7]} -> {repo.as_posix()}")
+    run_step("build", [py, "-m", "src.site.build", "--profile", "production"], 1800, cwd=repo)
+    if not a.skip_checks:
+        run_step("release-check", [py, "-m", "src.site.release_check", "--profile", "production"], 3600, cwd=repo)
+    J.step("checks", True, skipped=bool(a.skip_checks), export=str(repo))
+    pkg = make_package(cfg, deploy_id, gs, repo, fault)
     say("package", f"{pkg['count']} files, {pkg['bytes'] / 1e6:.1f} MB, archive {pkg['archive_bytes'] / 1e6:.1f} MB, "
                    f"sha256 {pkg['archive_sha256'][:16]}…")
     J.step("package", True, files=pkg["count"], bytes=pkg["bytes"], archive_sha256=pkg["archive_sha256"],
@@ -501,10 +549,13 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         return 0 if sel.get("ok") else 1
 
     confirm_prompt(f"Publish {gs['commit'][:7]} ({gs['subject'][:60]}) to {cfg['site_url'] or cfg['target']}?", a.yes)
-    phase = "pre-switch"
+    if cfg["target"] == "production" and resolve_release(cfg)["commit"] != gs["commit"]:
+        raise DeployError(f"origin/{cfg['require_branch']} moved during this run (was {gs['commit'][:7]}) — start again")
+    phase = "not-begun"                                  # nothing to clean up on the server until begin succeeded
     try:
         ssh.call("begin", {"deploy": deploy_id, "expect_docroot": cfg["docroot"], "commit": gs["commit"],
                            "client": os.environ.get("COMPUTERNAME", "?")})
+        phase = "pre-switch"
         J.step("begin", True)
         upload_files = [pkg["archive"], pkg["manifest"]]
         if fault == "corrupt_archive":                      # sandbox test: damaged transfer
@@ -528,13 +579,20 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         plan = prep["plan"]
         say("prepare", f"archive verified, {plan['files']} files unpacked and verified in staging")
         J.step("prepare", True, files=plan["files"], carry=plan["carry"], drop=plan["drop"])
+        if fault == "kill_after_prepare":                   # sandbox test: the computer dies with a prepared candidate
+            say("fault", "simulated crash after prepare")
+            os._exit(9)
         if fault == "hold_after_prepare":                   # sandbox test: keep the lock for a parallel run
             say("fault", "holding the lock for 60 s")
             time.sleep(60)
         verify_all = a.verify_all and cfg["target"] == "production"
         checks = smoke_checks(cfg, pkg["files"], plan.get("diff"), verify_all)
+        phase = "switch-unknown"                         # from here a lost connection means: result unknown
         sw = ssh.call("switch", {"deploy": deploy_id, "watchdog_seconds": cfg["watchdog_seconds"], "check": True,
-                                 "fault": fault, "smoke_checks": server_smoke(cfg, checks)})
+                                 "fault": fault, "smoke_checks": server_smoke(cfg, checks)}, check=False)
+        if not sw.get("ok"):
+            phase = "pre-switch"                         # the server refused the switch: nothing was swapped
+            raise DeployError(f"server refused switch: {sw.get('error')}")
         phase = "post-switch"
         say("switch", f"live: {sw['method']} in {sw['switch_ms']} ms; previous site kept in {sw['backup']}")
         J.step("switch", True, method=sw["method"], ms=sw["switch_ms"], backup=sw["backup"])
@@ -563,7 +621,15 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         reason = "interrupted" if isinstance(e, KeyboardInterrupt) else f"{e}"
         say("error", reason[:1500])
         J.step("failure", False, phase=phase, error=reason[:2000])
-        if phase == "post-switch":
+        if phase == "switch-unknown":
+            J.set(result="UNKNOWN", finished=R.now())
+            say("done", "RESULT: UNKNOWN — the connection was lost during the switch. Nothing else was attempted. "
+                        "Run -Status: it tells from the folders whether the switch happened (then -Rollback, or the "
+                        "server watchdog rolls back by itself) or not (then -Unlock)")
+        elif phase == "not-begun":
+            J.set(result="not published", finished=R.now())
+            say("done", "RESULT: FAILED before anything was written on the server — the live site was not changed")
+        elif phase == "post-switch":
             ok = auto_rollback(cfg, ssh, deploy_id, J, reason)
             J.set(result="rolled back" if ok else "ROLLBACK FAILED", finished=R.now())
             say("done", "RESULT: FAILED, previous version restored" if ok else
@@ -635,6 +701,12 @@ def cmd_status(cfg: dict, a: argparse.Namespace) -> int:
         sm = R.smoke(cfg["site_url"], [{"url": "/", "file": "index.html"}], {"index.html": i["live_index_sha256"]},
                      delay=0, rounds=1)
         say("status", f"HTTP: {cfg['site_url']}/ {'serves the live folder' if sm['ok'] else 'PROBLEM ' + json.dumps(sm['failed'])[:300]}")
+    stl = i.get("settle") or {}
+    if stl.get("state") not in (None, "settled"):
+        say("status", f"INTERRUPTED OPERATION: {stl.get('state')} — {stl.get('detail') or json.dumps(stl)[:600]}")
+        if stl.get("state") == "ambiguous":
+            say("status", "the folders do not match the journal exactly: nothing will be changed automatically; "
+                          "follow the manual recovery in _docs/DEPLOYMENT.md §5")
     if st.get("problems"):
         say("status", f"problems: {st['problems']}")
     return 0 if st.get("ok") else 1
@@ -700,6 +772,7 @@ def main(argv=None) -> int:
     ap.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     ap.add_argument("--verify-all", action="store_true", help="after the switch, compare every file over HTTP")
     ap.add_argument("--to", help="rollback: backup id (default: the backup made by the last deployment)")
+    ap.add_argument("--commit", help="deploy: the commit to publish (production: must be origin/main, the default)")
     ap.add_argument("--skip-checks", action="store_true", help=argparse.SUPPRESS)   # sandbox tests only
     ap.add_argument("--fault", help=argparse.SUPPRESS)                              # sandbox tests only
     ap.add_argument("--budget-mb", type=int, help=argparse.SUPPRESS)                # sandbox tests only
@@ -711,6 +784,8 @@ def main(argv=None) -> int:
                 raise DeployError("--budget-mb is for sandbox tests only")
             override["disk_budget_mb"] = a.budget_mb
         cfg = load_config(a.target, override)
+        if a.commit and not re.fullmatch(r"[0-9a-fA-F]{7,40}", a.commit):
+            raise DeployError(f"invalid commit {a.commit!r}")
         if a.to and not R.ID_RX.match(a.to):
             raise DeployError(f"invalid backup id {a.to!r}")
         return {"deploy": cmd_deploy, "status": cmd_status, "rollback": cmd_rollback, "unlock": cmd_unlock}[a.command](cfg, a)

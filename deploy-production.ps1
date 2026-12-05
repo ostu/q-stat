@@ -3,7 +3,8 @@
   Q-Stat: publish the verified production build to q-stat.ru over SSH (WebHost1), check it, roll back.
 
 .DESCRIPTION
-  One command for the whole publication: Git checks, tests, production build, release check (browser),
+  One command for the whole publication: the commit GitHub has as main (exported with git archive, never the
+  working tree), tool tests, production build and release check (browser) of that export,
   deterministic package, SSH preflight (pinned host key, paths, disk, lock), upload to a staging folder outside
   www/, SHA-256 verification, atomic switch of the document root, server-side and HTTP checks of the new
   version, automatic rollback on failure. Details: _docs/DEPLOYMENT.md.
@@ -17,7 +18,7 @@
 .EXAMPLE
   .\deploy-production.ps1 -Rollback    # put back the site replaced by the last deployment (-To <backup id>)
 .EXAMPLE
-  .\deploy-production.ps1 -Unlock      # remove the lock left by an interrupted run (before its switch)
+  .\deploy-production.ps1 -Unlock      # remove the lock of a run stopped before its switch (refuses if unsure)
 #>
 [CmdletBinding()]
 param(
@@ -25,6 +26,7 @@ param(
     [switch]$Status,
     [switch]$Rollback,
     [string]$To,
+    [string]$Commit,
     [switch]$Unlock,
     [switch]$Yes,
     [switch]$VerifyAll,
@@ -65,6 +67,7 @@ if ($DryRun) { $argList += '--dry-run' }
 if ($Yes) { $argList += '--yes' }
 if ($VerifyAll) { $argList += '--verify-all' }
 if ($To) { $argList += @('--to', $To) }
+if ($Commit) { $argList += @('--commit', $Commit) }
 if ($SkipChecks) { $argList += '--skip-checks' }
 if ($Fault) { $argList += @('--fault', $Fault) }
 if ($BudgetMb -ge 0) { $argList += @('--budget-mb', "$BudgetMb") }

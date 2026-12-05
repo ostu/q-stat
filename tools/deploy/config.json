@@ -1,5 +1,5 @@
 {
- "_comment": "Q-Stat automated deployment (deploy-production.ps1). No secrets here: the private key stays in the user's .ssh folder and is only referenced by path. Paths on the server are fixed in tools/deploy/remote.py (TARGETS) and must match 'docroot' below.",
+ "_comment": "Q-Stat automated deployment (deploy-production.ps1). keep_backups 0 = backups are never removed automatically (the owner removes old ones by hand). No secrets here: the private key stays in the user's .ssh folder and is only referenced by path. Paths on the server are fixed in tools/deploy/remote.py (TARGETS) and must match 'docroot' below.",
  "ssh": {
   "host": "s137.webhost1.ru",
   "port": 9999,
@@ -20,7 +20,7 @@
  ],
  "carry": [".well-known/", "google*.html", "yandex_*.html"],
  "drop_ok": ["site-ispmanager.tar.gz", "site.zip", "error_log"],
- "keep_backups": 3,
+ "keep_backups": 0,
  "smoke": {
   "delay": 0.4,
   "rounds": 4,
