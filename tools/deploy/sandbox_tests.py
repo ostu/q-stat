@@ -147,9 +147,10 @@ class Runner:
         rc2, out2 = self.deploy()                                    # must refuse: lock held
         rcu, outu = ps("-Unlock", "-Yes")
         st2 = self.status()
-        self.record("T13a", "crash before the switch: lock kept, next run refused, -Unlock cleans, site untouched",
+        self.record("T13a", "crash before the switch: lock kept, next run refused, -Unlock releases it and keeps "
+                    "staging, site untouched",
                     rc == 9 and locked and rc2 != 0 and "another deployment is active" in out2 and rcu == 0
-                    and not st2["lock"] and not st2["staging"] and st2["live_digest"] == seed_digest,
+                    and not st2["lock"] and st2["staging"] and st2["live_digest"] == seed_digest,
                     rc=rc, rc_second=rc2, rc_unlock=rcu)
 
         # 1 successful deployment (+ carry-over of verification files, drop of the upload leftover)
@@ -174,17 +175,16 @@ class Runner:
         self.record("T01b", "verification files carried over, upload leftover left in the backup only",
                     carried and dropped, carried=carried, dropped=dropped)
 
-        # 11 manual rollback (and back again)
-        rc, out = ps("-Rollback", "-Yes")
+        # 11 manual rollback: without -To nothing changes (the suggestion is shown); with -To it restores
+        sug = (self.status().get("rollback_suggestion") or {}).get("id")
+        rc0, out0 = ps("-Rollback", "-Yes")
+        unchanged = self.status()["live_digest"] == new_digest
+        rc, out = ps("-Rollback", "-To", sug or "none", "-Yes")
         st = self.status()
-        ok1 = rc == 0 and "RESULT: ROLLED BACK" in out and st["live_digest"] != new_digest
-        seed_plus = st["live_digest"]
-        rc_b, out_b = ps("-Rollback", "-Yes")
-        st_b = self.status()
-        self.record("T11", "manual rollback restores the previous site (and a second rollback returns)",
-                    ok1 and rc_b == 0 and st_b["live_digest"] == new_digest, rc=rc, rc_again=rc_b,
-                    restored_is_old=st["live_files"])
-        ps("-Rollback", "-Yes")                                   # back to the old site for the failure scenarios
+        self.record("T11", "manual rollback needs -To (suggestion shown, nothing changed); with -To the previous "
+                    "site is restored",
+                    rc0 != 0 and "NOTHING CHANGED" in out0 and unchanged and rc == 0 and "RESULT: ROLLED BACK" in out
+                    and st["live_digest"] != new_digest, rc=[rc0, rc], suggestion=sug)
         old_digest = self.status()["live_digest"]
 
         # 9/10 smoke failure -> automatic rollback

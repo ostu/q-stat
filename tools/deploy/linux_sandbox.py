@@ -157,14 +157,17 @@ class Lab:
                     mf["commit"] == head and mf["source"] == f"git archive {head}" and mf["digest"] == cur.get("digest")
                     and not any("qstat-lab-untracked" in f for f in mf["files"]), commit=mf["commit"][:7])
 
-        # L03 manual rollback and back
-        rc1, out1 = self.rollback()
-        d1 = st()["live_digest"]
-        rc2, out2 = self.rollback()
-        d2 = st()["live_digest"]
-        self.record("L03", "manual rollback restores the previous version, a second one returns",
-                    rc1 == 0 and "RESULT: ROLLED BACK" in out1 and d1 == old and rc2 == 0 and d2 == new,
-                    rc=[rc1, rc2])
+        # L03 manual rollback: an explicit id is required; the suggestion is the previous working version
+        sug = (st().get("rollback_suggestion") or {}).get("id")
+        rc0, out0 = self.rollback()
+        d0 = st()["live_digest"]
+        rc1, out1 = self.rollback("--to", sug or "x")
+        s = st()
+        self.record("L03", "manual rollback: without -To nothing changes and the suggested backup is named; with -To "
+                    "the previous version is restored; the version rolled away from is kept but not suggested",
+                    sug == b.get("id") and rc0 != 0 and "NOTHING CHANGED" in out0 and f"-To {sug}" in out0 and d0 == new
+                    and rc1 == 0 and "RESULT: ROLLED BACK" in out1 and s["live_digest"] == old
+                    and (s.get("rollback_suggestion") or {}).get("id") != sug, rc=[rc0, rc1], suggestion=sug)
 
         # L04 no automatic removal of backups
         for _ in range(2):
@@ -191,12 +194,14 @@ class Lab:
         s2 = st()
         vb = self.backups_verified()
         rid = diag.get("deploy")
-        rcr, outr = self.rollback()
+        rcs, outs = self.rollback()
+        rcr, outr = self.rollback("--to", rid or "x")
         s3 = st()
         self.record("L06", "crash after the exchange: result UNKNOWN, -Status sees the switch, -Unlock removes nothing, "
-                    "previous version moved to a verified backup, -Rollback restores it",
+                    "previous version moved to a verified backup, -Rollback suggests and (with -To) restores it",
                     rc != 0 and "RESULT: UNKNOWN" in out and diag.get("state") == "switched" and rcu != 0
-                    and "Rollback" in outu and s2["live_digest"] == new and vb.get(rid) == "ok" and rcr == 0
+                    and f"-Rollback -To {rid}" in outu and s2["live_digest"] == new and vb.get(rid) == "ok"
+                    and rcs != 0 and f"-To {rid}" in outs and rcr == 0
                     and s3["live_digest"] == before and not s3["lock"], rc=[rc, rcu, rcr], settle=diag.get("state"),
                     backup=vb.get(rid))
 
@@ -206,9 +211,11 @@ class Lab:
         diag = st().get("settle") or {}
         rcu, outu = self.unlock()
         s = st()
-        self.record("L07", "crash before the exchange: -Status sees no switch, -Unlock cleans up, live untouched",
+        self.record("L07", "crash before the exchange: -Status sees no switch, -Unlock releases the lock and keeps "
+                    "staging, live untouched",
                     rc != 0 and "RESULT: UNKNOWN" in out and diag.get("state") == "switch_failed" and rcu == 0
-                    and s["live_digest"] == before and not s["lock"] and not s["staging"], rc=[rc, rcu])
+                    and s["live_digest"] == before and not s["lock"] and diag.get("deploy") in s["staging"]
+                    and "kept" in outu, rc=[rc, rcu])
 
         # L08/L09 prepared candidate left by a crash: concurrency, watchdog race, tampered staging
         last_confirmed = (st().get("current") or {}).get("deploy")
@@ -216,7 +223,7 @@ class Lab:
         s = st()
         held = (s.get("lock") or {}).get("deploy")
         rc_d, out_d = self.deploy()
-        rc_r, out_r = self.rollback()
+        rc_r, out_r = self.rollback("--to", s["backups"][0]["id"])
         wd = r("sandbox_watchdog_fire", deploy=last_confirmed or "20000101T000000Z-0000000")
         s2 = st()
         self.record("L08", "one lock for publication and rollback: a second publication and a rollback are refused "
@@ -226,15 +233,13 @@ class Lab:
                     and (s2.get("lock") or {}).get("deploy") == held and held in s2["staging"],
                     rc=[rc, rc_d, rc_r], watchdog=wd.get("result"))
         site_index = f"{ROOT_DIR}/staging/{held}/site/index.html"
-        self.sh(f"cp {site_index} /tmp/index.keep && echo tampered >> {site_index}")
+        self.sh(f"echo tampered >> {site_index}")
         rcu, outu = self.unlock()
-        kept = held in st()["staging"]
-        self.sh(f"cp /tmp/index.keep {site_index}")
-        rcu2, outu2 = self.unlock()
         s = st()
-        self.record("L09", "-Unlock removes staging only if it is provably the candidate (tampered -> nothing removed)",
-                    rcu != 0 and "not the prepared candidate" in outu and kept and rcu2 == 0 and not s["lock"]
-                    and not s["staging"], rc=[rcu, rcu2])
+        intact = self.sh(f"tail -n 1 {site_index}").strip() == "tampered"
+        self.record("L09", "-Unlock never removes staging: the lock is released, the folder (here tampered) is kept "
+                    "untouched", rcu == 0 and not s["lock"] and held in s["staging"] and intact and "kept" in outu,
+                    rc=rcu)
 
         # L10 damaged backup is never restored
         s = st()
@@ -254,6 +259,20 @@ class Lab:
         self.record("L11", "failed checks after the switch -> automatic rollback to the verified previous version",
                     rc != 0 and "previous version restored" in out and s["live_digest"] == before and not s["lock"],
                     rc=rc)
+
+        # L16 an error reported after the exchange: the client must not claim production is unchanged
+        before = self.ensure_live(old)
+        rc, out = self.deploy("--fault", "error_after_exchange")
+        s = st()
+        diag = s.get("settle") or {}
+        rid = diag.get("deploy")
+        rcr, outr = self.rollback("--to", rid or "x")
+        s2 = st()
+        self.record("L16", "error after the exchange: RESULT: UNKNOWN (no claim that production is unchanged, no "
+                    "clean-up), -Status sees the switch, -Rollback -To restores the replaced version",
+                    rc != 0 and "RESULT: UNKNOWN" in out and "-Status" in out and "not changed" not in out
+                    and s["live_digest"] == new and diag.get("state") == "switched" and rcr == 0
+                    and s2["live_digest"] == before and not s2["lock"], rc=[rc, rcr], settle=diag.get("state"))
 
         # L12/L13 the server watchdog after a client crash, and after an interrupted switch
         wait = int(self.cfg["watchdog_seconds"]) + 20

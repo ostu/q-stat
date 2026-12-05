@@ -16,9 +16,10 @@
 .EXAMPLE
   .\deploy-production.ps1 -Status      # what is live, deploy record, backups, lock, disk
 .EXAMPLE
-  .\deploy-production.ps1 -Rollback    # put back the site replaced by the last deployment (-To <backup id>)
+  .\deploy-production.ps1 -Rollback    # changes nothing: lists backups and names the suggested one
+  .\deploy-production.ps1 -Rollback -To <backup id>   # replace the live site with that backup (id required)
 .EXAMPLE
-  .\deploy-production.ps1 -Unlock      # remove the lock of a run stopped before its switch (refuses if unsure)
+  .\deploy-production.ps1 -Unlock      # release the lock of a run stopped before its switch (removes no folder)
 #>
 [CmdletBinding()]
 param(

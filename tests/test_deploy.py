@@ -398,7 +398,8 @@ def test_failed_begin_never_cleans_up_another_run(monkeypatch, tmp_path):
 def test_refused_switch_cleans_up_the_own_candidate(monkeypatch, tmp_path):
     def script(cmd):
         return {"probe": _PROBE, "prepare": _PREP,
-                "switch": {"ok": False, "error": "atomic directory exchange is not available"}}.get(cmd, {"ok": True})
+                "switch": {"ok": False, "error": "atomic directory exchange is not available",
+                           "live_unchanged": True}}.get(cmd, {"ok": True})
     rc, out, calls = _deploy_with(monkeypatch, tmp_path, script)
     assert rc == 2 and calls[-1] == "finish" and "rollback" not in calls and "before the switch" in out
 
@@ -415,3 +416,66 @@ def test_state_changing_commands_run_under_the_one_lock():
 def test_helper_stays_python_39_compatible():
     import ast
     ast.parse((Path(R.__file__)).read_text(encoding="utf-8"), feature_version=(3, 9))
+
+
+# ---- v1.0.2 Lite: the three Codex P1 findings
+
+def test_fix01_unlock_never_removes_staging():
+    """FIX-01: -Unlock releases the lock only; no staging folder is removed, whatever its content."""
+    import inspect
+    src = inspect.getsource(R.cmd_unlock)
+    for forbidden in ("safe_staging_removal", "safe_rmtree", "cmd_finish", "rmtree", "unlink", "rmdir"):
+        assert forbidden not in src, forbidden
+    assert '"ambiguous"' in src and "UNSETTLED" in src and "kept_staging" in src
+
+
+def test_fix02_rollback_needs_an_explicit_id_and_automatic_rollback_only_its_own_backup(monkeypatch, tmp_path, capsys):
+    """FIX-02: -Rollback without -To changes nothing and names the suggested backup; with -To it sends exactly that
+    id. Automatic rollback and the watchdog restore only backups/<the unconfirmed publication>."""
+    import argparse
+    import inspect
+    status = {"ok": True, "info": {"backups": [{"id": "20261201T000000Z-aaaaaaa-111111", "kind": "previous",
+                                                "has_site": True, "content": {"commit": "a" * 40}}],
+                                   "rollback_suggestion": {"id": "20261201T000000Z-aaaaaaa-111111",
+                                                           "why": "the version replaced by the live publication"}}}
+    fake = _FakeSSH(lambda cmd: status if cmd == "status" else {"ok": True, "restored_files": {}, "verify": {"ok": True},
+                                                                "finish": {"ok": True}})
+    monkeypatch.setattr(L, "SSH", lambda cfg: fake)
+    monkeypatch.setattr(L, "LOGS", tmp_path / "logs")
+    monkeypatch.setattr(L, "run_smoke", lambda *a, **k: {"ok": True})
+    cfg = L.load_config("sandbox")
+    assert L.cmd_rollback(cfg, argparse.Namespace(to=None, yes=True)) == 1
+    out = capsys.readouterr().out
+    assert fake.calls == ["status"] and "-Rollback -To 20261201T000000Z-aaaaaaa-111111" in out and "NOTHING CHANGED" in out
+    sent = {}
+    orig = fake.call
+    fake.call = lambda c, p, timeout=600, check=True: (sent.update({c: p}), orig(c, p, timeout, check))[1]
+    assert L.cmd_rollback(cfg, argparse.Namespace(to="20261201T000000Z-aaaaaaa-111111", yes=True)) == 0
+    assert sent["rollback"]["to"] == "20261201T000000Z-aaaaaaa-111111" and sent["rollback"]["manual"] is True
+    rb = inspect.getsource(R.cmd_rollback)
+    assert 'backup_id = p.get("to")' in rb and "own_backup_of(t, deploy)" in rb and "cands" not in rb
+    assert "own_backup_of(t, deploy)" in inspect.getsource(R.watchdog_fire)
+    assert 'kind"] == "previous"' in inspect.getsource(R.suggest_backup)       # rolled-back versions not offered
+
+
+def test_fix03_unproven_switch_or_rollback_result_is_unknown(monkeypatch, tmp_path):
+    """FIX-03: a switch error without the server's proof (live_unchanged) and a failed automatic rollback both end
+    in RESULT: UNKNOWN with a pointer to -Status; nothing claims production is unchanged, nothing is cleaned up."""
+    def after_exchange(cmd):
+        return {"probe": _PROBE, "prepare": _PREP,
+                "switch": {"ok": False, "error": "OSError: rename failed", "live_unchanged": False}}.get(cmd, {"ok": True})
+    rc, out, calls = _deploy_with(monkeypatch, tmp_path, after_exchange)
+    assert rc == 2 and "RESULT: UNKNOWN" in out and "-Status" in out and "not changed" not in out
+    assert "finish" not in calls and "rollback" not in calls
+
+    def rollback_lost(cmd):
+        return {"probe": _PROBE, "prepare": _PREP,
+                "switch": {"ok": True, "method": "exchange", "switch_ms": 1, "backup": "b",
+                           "verify": {"ok": False, "problems": ["x"]}},
+                "rollback": L.DeployError("SSH failed (rollback): connection lost")}.get(cmd, {"ok": True})
+    rc, out, calls = _deploy_with(monkeypatch, tmp_path, rollback_lost)
+    assert rc == 2 and "RESULT: UNKNOWN" in out and "-Status" in out and "rolls back automatically" not in out
+    import re
+    src = Path(R.__file__).read_text(encoding="utf-8")             # the live folder is swapped only via swap_live()
+    assert re.findall(r"(?<![\w.])exchange\((\w+), (\w+)\)", src) == [("a", "doc"), ("a", "b")]
+    assert re.findall(r"(?<!def )swap_live\((\w+), (\w+)\)", src) == [("new_site", "doc"), ("bsite", "doc")]

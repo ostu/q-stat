@@ -432,6 +432,21 @@ def exchange(a: str, b: str) -> None:
         raise OSError(err, os.strerror(err), a)
 
 
+_LIVE_TOUCHED = {"on": False}            # set just before the one system call that swaps the live folder
+
+
+def swap_live(a: str, doc: str) -> None:
+    """The ONLY way the live folder is changed. If exchange() raises, renameat2 never ran or returned an error,
+    so nothing was swapped; the flag then lets a failure report say for certain that the live site is unchanged.
+    A process that dies after this point reports nothing at all, and the client says RESULT: UNKNOWN."""
+    _LIVE_TOUCHED["on"] = True
+    try:
+        exchange(a, doc)
+    except Exception:
+        _LIVE_TOUCHED["on"] = False
+        raise
+
+
 def check_exchange_supported(t: dict, deploy: str) -> None:
     """Swap two empty test folders in staging/<id>/ — proves the exchange works on this filesystem before the
     live folder is touched."""
@@ -700,7 +715,7 @@ def cmd_switch(t: dict, p: dict) -> dict:
         os.chmod(new_site, 0o755)
         t0 = time.time()
         try:
-            exchange(new_site, doc)                       # new site is live now; the old one is at staging/<id>/site
+            swap_live(new_site, doc)                      # new site is live now; the old one is at staging/<id>/site
         except Exception as e:                            # noqa: BLE001 — renameat2 failed: nothing was swapped
             set_phase(t, deploy, "switch_failed", error=str(e))
             remove_pending_backup(t, bdir)
@@ -709,6 +724,8 @@ def cmd_switch(t: dict, p: dict) -> dict:
         ms = round((time.time() - t0) * 1000, 3)
         if fault == "crash_after_exchange":
             os._exit(9)
+        if fault == "error_after_exchange":               # sandbox test: an error report after the live folder changed
+            raise OSError("simulated failure after the exchange")
         os.rename(new_site, guard(bdir + "/site", t))
         mark_backup_complete(t, bdir)
         set_phase(t, deploy, "switched", backup=bdir, old_digest=plan["live_digest"],
@@ -860,6 +877,28 @@ def list_backups(t: dict) -> list:
     return out
 
 
+def suggest_backup(t: dict, live_digest, settle_state=None) -> dict | None:
+    """The backup a manual rollback would most likely want: only SHOWN, never used implicitly (-Rollback needs
+    an explicit id). An unconfirmed publication: the version it replaced. Otherwise the previous working version:
+    a complete backup made by a publication ('previous') that holds something other than the live site,
+    preferably the one replaced by the publication that is live now. Versions rolled away from ('rolled-back')
+    are kept but never suggested."""
+    j = read_json(t["root"] + "/state/journal.json", {}) if os.path.isdir(t["root"] + "/state") else {}
+    j = j or {}
+    unconfirmed = j.get("phase") == "switched" or (j.get("phase") == "switching" and settle_state == "switched")
+    if unconfirmed and j.get("deploy") and ID_RX.match(j["deploy"]):
+        return {"id": j["deploy"], "why": f"the version replaced by the unconfirmed publication {j['deploy']}"}
+    cands = [b for b in list_backups(t) if b["has_site"] and b["state"] == "complete" and b["kind"] == "previous"
+             and (b.get("content") or {}).get("digest") != live_digest]
+    if not cands:
+        return None
+    cur = read_json(t["root"] + "/state/current.json") or {}
+    own = next((b for b in cands if b["id"] == cur.get("deploy")), None)
+    b = own or cands[0]
+    return {"id": b["id"], "why": "the version replaced by the live publication" if own else "the newest previous version",
+            "commit": (b.get("content") or {}).get("commit")}
+
+
 def finish_backups(t: dict, keep: int, protect: str) -> list:
     """Retention is OFF by default (keep_backups = 0): the owner removes old backups by hand. When enabled, only
     registered, complete backups made by this tool are removed (never a folder merely named like one)."""
@@ -933,7 +972,7 @@ def settle(t: dict, apply: bool) -> dict:
                 log(t, deploy, "settled", result="switched")
             return {"state": "switched", "deploy": deploy,
                     "detail": "the switch happened: the new version is live and unconfirmed, the previous version "
-                              "is kept in backups/" + deploy + " — run -Rollback (or publish again)"}
+                              "is kept in backups/" + deploy + " — run -Rollback -To " + deploy + " (or publish again)"}
         return {"state": "ambiguous", "deploy": deploy, "phase": ph, "live": D, "staging_site": S, "backup_site": B,
                 "expected_old": old, "expected_new": new}
     bdir = guard(j["backup"], t)
@@ -1000,7 +1039,7 @@ def do_rollback(t: dict, deploy: str, backup_id: str, reason: str) -> dict:
                   restore_created=meta.get("created"), prev={"deploy": j0.get("deploy"), "phase": j0.get("phase")},
                   reason=reason)
         try:
-            exchange(bsite, doc)
+            swap_live(bsite, doc)
         except Exception:
             set_phase(t, j0.get("deploy") or deploy, j0.get("phase") or "aborted")
             raise
@@ -1062,20 +1101,15 @@ def cmd_rollback(t: dict, p: dict) -> dict:
                 took = True
         else:
             own_lease(t, deploy)
-        backup_id = p.get("to")
-        if not backup_id:
-            j = read_json(t["root"] + "/state/journal.json", {}) or {}
-            if j.get("deploy") == deploy and j.get("backup") and j.get("phase") == "switched":
-                backup_id = os.path.basename(j["backup"])
-            else:
-                cur = read_json(t["root"] + "/state/current.json") or {}
-                cands = [b for b in list_backups(t) if b["has_site"] and b["state"] == "complete"]
-                backup_id = (cur.get("deploy") if any(b["id"] == cur.get("deploy") for b in cands)
-                             else (cands[0]["id"] if cands else None))
+        if manual:
+            backup_id = p.get("to")                       # always explicit: no implicit choice of a version
+        else:                                             # automatic: only the version this publication replaced
+            backup_id = deploy if own_backup_of(t, deploy) else None
         if not backup_id:
             if took:
                 drop_lease(t, deploy)
-            raise Refused("no backup to roll back to")
+            raise Refused("a manual rollback needs an explicit backup id (see -Status for the suggestion)" if manual
+                          else f"publication {deploy} is not live and unconfirmed: nothing was changed (see -Status)")
         try:
             res = do_rollback(t, deploy, backup_id, p.get("reason", "manual"))
         except Exception:
@@ -1090,6 +1124,14 @@ def cmd_rollback(t: dict, p: dict) -> dict:
             except Exception as e:                           # noqa: BLE001
                 res["finish"] = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
     return res
+
+
+def own_backup_of(t: dict, deploy: str) -> bool:
+    """True only while `deploy` is live and unconfirmed and its journal points at backups/<deploy>, the version
+    this very publication replaced. Automatic rollback and the watchdog restore nothing else."""
+    j = read_json(t["root"] + "/state/journal.json", {}) or {}
+    return (j.get("deploy") == deploy and j.get("phase") == "switched"
+            and j.get("backup") == t["root"] + "/backups/" + deploy)
 
 
 def cmd_finish(t: dict, p: dict) -> dict:
@@ -1107,7 +1149,7 @@ def cmd_finish(t: dict, p: dict) -> dict:
         j = read_json(t["root"] + "/state/journal.json", {}) or {}
         if j.get("phase") in UNSETTLED:
             raise Refused(f"deployment {j.get('deploy')} is live and unconfirmed (phase {j['phase']}) — "
-                          "run -Rollback; nothing was removed")
+                          f"run -Rollback -To {j.get('deploy')}; nothing was removed")
         safe_staging_removal(t, deploy)
         if j.get("deploy") == deploy and j.get("phase") in ("begun", "prepared", "switch_failed"):
             set_phase(t, deploy, "aborted", reason=p.get("reason"))
@@ -1117,13 +1159,31 @@ def cmd_finish(t: dict, p: dict) -> dict:
 
 
 def cmd_unlock(t: dict, p: dict) -> dict:
+    """Release the lock of a run that stopped before its switch. Removes NO folder: staging/<id> stays for the
+    owner to check and delete by hand (a leftover temporary folder is cheaper than any risk to the previous
+    version). Refused while a publication is live and unconfirmed or the state is not exactly known."""
     if not os.path.isdir(t["root"] + "/state"):
         return {"ok": True, "note": "no lock"}
     with Mutex(t):
         cur = lease(t)
         if not cur:
             return {"ok": True, "note": "no lock"}
-        return cmd_finish(t, {"deploy": cur["deploy"], "reason": "unlock: " + str(p.get("reason", "manual"))})
+        deploy = cur["deploy"]
+        s = settle(t, apply=True)
+        if s["state"] == "ambiguous":
+            raise Refused(f"an interrupted operation cannot be settled automatically, nothing was changed and every "
+                          f"folder is kept: {s} (manual recovery: DEPLOYMENT.md §5)")
+        j = read_json(t["root"] + "/state/journal.json", {}) or {}
+        if j.get("phase") in UNSETTLED:
+            raise Refused(f"publication {j.get('deploy')} is live and unconfirmed (phase {j['phase']}): nothing was "
+                          f"changed; to restore the version it replaced run -Rollback -To {j.get('deploy')}")
+        if j.get("deploy") == deploy and j.get("phase") in ("begun", "prepared", "switch_failed"):
+            set_phase(t, deploy, "aborted", reason="unlock")
+        drop_lease(t, deploy)
+        st = t["root"] + "/staging/" + deploy
+        kept = st if os.path.lexists(st) else None
+    log(t, deploy, "unlocked", kept_staging=kept, reason=p.get("reason"))
+    return {"ok": True, "deploy": deploy, "kept_staging": kept}
 
 
 def cmd_status(t: dict, p: dict) -> dict:
@@ -1139,6 +1199,7 @@ def cmd_status(t: dict, p: dict) -> dict:
     if info["root_exists"]:
         info["deploy_root_bytes"] = disk_usage(t["root"])
         info["settle"] = settle(t, apply=False)               # read-only diagnosis of an interrupted operation
+        info["rollback_suggestion"] = suggest_backup(t, live["digest"] if live else None, info["settle"].get("state"))
     return res
 
 
@@ -1238,12 +1299,11 @@ def watchdog_fire(t: dict, deploy: str) -> str:
         s = settle(t, apply=True)
         j = read_json(t["root"] + "/state/journal.json", {}) or {}
         cur_lock = lease(t)
-        if s["state"] == "ambiguous" or j.get("deploy") != deploy or j.get("phase") != "switched" or \
-                (cur_lock or {}).get("deploy") != deploy:
+        if s["state"] == "ambiguous" or not own_backup_of(t, deploy) or (cur_lock or {}).get("deploy") != deploy:
             log(t, deploy, "watchdog_done", phase=j.get("phase"), settle=s["state"])
             return "nothing"
         try:
-            do_rollback(t, deploy, os.path.basename(j["backup"]), "watchdog: not confirmed in time")
+            do_rollback(t, deploy, deploy, "watchdog: not confirmed in time")
         except Exception as e:                       # noqa: BLE001 — logged; the lock stays, -Status shows it
             log(t, deploy, "watchdog_failed", error=f"{e.__class__.__name__}: {e}")
             return "failed"
@@ -1368,6 +1428,8 @@ def main(argv) -> int:
         res = {"ok": False, "refused": True, "error": str(e)}
     except Exception as e:                                   # noqa: BLE001 — reported to the client as data
         res = {"ok": False, "error": f"{e.__class__.__name__}: {e}"}
+    if not res.get("ok") and len(argv) == 3 and argv[1] in ("switch", "rollback"):
+        res["live_unchanged"] = not _LIVE_TOUCHED["on"]     # True only if the live folder was provably not swapped
     sys.stdout.write("\n@@QSTAT-DEPLOY-RESULT@@" + json.dumps(res, ensure_ascii=False) + "\n")
     sys.stdout.flush()
     return 0 if res.get("ok") else 3

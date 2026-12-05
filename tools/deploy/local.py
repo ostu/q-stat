@@ -591,7 +591,9 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         sw = ssh.call("switch", {"deploy": deploy_id, "watchdog_seconds": cfg["watchdog_seconds"], "check": True,
                                  "fault": fault, "smoke_checks": server_smoke(cfg, checks)}, check=False)
         if not sw.get("ok"):
-            phase = "pre-switch"                         # the server refused the switch: nothing was swapped
+            if sw.get("live_unchanged") is not True:     # no proof that the live folder was not swapped
+                raise DeployError(f"the switch reported an error: {sw.get('error')}")
+            phase = "pre-switch"                         # the server proves nothing was swapped
             raise DeployError(f"server refused switch: {sw.get('error')}")
         phase = "post-switch"
         say("switch", f"live: {sw['method']} in {sw['switch_ms']} ms; previous site kept in {sw['backup']}")
@@ -623,17 +625,17 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         J.step("failure", False, phase=phase, error=reason[:2000])
         if phase == "switch-unknown":
             J.set(result="UNKNOWN", finished=R.now())
-            say("done", "RESULT: UNKNOWN — the connection was lost during the switch. Nothing else was attempted. "
-                        "Run -Status: it tells from the folders whether the switch happened (then -Rollback, or the "
-                        "server watchdog rolls back by itself) or not (then -Unlock)")
+            say("done", "RESULT: UNKNOWN — the result of the switch could not be established; production may "
+                        "or may not have changed. Nothing else was attempted. " + UNKNOWN_HINT)
         elif phase == "not-begun":
             J.set(result="not published", finished=R.now())
             say("done", "RESULT: FAILED before anything was written on the server — the live site was not changed")
         elif phase == "post-switch":
             ok = auto_rollback(cfg, ssh, deploy_id, J, reason)
-            J.set(result="rolled back" if ok else "ROLLBACK FAILED", finished=R.now())
-            say("done", "RESULT: FAILED, previous version restored" if ok else
-                "RESULT: FAILED AND ROLLBACK FAILED — run -Status; the server watchdog rolls back automatically")
+            J.set(result="rolled back" if ok else "UNKNOWN", finished=R.now())
+            say("done", "RESULT: FAILED, previous version restored and verified" if ok else
+                "RESULT: UNKNOWN — the publication failed after the switch and the automatic rollback could not be "
+                "confirmed; production may still serve the new version. " + UNKNOWN_HINT)
         else:
             try:
                 ssh.call("finish", {"deploy": deploy_id, "reason": reason[:200]}, check=False)
@@ -642,6 +644,9 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
             J.set(result="not published", finished=R.now())
             say("done", "RESULT: FAILED before the switch — the live site was not changed")
         return 2
+
+
+UNKNOWN_HINT = "Run -Status: it tells from the folders whether the switch happened (then -Rollback -To <id>, or the server watchdog restores the replaced version) or not (then -Unlock)"
 
 
 def auto_rollback(cfg: dict, ssh: SSH, deploy_id: str, J: Journal, reason: str) -> bool:
@@ -693,7 +698,10 @@ def cmd_status(cfg: dict, a: argparse.Namespace) -> int:
         say("status", f"backup {b['id']} [{b.get('kind')}]: commit {str(c.get('commit'))[:7]} {c.get('note') or ''} "
                       f"{b.get('files')} files {(b.get('bytes') or 0) / 1e6:.1f} MB")
     if i.get("staging"):
-        say("status", f"staging leftovers: {i['staging']}")
+        say("status", f"staging leftovers (kept; remove by hand after checking, DEPLOYMENT.md §6): {i['staging']}")
+    sug = i.get("rollback_suggestion")
+    say("status", f"rollback suggestion: {sug['id']} ({sug['why']}) — to use it: -Rollback -To {sug['id']}" if sug
+                  else "rollback suggestion: none")
     dsk = i["disk"]
     say("status", f"disk: account {dsk['account_used'] / 2**20:.0f} MB of budget {dsk['budget'] / 2**20:.0f} MB; "
                   f"deploy area {(i.get('deploy_root_bytes') or 0) / 2**20:.0f} MB")
@@ -713,24 +721,40 @@ def cmd_status(cfg: dict, a: argparse.Namespace) -> int:
 
 
 def cmd_rollback(cfg: dict, a: argparse.Namespace) -> int:
+    """Manual rollback to an EXPLICIT backup id. Without -To nothing is changed: the suggested backup is shown."""
     ssh = SSH(cfg)
     st = ssh.call("status", probe_params(cfg), check=False)
-    backups = [b for b in (st.get("info") or {}).get("backups", []) if b["has_site"]]
-    if not backups:
-        raise DeployError("no backup to roll back to")
-    target = a.to or None
-    show = next((b for b in backups if b["id"] == target), None) if target else None
-    say("rollback", f"backups: " + ", ".join(f"{b['id']} ({str((b.get('content') or {}).get('commit'))[:7]})" for b in backups))
-    confirm_prompt(f"Replace the live site with backup {show['id'] if show else '(the one made by the last deployment)'}?",
-                   a.yes)
+    info = st.get("info") or {}
+    backups = [b for b in info.get("backups", []) if b["has_site"]]
+    say("rollback", "backups: " + (", ".join(f"{b['id']} [{b.get('kind')}] ({str((b.get('content') or {}).get('commit'))[:7]})"
+                                             for b in backups) or "none"))
+    sug = info.get("rollback_suggestion")
+    if not a.to:
+        say("rollback", f"suggested: {sug['id']} — {sug['why']}. To restore it run: -Rollback -To {sug['id']}" if sug
+                        else "no suitable backup found")
+        say("done", "RESULT: NOTHING CHANGED — a rollback needs an explicit backup id (-To)")
+        return 1
+    show = next((b for b in info.get("backups", []) if b["id"] == a.to), None)
+    if not show or not (show["has_site"] or (sug or {}).get("id") == a.to):   # an interrupted switch: the server
+        raise DeployError(f"backup {a.to} not found (or it holds no site)")    # settles it, then verifies the copy
+    confirm_prompt(f"Replace the live site with backup {show['id']} [{show.get('kind')}] "
+                   f"(commit {str((show.get('content') or {}).get('commit'))[:7]})?", a.yes)
     rid = new_id("0000000")
     J = Journal(rid, "rollback", cfg["target"])
-    rb = ssh.call("rollback", {"deploy": rid, "manual": True, "to": target, "reason": "manual",
-                               "client": os.environ.get("COMPUTERNAME", "?"), "check": True, "finish": True,
-                               "smoke_checks": server_smoke(cfg, rollback_checks(cfg))}, check=False)
+    try:
+        rb = ssh.call("rollback", {"deploy": rid, "manual": True, "to": a.to, "reason": "manual",
+                                   "client": os.environ.get("COMPUTERNAME", "?"), "check": True, "finish": True,
+                                   "smoke_checks": server_smoke(cfg, rollback_checks(cfg))}, check=False)
+    except DeployError as e:
+        rb = {"ok": False, "error": str(e)}
     if not rb.get("ok"):
         J.step("rollback", False, error=rb.get("error"))
-        raise DeployError(f"rollback refused: {rb.get('error')}")
+        if rb.get("live_unchanged") is not True:
+            J.set(result="UNKNOWN", finished=R.now())
+            say("error", str(rb.get("error"))[:1500])
+            say("done", "RESULT: UNKNOWN — the result of the rollback could not be established; run -Status")
+            return 2
+        raise DeployError(f"rollback refused, the live site was not changed: {rb.get('error')}")
     restored = rb.get("restored_files") or {}
     vt = rb.get("verify") or {"ok": False, "error": "no folder check result from the server"}
     sm = run_smoke(cfg, rb, smoke_checks(cfg, restored, None), restored)
@@ -753,9 +777,11 @@ def cmd_unlock(cfg: dict, a: argparse.Namespace) -> int:
     if not lock:
         say("unlock", "no lock")
         return 0
-    confirm_prompt(f"Remove the lock of {lock.get('deploy')} (started {lock.get('started')}) and its staging files?", a.yes)
+    confirm_prompt(f"Release the lock of {lock.get('deploy')} (started {lock.get('started')})? No folder is removed.", a.yes)
     res = ssh.call("unlock", {"reason": "manual"}, check=False)
     say("unlock", "done" if res.get("ok") else f"refused: {res.get('error')}")
+    if res.get("kept_staging"):
+        say("unlock", f"kept {res['kept_staging']} — remove it by hand after checking (DEPLOYMENT.md §6)")
     return 0 if res.get("ok") else 1
 
 
@@ -771,7 +797,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     ap.add_argument("--verify-all", action="store_true", help="after the switch, compare every file over HTTP")
-    ap.add_argument("--to", help="rollback: backup id (default: the backup made by the last deployment)")
+    ap.add_argument("--to", help="rollback: backup id (required; without it the suggested backup is only shown)")
     ap.add_argument("--commit", help="deploy: the commit to publish (production: must be origin/main, the default)")
     ap.add_argument("--skip-checks", action="store_true", help=argparse.SUPPRESS)   # sandbox tests only
     ap.add_argument("--fault", help=argparse.SUPPRESS)                              # sandbox tests only
