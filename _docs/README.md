@@ -47,8 +47,9 @@ Additional study documents: [COVID-19 metric specification](CORONAVIRUS_METRIC_S
 - [Study covers and authorship line](REPORT_COVERS_IMPLEMENTATION_REPORT.md) (covers and the authorship line on study
   cards, social previews; screenshots in `screenshots/report-covers/`)
 - [Source licences and terms](QSTAT_SOURCE_LICENSES.md)
-- [Automated deployment to q-stat.ru](DEPLOYMENT.md) (`deploy-production.ps1`: SSH, atomic switch, checks, rollback)
-  and its [implementation report](DEPLOYMENT_IMPLEMENTATION_REPORT.md)
+- [Automated deployment to q-stat.ru](DEPLOYMENT.md) (`deploy-production.ps1`: SSH, atomic switch, checks, rollback;
+  the standard way to publish since 2026-12-05) and its [implementation report](DEPLOYMENT_IMPLEMENTATION_REPORT.md);
+  the publication workflow for agents is in [AGENTS.md](../AGENTS.md)
 
 ## Screenshots
 
