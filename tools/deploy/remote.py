@@ -370,7 +370,7 @@ _MUTEX = {"fd": None, "depth": 0}
 
 class Mutex:
     """One exclusive lock (flock on state/mutex) held for the WHOLE of every state-changing command — begin,
-    prepare, switch, confirm, rollback, finish/unlock — and by the watchdog when it acts. So reading the state,
+    prepare, switch, confirm, rollback, finish — and by the watchdog when it acts. So reading the state,
     deciding and changing files is never interleaved with another operation. Re-entrant within a process."""
 
     def __init__(self, t: dict):
@@ -537,7 +537,7 @@ def cmd_begin(t: dict, p: dict) -> dict:
         j = read_json(t["root"] + "/state/journal.json", {}) or {}
         if j.get("phase") in UNSETTLED:
             raise Refused(f"deployment {j.get('deploy')} was interrupted (phase {j['phase']}); "
-                          "run -Status, then -Rollback or -Unlock as it says")
+                          "run -Status, then -Rollback -To <id> or the manual recovery in DEPLOYMENT.md §5")
         take_lease(t, deploy, {"client": p.get("client", "?"), "commit": p.get("commit")})
         if os.path.lexists(t["root"] + "/staging/" + deploy):
             drop_lease(t, deploy)
@@ -954,14 +954,14 @@ def settle(t: dict, apply: bool) -> dict:
         S = tree_digest(st_site) if os.path.lexists(st_site) else None
         B = tree_digest(b_site) if os.path.lexists(b_site) else None
         old, new = j.get("old_digest"), j.get("new_digest")
-        # checked first: if both versions are identical, either reading is content-safe; this one needs no rollback
-        if D == old and S == new and B is None:
-            if apply:
-                set_phase(t, deploy, "switch_failed", error="interrupted before the exchange")
-                remove_pending_backup(t, bdir)
-                log(t, deploy, "settled", result="switch_failed")
+        if old == new:              # identical versions: the folders cannot tell whether the exchange happened
+            return {"state": "ambiguous", "deploy": deploy, "phase": ph, "live": D, "staging_site": S,
+                    "backup_site": B, "expected_old": old, "expected_new": new,
+                    "detail": "old and new versions are identical, the result of the switch cannot be established"}
+        if D == old and S == new and B is None:     # reported only: nothing is changed, the lock and every folder stay
             return {"state": "switch_failed", "deploy": deploy,
-                    "detail": "the switch did not happen, the live site was not changed — run -Unlock"}
+                    "detail": "the switch did not happen, the live site was not changed; the lock and all folders "
+                              "are kept — " + "manual recovery: _docs/DEPLOYMENT.md §5"}
         if D == new and ((S == old and B is None) or (B == old and S is None)):
             if apply:
                 if S is not None:
@@ -978,6 +978,9 @@ def settle(t: dict, apply: bool) -> dict:
     bdir = guard(j["backup"], t)
     B = tree_digest(bdir + "/site")
     R, A = j.get("restore_digest"), j.get("away_digest")
+    if R == A:                      # identical versions: the folders cannot tell whether the exchange happened
+        return {"state": "ambiguous", "deploy": deploy, "phase": ph, "live": D, "backup_site": B,
+                "expected_restore": R, "expected_away": A}
     if D == R and B == A:
         if apply:
             finish_rollback_records(t, deploy, bdir, j)
@@ -1095,7 +1098,7 @@ def cmd_rollback(t: dict, p: dict) -> dict:
                     deploy = cur_lock["deploy"]           # interrupted after its switch: take it over
                 else:
                     raise Refused(f"another operation holds the lock: {cur_lock.get('deploy')} "
-                                  f"(phase {j.get('phase')}); see -Status (-Unlock if it stopped before its switch)")
+                                  f"(phase {j.get('phase')}); see -Status and the manual recovery in DEPLOYMENT.md §5")
             else:
                 take_lease(t, deploy, {"client": p.get("client", "?"), "kind": "rollback"})
                 took = True
@@ -1159,31 +1162,8 @@ def cmd_finish(t: dict, p: dict) -> dict:
 
 
 def cmd_unlock(t: dict, p: dict) -> dict:
-    """Release the lock of a run that stopped before its switch. Removes NO folder: staging/<id> stays for the
-    owner to check and delete by hand (a leftover temporary folder is cheaper than any risk to the previous
-    version). Refused while a publication is live and unconfirmed or the state is not exactly known."""
-    if not os.path.isdir(t["root"] + "/state"):
-        return {"ok": True, "note": "no lock"}
-    with Mutex(t):
-        cur = lease(t)
-        if not cur:
-            return {"ok": True, "note": "no lock"}
-        deploy = cur["deploy"]
-        s = settle(t, apply=True)
-        if s["state"] == "ambiguous":
-            raise Refused(f"an interrupted operation cannot be settled automatically, nothing was changed and every "
-                          f"folder is kept: {s} (manual recovery: DEPLOYMENT.md §5)")
-        j = read_json(t["root"] + "/state/journal.json", {}) or {}
-        if j.get("phase") in UNSETTLED:
-            raise Refused(f"publication {j.get('deploy')} is live and unconfirmed (phase {j['phase']}): nothing was "
-                          f"changed; to restore the version it replaced run -Rollback -To {j.get('deploy')}")
-        if j.get("deploy") == deploy and j.get("phase") in ("begun", "prepared", "switch_failed"):
-            set_phase(t, deploy, "aborted", reason="unlock")
-        drop_lease(t, deploy)
-        st = t["root"] + "/staging/" + deploy
-        kept = st if os.path.lexists(st) else None
-    log(t, deploy, "unlocked", kept_staging=kept, reason=p.get("reason"))
-    return {"ok": True, "deploy": deploy, "kept_staging": kept}
+    """Disabled (Lite): an interrupted publication is recovered by hand. Reads nothing, changes nothing."""
+    raise Refused("-Unlock is disabled; nothing was changed. Run -Status and follow the manual recovery: _docs/DEPLOYMENT.md §5")
 
 
 def cmd_status(t: dict, p: dict) -> dict:
@@ -1381,6 +1361,21 @@ def cmd_sandbox_watchdog_fire(t: dict, p: dict) -> dict:
     return {"ok": True, "result": watchdog_fire(t, check_id(p["deploy"]))}
 
 
+def cmd_sandbox_release(t: dict, p: dict) -> dict:
+    """Test helper, sandbox only: what the owner does by hand in DEPLOYMENT.md §5 step 4 (remove state/lock.json,
+    journal phase -> aborted). Removes no folder."""
+    if t is not TARGETS["sandbox"]:
+        raise Refused("sandbox only")
+    with Mutex(t):
+        cur = lease(t)
+        if cur:
+            os.unlink(guard(t["root"] + "/state/lock.json", t))
+        j = read_json(t["root"] + "/state/journal.json", {}) or {}
+        if j.get("deploy"):
+            set_phase(t, j["deploy"], "aborted", reason="manual recovery (sandbox test)")
+    return {"ok": True, "released": (cur or {}).get("deploy")}
+
+
 def cmd_sandbox_destroy(t: dict, p: dict) -> dict:
     if t is not TARGETS["sandbox"]:
         raise Refused("sandbox only")
@@ -1399,10 +1394,11 @@ COMMANDS = {
     "fingerprint": cmd_fingerprint, "selftest_guard": cmd_selftest_guard,
     "sandbox_init": cmd_sandbox_init, "sandbox_seed": cmd_sandbox_seed, "sandbox_plant": cmd_sandbox_plant,
     "sandbox_destroy": cmd_sandbox_destroy, "sandbox_watchdog_fire": cmd_sandbox_watchdog_fire,
+    "sandbox_release": cmd_sandbox_release,
 }
-LOCKED = {"begin", "prepare", "switch", "confirm", "rollback", "finish", "unlock"}
+LOCKED = {"begin", "prepare", "switch", "confirm", "rollback", "finish"}
 SANDBOX_ONLY = {"http_smoke", "sandbox_init", "sandbox_seed", "sandbox_plant", "sandbox_destroy",
-                "sandbox_watchdog_fire"}
+                "sandbox_watchdog_fire", "sandbox_release"}
 
 
 def main(argv) -> int:

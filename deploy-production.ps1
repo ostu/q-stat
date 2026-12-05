@@ -19,7 +19,7 @@
   .\deploy-production.ps1 -Rollback    # changes nothing: lists backups and names the suggested one
   .\deploy-production.ps1 -Rollback -To <backup id>   # replace the live site with that backup (id required)
 .EXAMPLE
-  .\deploy-production.ps1 -Unlock      # release the lock of a run stopped before its switch (removes no folder)
+  .\deploy-production.ps1 -Unlock      # disabled: changes nothing, points to the manual recovery
 #>
 [CmdletBinding()]
 param(

@@ -100,6 +100,21 @@ class Lab:
     def unlock(self) -> tuple[int, str]:
         return self.client("unlock", "--target", "sandbox", "--yes")
 
+    def state_files(self, deploy: str) -> dict:
+        """What must survive an interrupted publication: lock, journal phase, staging folder, backup metadata."""
+        code = ("import json,os,sys; sys.path.insert(0,'/tmp'); import remote as R; t=R.TARGETS['sandbox']; "
+                f"d='{deploy}'; r=t['root']; j=R.read_json(r+'/state/journal.json',{{}}) or {{}}; "
+                "print(json.dumps({'lock': (R.lease(t) or {}).get('deploy'), 'phase': j.get('phase'), "
+                "'journal_deploy': j.get('deploy'), 'staging_site': os.path.isdir(r+'/staging/'+d+'/site'), "
+                "'archive': os.path.isfile(r+'/staging/'+d+'/site.tar.gz'), "
+                "'backup_meta': sorted(os.listdir(r+'/backups/'+d)) if os.path.isdir(r+'/backups/'+d) else []}))")
+        return json.loads(self.sh(f"python3 -c \"{code}\"").splitlines()[-1])
+
+    @staticmethod
+    def complete_backup(s: dict) -> str:
+        """Newest complete backup with a site (metadata of interrupted publications is kept as 'pending')."""
+        return next(b["id"] for b in s["backups"] if b["state"] == "complete" and b["has_site"])
+
     def status(self) -> dict:
         return self.remote("status", **L.probe_params(self.cfg)).get("info") or {}
 
@@ -107,6 +122,7 @@ class Lab:
         """Every complete backup verified file by file with the server's own rule (verified_backup)."""
         code = ("import json,sys; sys.path.insert(0,'/tmp'); import remote as R; t=R.TARGETS['sandbox']; out={}\n"
                 "for b in R.list_backups(t):\n"
+                "    if b['state'] != 'complete': out[b['id']]='pending'; continue\n"
                 "    try: R.verified_backup(t, b['id']); out[b['id']]='ok'\n"
                 "    except Exception as e: out[b['id']]=str(e)[:80]\n"
                 "print(json.dumps(out))")
@@ -185,37 +201,45 @@ class Lab:
                     rc != 0 and "not available" in out and "before the switch" in out and s["live_digest"] == before
                     and not s["lock"] and not s["staging"], rc=rc)
 
-        # L06 crash right after the exchange: -Unlock refuses, the previous version is kept, -Rollback restores
+        # L06 crash right after the exchange: -Unlock is disabled, -Rollback suggests and (with -To) restores
         before = self.ensure_live(old)
         rc, out = self.deploy("--fault", "crash_after_exchange")
         s = st()
         diag = s.get("settle") or {}
-        rcu, outu = self.unlock()
-        s2 = st()
-        vb = self.backups_verified()
         rid = diag.get("deploy")
+        f0 = self.state_files(rid)
+        rcu, outu = self.unlock()
+        f1 = self.state_files(rid)
+        s2 = st()
         rcs, outs = self.rollback()
         rcr, outr = self.rollback("--to", rid or "x")
         s3 = st()
-        self.record("L06", "crash after the exchange: result UNKNOWN, -Status sees the switch, -Unlock removes nothing, "
-                    "previous version moved to a verified backup, -Rollback suggests and (with -To) restores it",
+        vb = self.backups_verified()
+        self.record("L06", "crash after the exchange: result UNKNOWN, -Status sees the switch, -Unlock is disabled and "
+                    "changes nothing, -Rollback suggests and (with -To) restores the verified previous version",
                     rc != 0 and "RESULT: UNKNOWN" in out and diag.get("state") == "switched" and rcu != 0
-                    and f"-Rollback -To {rid}" in outu and s2["live_digest"] == new and vb.get(rid) == "ok"
-                    and rcs != 0 and f"-To {rid}" in outs and rcr == 0
+                    and "disabled" in outu and "§5" in outu and f1 == f0 and s2["live_digest"] == new
+                    and rcs != 0 and f"-To {rid}" in outs and rcr == 0 and vb.get(rid) == "ok"
                     and s3["live_digest"] == before and not s3["lock"], rc=[rc, rcu, rcr], settle=diag.get("state"),
                     backup=vb.get(rid))
 
-        # L07 crash right before the exchange: -Unlock settles it, live untouched
+        # L07 crash right before the exchange: reported, nothing changed automatically; manual recovery (§5)
         before = self.ensure_live(old)
         rc, out = self.deploy("--fault", "crash_before_exchange")
         diag = st().get("settle") or {}
+        rid = diag.get("deploy")
+        f0 = self.state_files(rid)
         rcu, outu = self.unlock()
+        wd = r("sandbox_watchdog_fire", deploy=rid)
+        f1 = self.state_files(rid)
         s = st()
-        self.record("L07", "crash before the exchange: -Status sees no switch, -Unlock releases the lock and keeps "
-                    "staging, live untouched",
-                    rc != 0 and "RESULT: UNKNOWN" in out and diag.get("state") == "switch_failed" and rcu == 0
-                    and s["live_digest"] == before and not s["lock"] and diag.get("deploy") in s["staging"]
-                    and "kept" in outu, rc=[rc, rcu])
+        rel = r("sandbox_release")
+        self.record("L07", "crash before the exchange: -Status sees no switch; -Unlock disabled and the watchdog change "
+                    "nothing; lock, journal, staging and backup metadata kept; live untouched",
+                    rc != 0 and "RESULT: UNKNOWN" in out and diag.get("state") == "switch_failed" and rcu != 0
+                    and "disabled" in outu and wd.get("result") == "nothing" and f1 == f0 and f0["lock"] == rid
+                    and f0["phase"] == "switching" and f0["staging_site"] and f0["backup_meta"]
+                    and s["live_digest"] == before and rel.get("released") == rid, rc=[rc, rcu], files=f1)
 
         # L08/L09 prepared candidate left by a crash: concurrency, watchdog race, tampered staging
         last_confirmed = (st().get("current") or {}).get("deploy")
@@ -223,7 +247,7 @@ class Lab:
         s = st()
         held = (s.get("lock") or {}).get("deploy")
         rc_d, out_d = self.deploy()
-        rc_r, out_r = self.rollback("--to", s["backups"][0]["id"])
+        rc_r, out_r = self.rollback("--to", self.complete_backup(s))
         wd = r("sandbox_watchdog_fire", deploy=last_confirmed or "20000101T000000Z-0000000")
         s2 = st()
         self.record("L08", "one lock for publication and rollback: a second publication and a rollback are refused "
@@ -234,16 +258,18 @@ class Lab:
                     rc=[rc, rc_d, rc_r], watchdog=wd.get("result"))
         site_index = f"{ROOT_DIR}/staging/{held}/site/index.html"
         self.sh(f"echo tampered >> {site_index}")
+        f0 = self.state_files(held)
         rcu, outu = self.unlock()
-        s = st()
+        f1 = self.state_files(held)
         intact = self.sh(f"tail -n 1 {site_index}").strip() == "tampered"
-        self.record("L09", "-Unlock never removes staging: the lock is released, the folder (here tampered) is kept "
-                    "untouched", rcu == 0 and not s["lock"] and held in s["staging"] and intact and "kept" in outu,
-                    rc=rcu)
+        rel = r("sandbox_release")
+        self.record("L09", "-Unlock is disabled: lock, journal and the (here tampered) staging folder stay untouched; "
+                    "only the manual step releases the lock", rcu != 0 and "disabled" in outu and f1 == f0
+                    and f0["lock"] == held and intact and rel.get("released") == held and not st()["lock"], rc=rcu)
 
         # L10 damaged backup is never restored
         s = st()
-        before, bid = s["live_digest"], s["backups"][0]["id"]
+        before, bid = s["live_digest"], self.complete_backup(s)
         victim = f"{ROOT_DIR}/backups/{bid}/site/robots.txt"
         self.sh(f"cp {victim} /tmp/robots.keep && echo x >> {victim}")
         rc, out = self.rollback("--to", bid)
@@ -274,6 +300,35 @@ class Lab:
                     and s["live_digest"] == new and diag.get("state") == "switched" and rcr == 0
                     and s2["live_digest"] == before and not s2["lock"], rc=[rc, rcr], settle=diag.get("state"))
 
+        # L17 the last Codex finding: an interrupted publication of a version identical to the live one. The folders
+        # cannot tell whether the exchange happened -> ambiguous: nothing is changed automatically, everything is kept
+        self.deploy()                                            # live = this commit's version
+        same = st()["live_digest"]
+        ev, ok = {}, True
+        for fault in ("crash_before_exchange", "crash_after_exchange"):
+            rc, out = self.deploy("--fault", fault)
+            s = st()
+            diag = s.get("settle") or {}
+            rid = diag.get("deploy")
+            f0 = self.state_files(rid)
+            rcu, outu = self.unlock()
+            rcr, outr = self.rollback("--to", s["backups"][-1]["id"])
+            wd = r("sandbox_watchdog_fire", deploy=rid)
+            _, outst = self.client("status", "--target", "sandbox")
+            f1 = self.state_files(rid)
+            s2 = st()
+            good = (rc != 0 and "RESULT: UNKNOWN" in out and diag.get("state") == "ambiguous" and rcu != 0
+                    and rcr != 0 and wd.get("result") == "nothing" and f1 == f0 and f0["lock"] == rid
+                    and f0["phase"] == "switching" and f0["staging_site"] and f0["archive"]
+                    and "MANIFEST.json" in f0["backup_meta"] and s2["live_digest"] == same
+                    and "KEEP them" in outst and "ambiguous" in outst)
+            ev[fault] = {"settle": diag.get("state"), "rc": [rc, rcu, rcr], "watchdog": wd.get("result"), "ok": good}
+            ok = ok and good
+            r("sandbox_release")                                 # the manual step of DEPLOYMENT.md §5
+        self.record("L17", "identical old/new versions, interrupted before and after the exchange: -Status says "
+                    "ambiguous; -Unlock, -Rollback and the watchdog change nothing; staging (with the previous live "
+                    "folder), backup metadata, journal and lock are all kept", ok, **ev)
+
         # L12/L13 the server watchdog after a client crash, and after an interrupted switch
         wait = int(self.cfg["watchdog_seconds"]) + 20
         for sid, fault, name in (("L12", "kill_after_switch", "client died after the switch"),
@@ -290,8 +345,10 @@ class Lab:
 
         # L14 every backup still verifies; decoy neighbours and owner backups untouched
         vb = self.backups_verified()
-        self.record("L14", "every backup kept verifies file by file (no previous version lost)",
-                    vb and all(v == "ok" for v in vb.values()), backups=vb)
+        self.record("L14", "every complete backup verifies file by file (no previous version lost); the metadata of "
+                    "interrupted publications is kept (pending)",
+                    vb and all(v in ("ok", "pending") for v in vb.values()) and list(vb.values()).count("pending") == 3,
+                    backups=vb)
         decoys1 = r("fingerprint")["entries"]
         same = {k: decoys0[k] == decoys1.get(k) for k in decoys0 if k != "q-stat.ru"}
         self.record("L15", "decoy neighbour sites and owner backups unchanged", all(same.values()), compared=sorted(same))

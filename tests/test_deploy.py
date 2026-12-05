@@ -405,9 +405,9 @@ def test_refused_switch_cleans_up_the_own_candidate(monkeypatch, tmp_path):
 
 
 def test_state_changing_commands_run_under_the_one_lock():
-    assert R.LOCKED >= {"begin", "prepare", "switch", "confirm", "rollback", "finish", "unlock"}
+    assert R.LOCKED >= {"begin", "prepare", "switch", "confirm", "rollback", "finish"}
     import inspect
-    for fn in (R.cmd_begin, R.cmd_confirm, R.cmd_rollback, R.cmd_finish, R.cmd_unlock, R.watchdog_fire):
+    for fn in (R.cmd_begin, R.cmd_confirm, R.cmd_rollback, R.cmd_finish, R.watchdog_fire):
         assert "with Mutex(t):" in inspect.getsource(fn), fn.__name__
     wd = inspect.getsource(R.watchdog_fire)                   # cleanup only after its own rollback
     assert wd.index("do_rollback(") < wd.index("safe_staging_removal(") < wd.index("drop_lease(")
@@ -420,13 +420,35 @@ def test_helper_stays_python_39_compatible():
 
 # ---- v1.0.2 Lite: the three Codex P1 findings
 
-def test_fix01_unlock_never_removes_staging():
-    """FIX-01: -Unlock releases the lock only; no staging folder is removed, whatever its content."""
+def test_unlock_is_disabled_and_changes_nothing(monkeypatch, capsys):
+    """Final Lite: -Unlock makes no connection and changes nothing; it points to the manual recovery (§5). The
+    server command refuses without touching state and is not a state-changing (locked) command."""
+    import argparse
     import inspect
+    monkeypatch.setattr(L, "SSH", lambda cfg: (_ for _ in ()).throw(AssertionError("no SSH connection expected")))
+    assert L.cmd_unlock(L.load_config("sandbox"), argparse.Namespace(yes=True)) == 1
+    out = capsys.readouterr().out
+    assert "disabled" in out and "DEPLOYMENT.md §5" in out and "NOTHING CHANGED" in out
+    assert "unlock" not in R.LOCKED
     src = inspect.getsource(R.cmd_unlock)
-    for forbidden in ("safe_staging_removal", "safe_rmtree", "cmd_finish", "rmtree", "unlink", "rmdir"):
+    assert "raise Refused" in src
+    for forbidden in ("Mutex", "settle", "set_phase", "drop_lease", "rmtree", "unlink", "rename", "write_json"):
         assert forbidden not in src, forbidden
-    assert '"ambiguous"' in src and "UNSETTLED" in src and "kept_staging" in src
+
+
+def test_undetermined_switch_keeps_everything():
+    """Final Lite: identical old/new digests -> ambiguous (checked before any reading of the folders);
+    switch_failed is only reported (no journal change, no metadata removal); no staging clean-up advice unless no
+    operation is pending."""
+    import inspect
+    st = inspect.getsource(R.settle)
+    assert st.index("if old == new:") < st.index("if D == old and S == new")
+    assert st.index("if R == A:") < st.index("if D == R and B == A:")
+    failed = st[st.index("if D == old and S == new"):st.index("if D == new and")]
+    assert "set_phase" not in failed and "remove_pending_backup" not in failed
+    assert inspect.getsource(R.cmd_switch).count("remove_pending_backup(") == 1   # only after a proven renameat2 error
+    status = inspect.getsource(L.cmd_status)
+    assert "KEEP them" in status and 'i.get("lock")' in status
 
 
 def test_fix02_rollback_needs_an_explicit_id_and_automatic_rollback_only_its_own_backup(monkeypatch, tmp_path, capsys):

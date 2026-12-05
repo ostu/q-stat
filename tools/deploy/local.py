@@ -3,7 +3,7 @@
     python -m tools.deploy.local deploy  [--dry-run] [--yes] [--verify-all]
     python -m tools.deploy.local status
     python -m tools.deploy.local rollback [--to <backup id>] [--yes]
-    python -m tools.deploy.local unlock   [--yes]
+    python -m tools.deploy.local unlock   (disabled: points to the manual recovery)
     (all: --target production|sandbox; sandbox = the isolated test copy on the hosting)
 
 Transport: Windows OpenSSH (ssh.exe/scp.exe) with the pinned host keys of tools/deploy/known_hosts and
@@ -569,7 +569,7 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
         ssh.upload(upload_files, f"{R.TARGETS[cfg['target']]['root']}/staging/{deploy_id}")
         say("upload", f"done in {time.time() - t0:.1f} s")
         if fault == "kill_after_upload":                    # sandbox test: the computer dies before the switch
-            say("fault", "simulated crash before the switch (lock stays; -Unlock cleans up)")
+            say("fault", "simulated crash before the switch (the lock stays; manual recovery)")
             os._exit(9)
         J.step("upload", True, seconds=round(time.time() - t0, 1))
         prep = ssh.call("prepare", {"deploy": deploy_id, "archive_sha256": pkg["archive_sha256"],
@@ -640,13 +640,16 @@ def cmd_deploy(cfg: dict, a: argparse.Namespace) -> int:
             try:
                 ssh.call("finish", {"deploy": deploy_id, "reason": reason[:200]}, check=False)
             except Exception as e2:                          # noqa: BLE001
-                say("error", f"cleanup failed ({e2}); run -Unlock later")
+                say("error", f"cleanup failed ({e2}); run -Status (manual recovery: DEPLOYMENT.md §5)")
             J.set(result="not published", finished=R.now())
             say("done", "RESULT: FAILED before the switch — the live site was not changed")
         return 2
 
 
-UNKNOWN_HINT = "Run -Status: it tells from the folders whether the switch happened (then -Rollback -To <id>, or the server watchdog restores the replaced version) or not (then -Unlock)"
+UNKNOWN_HINT = ("Run -Status: it tells from the folders whether the switch happened (then -Rollback -To <id>; the "
+                "server watchdog may also restore the replaced version, but it refuses whenever the state is not "
+                "exactly known) or not, or that it cannot be told. Delete nothing; manual recovery: "
+                "_docs/DEPLOYMENT.md §5")
 
 
 def auto_rollback(cfg: dict, ssh: SSH, deploy_id: str, J: Journal, reason: str) -> bool:
@@ -698,7 +701,11 @@ def cmd_status(cfg: dict, a: argparse.Namespace) -> int:
         say("status", f"backup {b['id']} [{b.get('kind')}]: commit {str(c.get('commit'))[:7]} {c.get('note') or ''} "
                       f"{b.get('files')} files {(b.get('bytes') or 0) / 1e6:.1f} MB")
     if i.get("staging"):
-        say("status", f"staging leftovers (kept; remove by hand after checking, DEPLOYMENT.md §6): {i['staging']}")
+        clear = not i.get("lock") and (i.get("settle") or {}).get("state") in (None, "settled") \
+            and i.get("live_matches_current")
+        say("status", f"staging leftovers: {i['staging']} — " +
+            ("no operation is pending; they may be removed by hand (DEPLOYMENT.md §6)" if clear else
+             "KEEP them: an operation is locked, interrupted or not confirmed (DEPLOYMENT.md §5)"))
     sug = i.get("rollback_suggestion")
     say("status", f"rollback suggestion: {sug['id']} ({sug['why']}) — to use it: -Rollback -To {sug['id']}" if sug
                   else "rollback suggestion: none")
@@ -761,7 +768,8 @@ def cmd_rollback(cfg: dict, a: argparse.Namespace) -> int:
     if not vt.get("ok"):
         sm = dict(sm, ok=False, failed=dict(sm.get("failed") or {}, folder=vt.get("problems") or vt.get("error")))
     if not (rb.get("finish") or {}).get("ok"):
-        say("rollback", f"clean-up after the rollback failed: {(rb.get('finish') or {}).get('error')}; run -Unlock")
+        say("rollback", f"clean-up after the rollback failed: {(rb.get('finish') or {}).get('error')}; "
+                        "run -Status (manual recovery: DEPLOYMENT.md §5)")
     J.step("rollback", sm.get("ok", False), method=rb.get("method"), restored=rb.get("restored"),
            smoke=sm.get("ok"), failed=sm.get("failed"))
     say("rollback", f"restored {rb.get('restored')} ({rb.get('method')}); HTTP checks "
@@ -771,18 +779,12 @@ def cmd_rollback(cfg: dict, a: argparse.Namespace) -> int:
 
 
 def cmd_unlock(cfg: dict, a: argparse.Namespace) -> int:
-    ssh = SSH(cfg)
-    st = ssh.call("status", probe_params(cfg), check=False)
-    lock = (st.get("info") or {}).get("lock")
-    if not lock:
-        say("unlock", "no lock")
-        return 0
-    confirm_prompt(f"Release the lock of {lock.get('deploy')} (started {lock.get('started')})? No folder is removed.", a.yes)
-    res = ssh.call("unlock", {"reason": "manual"}, check=False)
-    say("unlock", "done" if res.get("ok") else f"refused: {res.get('error')}")
-    if res.get("kept_staging"):
-        say("unlock", f"kept {res['kept_staging']} — remove it by hand after checking (DEPLOYMENT.md §6)")
-    return 0 if res.get("ok") else 1
+    """Disabled (Lite): no connection, nothing changed on the server."""
+    say("unlock", "-Unlock is disabled: an interrupted publication is not cleaned up automatically. Nothing was "
+                  "changed. Run -Status to see the lock, the last phase and the interrupted operation; then follow "
+                  "the manual recovery in _docs/DEPLOYMENT.md §5. Delete nothing until the site is checked.")
+    say("done", "RESULT: NOTHING CHANGED")
+    return 1
 
 
 def main(argv=None) -> int:

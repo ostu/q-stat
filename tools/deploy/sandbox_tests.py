@@ -140,18 +140,20 @@ class Runner:
         self.record("T17", "unknown server config file (.user.ini) blocks the deployment", rc != 0 and ".user.ini" in out
                     and not st["lock"], rc=rc)
 
-        # 13a interruption before the switch, then -Unlock
+        # 13a interruption before the switch; -Unlock is disabled; the manual step of §5 releases the lock
         rc, out = self.deploy("-Fault", "kill_after_upload")
         st = self.status()
         locked = bool(st["lock"])
         rc2, out2 = self.deploy()                                    # must refuse: lock held
         rcu, outu = ps("-Unlock", "-Yes")
+        st1 = self.status()
+        c("sandbox_release")
         st2 = self.status()
-        self.record("T13a", "crash before the switch: lock kept, next run refused, -Unlock releases it and keeps "
-                    "staging, site untouched",
-                    rc == 9 and locked and rc2 != 0 and "another deployment is active" in out2 and rcu == 0
-                    and not st2["lock"] and st2["staging"] and st2["live_digest"] == seed_digest,
-                    rc=rc, rc_second=rc2, rc_unlock=rcu)
+        self.record("T13a", "crash before the switch: lock kept, next run refused, -Unlock disabled (nothing changed), "
+                    "manual release; staging kept, site untouched",
+                    rc == 9 and locked and rc2 != 0 and "another deployment is active" in out2 and rcu != 0
+                    and "disabled" in outu and st1["lock"] == st["lock"] and not st2["lock"] and st2["staging"]
+                    and st2["live_digest"] == seed_digest, rc=rc, rc_second=rc2, rc_unlock=rcu)
 
         # 1 successful deployment (+ carry-over of verification files, drop of the upload leftover)
         c("sandbox_plant", rel=".well-known/acme-challenge/token", text="acme\n")
